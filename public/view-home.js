@@ -117,12 +117,13 @@ function VolumeDial(onChange) {
   const emph = lazy(() => EmphasisCard());
   // Lecture : seulement pour les sources réseau, iPod/USB et Bluetooth (l'ampli pilote alors le lecteur)
   const media = (action) => App.api('/api/media', { action }).catch(() => {});
-  const mbtn = (label, action, aria) => h('button', { class: 'btn', text: label, 'aria-label': aria, title: aria, onclick: () => media(action) });
+  // Icônes dessinées (les émojis ⏮ ▶ 🔁 changent d'aspect d'un téléphone à l'autre)
+  const mbtn = (action, aria) => h('button', { class: 'btn', type: 'button', html: icon(action), 'aria-label': aria, title: aria, onclick: () => media(action) });
   const mediaCard = h('div', { class: 'card', hidden: true }, h('header', {}, h('h2', { text: 'Lecture' })),
     h('div', { class: 'row wrap media-btns' },
-      mbtn('⏮', 'prev', 'Précédent'), mbtn('⏪', 'rew', 'Retour rapide'), mbtn('▶', 'play', 'Lecture'), mbtn('⏸', 'pause', 'Pause'),
-      mbtn('⏹', 'stop', 'Stop'), mbtn('⏩', 'ff', 'Avance rapide'), mbtn('⏭', 'next', 'Suivant'),
-      mbtn('🔁', 'repeat', 'Répétition'), mbtn('🔀', 'shuffle', 'Aléatoire')));
+      mbtn('prev', 'Précédent'), mbtn('rew', 'Retour rapide'), mbtn('play', 'Lecture'), mbtn('pause', 'Pause'),
+      mbtn('stop', 'Stop'), mbtn('ff', 'Avance rapide'), mbtn('next', 'Suivant'),
+      mbtn('repeat', 'Répétition'), mbtn('shuffle', 'Aléatoire')));
   const right = h('div', { class: 'stack' },
     presetsCard,
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles),

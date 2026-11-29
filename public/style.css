@@ -205,3 +205,7 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
 .btn > svg { width:16px; height:16px; flex:none; }
 .btn:has(> svg) { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 .logo svg { width:72%; height:72%; }
+.conn-help { border:1px solid rgba(255,207,92,.45); background:rgba(255,207,92,.1); border-radius:12px; padding:12px 14px; font-size:13px; text-align:left; }
+.conn-help ul { margin:8px 0; padding-left:18px; display:flex; flex-direction:column; gap:6px; }
+.conn-help p { margin:0 0 8px; font-size:12px; }
+.media-btns .btn svg { width:20px; height:20px; }

@@ -2,7 +2,7 @@
   "name": "avrpi",
   "version": "1.0.0",
   "private": true,
-  "description": "Télécommande web pour récepteurs Pioneer VSX (remplace iControlAV2)",
+  "description": "AVRpi: remote control for Pioneer VSX / SC network receivers (iControlAV2 and iControlAV5 alternative)",
   "scripts": {
     "start": "node server.js",
     "fake": "node fake-avr.js",

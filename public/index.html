@@ -44,6 +44,13 @@
       <span>Récepteur en veille.</span>
       <button id="standbyOn" class="btn small primary" type="button">Allumer</button>
     </div>
+    <div id="netStandbyBanner" class="banner warn" hidden>
+      <span>Veille réseau désactivée : une fois éteint, le récepteur ne répondra plus à l'appli.</span>
+      <div class="row">
+        <button id="netStandbyOn" class="btn small primary" type="button">Activer</button>
+        <button id="netStandbyHide" class="btn small" type="button">Ignorer</button>
+      </div>
+    </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
     <main id="views"></main>
@@ -65,10 +72,12 @@
     <ul id="found" class="found"></ul>
     <div class="or"><span>ou saisir l'adresse IP</span></div>
     <form id="manualForm" class="row">
-      <input id="manualHost" placeholder="192.168.1.20" inputmode="decimal" autocomplete="off" aria-label="Adresse IP du récepteur">
+      <input id="manualHost" placeholder="192.168.1.20" autocomplete="off" aria-label="Adresse IP du récepteur">
       <button class="btn">Connecter</button>
     </form>
+    <p class="muted" style="margin:0;font-size:12px">Pour imposer un port, ajoute-le après l'adresse : 192.168.1.20:8102</p>
     <p id="connMsg" class="muted msg"></p>
+    <div id="connHelp" class="conn-help" hidden></div>
     <div class="or"><span>pas de récepteur sous la main ?</span></div>
     <div class="row demo-row">
       <span id="demoPick" class="grow"></span>

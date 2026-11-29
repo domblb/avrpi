@@ -165,7 +165,7 @@ function AboutCard() {
     if (ok) supportBtn.innerHTML = `${icon('heart')}<span>${s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet'}</span>`;
   };
   showSupport(store.get('supportLink', null));
-  fetch(APP_INFO.links, { cache: 'no-cache' }).then((r) => r.json()).then(({ support }) => {
+  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support }) => {
     store.set('supportLink', support?.url ? { url: support.url, name: support.name || '' } : null);
     showSupport(store.get('supportLink', null));
   }).catch(() => { /* hors ligne : on garde le dernier lien connu */ });

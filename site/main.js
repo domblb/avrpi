@@ -196,7 +196,7 @@ steps.forEach((s) => io.observe(s));
 })();
 
 /* --- soutien : lien lu dans links.json (le même fichier que l'appli) --- */
-fetch('links.json', { cache: 'no-cache' }).then((r) => r.json()).then(({ support }) => {
+fetch('links.json?src=site', { cache: 'no-cache' }).then((r) => r.json()).then(({ support }) => {
   if (!support?.url || !/^https:\/\//.test(support.url)) return;
   const b = $('#supportBtn');
   b.href = support.url;

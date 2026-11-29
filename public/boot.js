@@ -50,24 +50,71 @@ App.on('sync', ({ remaining, total }) => {
   if (!total || remaining === 0) { syncFill.style.width = '100%'; syncHide = setTimeout(() => syncbar.classList.remove('on'), 500); return; }
   syncbar.classList.add('on'); syncFill.style.width = `${Math.round((1 - remaining / total) * 100)}%`;
 });
-const demoBanner = $('#demoBanner'), standbyBanner = $('#standbyBanner');
+const demoBanner = $('#demoBanner'), standbyBanner = $('#standbyBanner'), netStandbyBanner = $('#netStandbyBanner');
+// Veille réseau coupée (STJ = 0) : l'ampli éteint ne répond plus, cause fréquente de « l'appli ne trouve plus l'ampli »
+const netStandbyKey = () => `${App.host || ''}`;
+$('#netStandbyOn').onclick = () => App.api('/api/set', { code: 'STJ', value: 1 }).then(() => App.toast('Veille réseau activée')).catch(() => {});
+$('#netStandbyHide').onclick = () => { store.set('netStandbyHidden', [...new Set([...(store.get('netStandbyHidden', []) || []), netStandbyKey()])].slice(-10)); updateBanners(); };
 $('#demoExit').onclick = () => App.api('/api/demo', { on: false });
 function updateBanners() {
   demoBanner.hidden = !App.demo;
   standbyBanner.hidden = !(App.status === 'connected' && App.state?.power === false);
+  netStandbyBanner.hidden = !(App.status === 'connected' && App.state?.params?.STJ === 0 && !(store.get('netStandbyHidden', []) || []).includes(netStandbyKey()));
 }
 App.on('status', updateBanners);
 const _render = App.render.bind(App);
 App.render = function render() { _render(); updateBanners(); rememberAvr?.(); };
 
 /* --- connexion --- */
-const overlay = $('#connectOverlay'), msg = $('#connMsg');
+const overlay = $('#connectOverlay'), msg = $('#connMsg'), connHelp = $('#connHelp');
 let wasConnected = false;
 function setMsg(t, err) { msg.textContent = t || ''; msg.className = 'muted msg' + (err ? ' err' : ''); }
+// Pourquoi la connexion échoue : conclusion du diagnostic (lib/discovery-core.js) et quoi faire, d'après les pannes
+// les plus signalées par les utilisateurs de récepteurs Pioneer (adresse qui change, carte réseau figée, port occupé).
+const DIAG_HELP = {
+  unreachable: ['Aucun appareil ne répond à cette adresse.', [
+    "Allume le récepteur avec sa télécommande ou sa face avant : si sa veille réseau est désactivée, il est injoignable une fois éteint.",
+    "Son adresse IP a peut-être changé : relance la recherche, puis réserve-lui une adresse fixe dans ta box ou ton routeur.",
+    "Vérifie que cet appareil est sur le même réseau Wi-Fi que le récepteur (pas le réseau invité ni les données mobiles).",
+    "S'il était joignable et ne l'est plus : débranche-le du secteur quelques minutes, sa carte réseau se fige parfois.",
+  ]],
+  refused: ['Un appareil répond à cette adresse, mais pas comme un récepteur Pioneer.', [
+    "Vérifie l'adresse IP dans le menu réseau du récepteur : elle a peut-être changé et appartient maintenant à un autre appareil.",
+    "Si c'est bien le récepteur : débranche-le du secteur quelques minutes pour relancer sa carte réseau.",
+  ]],
+  mute: ['Le récepteur est joignable mais ne répond pas aux commandes.', [
+    "Ferme les autres applis ou systèmes qui le pilotent (autre télécommande, domotique) : le port 8102 n'accepte qu'une connexion à la fois.",
+    "Sinon débranche-le du secteur quelques minutes pour relancer sa carte réseau.",
+  ]],
+};
+const PORT_STATE = { open: 'ouvert mais muet', refused: 'fermé', none: 'sans réponse' };
+let diagFor = null, diagBusy = false;
+function hideDiag() { connHelp.hidden = true; connHelp.innerHTML = ''; }
+function showDiag(d) {
+  const help = d && DIAG_HELP[d.verdict];
+  if (!help) { hideDiag(); return; }
+  connHelp.innerHTML = '';
+  connHelp.append(h('b', { text: help[0] }),
+    h('ul', {}, help[1].map((t) => h('li', { text: t }))),
+    // Un nœud de texte par élément : chacun est traduit séparément
+    h('p', { class: 'muted' }, h('span', { text: `Ports testés sur ${d.host} :` }), d.ports.flatMap((p, i) => [i ? ' · ' : ' ', h('span', { text: `${p.port} ${p.answers ? 'répond' : PORT_STATE[p.state]}` })])),
+    h('button', { class: 'btn small', type: 'button', text: 'Refaire le test', onclick: () => runDiag(d.host) }));
+  connHelp.hidden = false;
+}
+async function runDiag(host) {
+  if (diagBusy || !host) return;
+  diagBusy = true;
+  try {
+    const r = await fetch('/api/diagnose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host }) });
+    const d = await r.json();
+    if (r.ok && App.status !== 'connected') showDiag(d);
+  } catch { /* diagnostic indisponible : le message d'erreur reste affiché */ }
+  diagBusy = false;
+}
 App.on('status', (d) => {
   const on = d.status === 'connected';
   overlay.hidden = on;
-  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; }
+  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; }
   // Coupure involontaire : l'appli se reconnecte seule ; déconnexion demandée : texte d'accueil
   else if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
   if (d.status === 'connecting') setMsg(`Connexion à ${d.host}…`);
@@ -76,6 +123,8 @@ App.on('status', (d) => {
     // L'écran de connexion l'affiche déjà : au journal seulement (utile pour le rapport). Sans hôte, c'est le flux SSE
     // du serveur local qui s'est coupé (rechargement de la page) : rien à voir avec l'ampli.
     if (d.host) App.journal.add({ sev: 'major', title: `Connexion impossible : ${d.error}`, advice: "Vérifie que l'ampli est allumé et sur le même réseau Wi-Fi.", raw: d.host || '' });
+    // Un test par série d'échecs sur le même récepteur (les reconnexions automatiques continuent pendant ce temps)
+    if (d.host && !d.demo && diagFor !== d.host) { diagFor = d.host; runDiag(d.host); }
   }
 });
 
@@ -97,7 +146,8 @@ function addFound(d) {
 }
 async function connect(host, port) {
   setMsg(`Connexion à ${host}…`);
-  try { await App.api('/api/connect', { host, port }); } catch (e) { setMsg(e.message, true); }
+  hideDiag();
+  try { await App.api('/api/connect', { host, port }); } catch (e) { setMsg(e.message, true); if (e.data?.diag) { diagFor = host; showDiag(e.data.diag); } }
 }
 $('#btnDiscover').onclick = async () => {
   const btn = $('#btnDiscover');
@@ -142,7 +192,14 @@ function rememberAvr() {
 }
 App.on('status', (d) => { if (d.status !== 'connected') showRecent(); });
 showRecent();
-$('#manualForm').onsubmit =(e) => { e.preventDefault(); const v = $('#manualHost').value.trim(); if (v) connect(v); };
+// « 192.168.1.20 » (port cherché automatiquement) ou « 192.168.1.20:8102 » (port imposé ; 60128 = Pioneer récent, eISCP)
+$('#manualForm').onsubmit = (e) => {
+  e.preventDefault();
+  const v = $('#manualHost').value.trim().replace(',', '.');
+  if (!v) return;
+  const m = /^(.+):(\d{1,5})$/.exec(v);
+  if (m) connect(m[1], +m[2]); else connect(v);
+};
 const startDemo = (profile) => { setMsg('Démarrage de la démo…'); App.api('/api/demo', { on: true, profile }).catch((e) => setMsg(e.message, true)); };
 // Choix du modèle simulé et de la langue : sur l'écran de connexion et dans le bandeau démo
 const demoPick = DemoModelSelect({ style: 'width:100%' });

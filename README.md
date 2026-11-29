@@ -26,6 +26,12 @@ You can also [open an issue](https://github.com/domblb/avrpi/issues/new).
 
 The app is free and open source. If it's useful to you, you can support its development on [Ko-fi](https://avrpi.vercel.app/#support) (link also in **Settings → About**).
 
+## Privacy
+
+The app talks to your receiver on your local network and nothing else, with two exceptions: **Check for updates** asks GitHub
+for the latest release, and at launch the app reads the support link from the website. That request carries the app version and
+platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
+
 ## Run the web version
 
 ```
@@ -34,7 +40,12 @@ npm start            # http://localhost:3000
 ```
 
 On first launch: **Find the receiver** (SSDP, then a network scan checking `?P` → `PWR`),
-or type its IP address. The address is saved in `config.json` and reconnected on startup.
+or type its IP address (add `:8102` or another port to force it). The address is saved in `config.json` and reconnected on startup.
+
+If the connection fails, the app tests the control ports (23, 8102, 60128) and tells you which case you are in — nothing answers,
+another device answers, or the receiver is reachable but silent — with what to do about it (reserve the IP address in the router,
+close other apps using port 8102, unplug the receiver for a few minutes). A banner also warns when the receiver's network standby
+is off, since it then becomes unreachable once switched off.
 
 ## Compatibility with other receivers
 
