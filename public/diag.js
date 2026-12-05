@@ -152,6 +152,21 @@ async function checkUpdate(out) {
       h('button', { class: 'btn small primary', type: 'button', text: NATIVE() && apk ? 'Télécharger l\'APK' : 'Voir la version', onclick: () => openExternal(NATIVE() && apk ? apk.browser_download_url : rel.html_url) }));
   } catch (e) { out.textContent = `Recherche impossible : ${e.message}`; }
 }
+// Bandeau « nouvelle version » : la dernière version est lue sur le site avec le lien de soutien (une seule requête au
+// lancement). « Ignorer » masque le bandeau pour cette version seulement ; la suivante sera de nouveau annoncée.
+function offerUpdate(latest) {
+  const banner = document.getElementById('updateBanner');
+  if (!banner) return;
+  const v = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(latest?.version || '') ? latest.version : null;
+  if (!v || cmpVersion(v, APP_INFO.version) <= 0 || store.get('updateHidden', null) === v) { banner.hidden = true; return; }
+  const nat = !!NATIVE(), repoUrl = `https://github.com/${APP_INFO.repo}`;
+  document.getElementById('updateText').textContent = `Nouvelle version disponible : ${v}`;
+  const get = document.getElementById('updateGet');
+  get.textContent = nat ? 'Télécharger l\'APK' : 'Voir la version';
+  get.onclick = () => openExternal(nat ? `${repoUrl}/releases/download/v${v}/AVRpi-${v}.apk` : `${repoUrl}/releases/tag/v${v}`);
+  document.getElementById('updateHide').onclick = () => { store.set('updateHidden', v); banner.hidden = true; };
+  banner.hidden = false;
+}
 
 // Carte « À propos » des Réglages
 function AboutCard() {
@@ -165,9 +180,10 @@ function AboutCard() {
     if (ok) supportBtn.innerHTML = `${icon('heart')}<span>${s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet'}</span>`;
   };
   showSupport(store.get('supportLink', null));
-  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support }) => {
+  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support, latest }) => {
     store.set('supportLink', support?.url ? { url: support.url, name: support.name || '' } : null);
     showSupport(store.get('supportLink', null));
+    offerUpdate(latest);
   }).catch(() => { /* hors ligne : on garde le dernier lien connu */ });
   return h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'À propos' }), h('span', { class: 'badge', text: `v${APP_INFO.version}` })),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),

@@ -26,6 +26,8 @@ function inputIcon(name) {
   if (/USB|iPod|ADAPTER|NETWORK|MEDIA|H\.M\.G|FAVOR/i.test(name)) return 'usb';
   return 'plug';
 }
+// Entrées proposées pour une zone : celles du récepteur que la zone accepte (toutes si aucune ne correspond)
+const zoneInputs = (zid) => { const all = App.inputIds(), ok = all.filter((id) => Zones.SOURCES[zid].includes(id)); return ok.length ? ok : all; };
 // Un appui = une commande ; maintenu, la commande se répète (volume).
 function holdRepeat(btn, name) {
   let t1, t2;
@@ -115,6 +117,8 @@ function VolumeDial(onChange) {
   const presetsRow = h('div', { class: 'chips' });
   const presetsCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Presets' }), h('button', { class: 'btn small', text: 'Gérer', onclick: () => App.show('presets') })), presetsRow);
   const emph = lazy(() => EmphasisCard());
+  // Zones 2 et 3 allumées : carte compacte (rien quand elles sont éteintes ou absentes)
+  const zoneCards = ['z2', 'z3'].map((id) => ZoneQuickCard(Zones.def(id)));
   // Lecture : seulement pour les sources réseau, iPod/USB et Bluetooth (l'ampli pilote alors le lecteur)
   const media = (action) => App.api('/api/media', { action }).catch(() => {});
   // Icônes dessinées (les émojis ⏮ ▶ 🔁 changent d'aspect d'un téléphone à l'autre)
@@ -129,7 +133,7 @@ function VolumeDial(onChange) {
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles),
     mediaCard,
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mode d\'écoute' }), h('button', { class: 'btn small', text: 'Tous les modes', onclick: () => App.show('sound') })), modeSel));
-  el.append(h('div', { class: 'grid g2' }, h('div', { class: 'stack' }, dialCard, emph.el), right));
+  el.append(h('div', { class: 'grid g2' }, h('div', { class: 'stack' }, dialCard, ...zoneCards.map((c) => c.el), emph.el), right));
 
   let tilesKey = '', modesKey = '', presetsKey = '';
   function update(s) {
@@ -139,6 +143,7 @@ function VolumeDial(onChange) {
     dial.set(s.volume, s.mute, App.meta.maxVolume);
     sleep.update(s);
     emph.update(s);
+    zoneCards.forEach((c) => c.update(s));
     $('#homeMute', el).classList.toggle('on', !!s.mute);
     const ids = App.inputIds(), key = ids.join() + JSON.stringify(s.names);
     if (key !== tilesKey) {
@@ -165,21 +170,40 @@ function VolumeDial(onChange) {
   App.register('home', { el, update, title: 'Accueil', icon: 'home' });
 })();
 
+/* ---------- Carte d'une zone allumée sur l'Accueil : arrêt, volume, mute, source ---------- */
+function ZoneQuickCard(z) {
+  const volTxt = h('b', { class: 'mono', text: '—' });
+  const mute = h('button', { class: 'btn', type: 'button', html: icon('mute'), 'aria-label': `${z.title} : mute`, title: 'Mute', onclick: () => App.cmd(App.state?.[z.id]?.mute ? z.muteOff : z.muteOn) });
+  const sel = h('select', { 'aria-label': `Entrée ${z.title}`, onchange: (e) => App.cmd(z.input, e.target.value) });
+  const card = h('div', { class: 'card zone-quick', hidden: true, 'data-zone': z.id },
+    h('header', {}, h('h2', { text: z.title }), h('div', { class: 'row', style: 'gap:6px' },
+      h('button', { class: 'btn small', type: 'button', text: 'Zones', onclick: () => App.show('zone2') }),
+      h('button', { class: 'btn small', type: 'button', html: icon('power'), 'aria-label': `Éteindre ${z.title}`, title: `Éteindre ${z.title}`, onclick: () => App.cmd(z.off) }))),
+    h('div', { class: 'vol-btns' },
+      holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down),
+      volTxt,
+      holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up),
+      mute),
+    sel);
+  let selKey = '';
+  return {
+    el: card,
+    update(s) {
+      const zs = s[z.id] || {};
+      card.hidden = zs.power !== true;
+      if (card.hidden) return;
+      volTxt.textContent = App.zoneText(zs.volume);
+      mute.hidden = zs.mute == null; mute.classList.toggle('on', !!zs.mute);
+      const ids = zoneInputs(z.id), k = ids.join() + JSON.stringify(s.names);
+      if (k !== selKey) { selKey = k; sel.innerHTML = ''; for (const id of ids) sel.add(new Option(App.inputName(id), id)); }
+      if (zs.input) sel.value = zs.input;
+    },
+  };
+}
+
 /* ---------- Zones (2 et 3 selon le modèle) ---------- */
 (function zones() {
   const el = h('section', { class: 'view', 'data-view': 'zone2' });
-  const ZONES = [
-    { id: 'z2', title: 'Zone 2', on: 'z2PowerOn', off: 'z2PowerOff', muteOn: 'z2MuteOn', muteOff: 'z2MuteOff', up: 'z2VolUp', down: 'z2VolDown', vol: 'z2VolSet', input: 'z2InputSet' },
-    { id: 'z3', title: 'Zone 3', on: 'z3PowerOn', off: 'z3PowerOff', muteOn: 'z3MuteOn', muteOff: 'z3MuteOff', up: 'z3VolUp', down: 'z3VolDown', vol: 'z3VolSet', input: 'z3InputSet' },
-    { id: 'hdz', title: 'HDZone', on: 'hdzPowerOn', off: 'hdzPowerOff', muteOn: 'hdzMuteOn', muteOff: 'hdzMuteOff', up: 'hdzVolUp', down: 'hdzVolDown', vol: 'hdzVolSet', input: 'hdzInputSet' },
-  ];
-  // Sources possibles par zone (aiopioneer) : les zones 2/3 n'ont pas les entrées HDMI ; la HDZone n'a pas les analogiques.
-  const ZONE_SOURCES = {
-    z2: ['04', '06', '15', '26', '38', '53', '41', '44', '45', '17', '13', '05', '01', '02', '33', '46', '47', '10'],
-    hdz: ['25', '04', '06', '10', '15', '19', '20', '21', '22', '23', '24', '34', '35', '26', '38', '53', '41', '44', '45', '17', '13', '33', '31', '46', '47', '48'],
-  };
-  ZONE_SOURCES.z3 = ZONE_SOURCES.z2;
-  const zoneInputs = (zid) => { const all = App.inputIds(), ok = all.filter((id) => ZONE_SOURCES[zid].includes(id)); return ok.length ? ok : all; };
   function ZoneCard(z) {
     const pw = h('input', { type: 'checkbox', 'aria-label': `${z.title} : alimentation`, onchange: () => App.cmd(pw.checked ? z.on : z.off) });
     const mt = h('input', { type: 'checkbox', 'aria-label': `${z.title} : mute`, onchange: () => App.cmd(mt.checked ? z.muteOn : z.muteOff) });
@@ -188,7 +212,7 @@ function VolumeDial(onChange) {
     const sel = h('select', { 'aria-label': `Entrée ${z.title}`, onchange: (e) => App.cmd(z.input, e.target.value) });
     let dragging = false, selKey = '';
     const sendVol = throttle((v) => App.cmd(z.vol, v), 120);
-    vol.addEventListener('input', () => { dragging = true; if (+vol.value > (App.meta.zoneMaxVolume ?? 81)) vol.value = App.meta.zoneMaxVolume; rangeFill(vol); volTxt.textContent = `${vol.value - 81} dB`; sendVol(+vol.value); });
+    vol.addEventListener('input', () => { dragging = true; const cap = Zones.ceiling(App.meta); if (+vol.value > cap) vol.value = cap; rangeFill(vol); volTxt.textContent = App.zoneText(+vol.value); sendVol(+vol.value); });
     vol.addEventListener('change', () => { dragging = false; });
     // Tonalité de la zone 2 (modèles récents seulement)
     const tone = z.id === 'z2' ? (() => {
@@ -216,7 +240,9 @@ function VolumeDial(onChange) {
         const zs = s[z.id] || {};
         card.hidden = zs.power == null;
         pw.checked = !!zs.power; mt.checked = !!zs.mute;
-        if (!dragging && zs.volume != null) { vol.value = zs.volume; rangeFill(vol); volTxt.textContent = `${zs.volume - 81} dB`; }
+        const zmax = Zones.scale(App.meta).max;
+        if (+vol.max !== zmax) vol.max = zmax;   // échelle propre au modèle
+        if (!dragging && zs.volume != null) { vol.value = zs.volume; rangeFill(vol); volTxt.textContent = App.zoneText(zs.volume); }
         const ids = zoneInputs(z.id), k = ids.join() + JSON.stringify(s.names);
         if (k !== selKey) { selKey = k; sel.innerHTML = ''; for (const id of ids) sel.add(new Option(App.inputName(id), id)); }
         if (zs.input) sel.value = zs.input;
@@ -224,7 +250,7 @@ function VolumeDial(onChange) {
       },
     };
   }
-  const cards = ZONES.map(ZoneCard);
+  const cards = Zones.DEFS.map(ZoneCard);
   el.append(h('div', { class: 'grid g2' }, cards.map((c) => c.el)),
     h('p', { class: 'muted', id: 'zoneNote', style: 'font-size:12px' }));
   function update(s) {

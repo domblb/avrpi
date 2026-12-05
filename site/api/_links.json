@@ -1,3 +1,4 @@
 {
-  "support": { "url": "https://ko-fi.com/pioneerremote", "name": "Ko-fi" }
+  "support": { "url": "https://ko-fi.com/pioneerremote", "name": "Ko-fi" },
+  "latest": { "version": "1.4.0" }
 }

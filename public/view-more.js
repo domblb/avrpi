@@ -109,6 +109,17 @@ function presetDialog(existing) {
   const mkNum = (label, v, step) => h('input', { type: 'number', value: v, step, 'aria-label': label, title: label, style: 'width:90px' });
   const scMax = mkNum('Valeur maximale', 185, 1), scZero = mkNum('Valeur de 0 dB', 161, 1), scStep = mkNum('dB par pas', 0.5, 0.1);
   const applyScale = () => App.api('/api/config', { volumeScale: { max: +scMax.value, zero: +scZero.value, step: +scStep.value } }).then(() => App.toast('Échelle de volume enregistrée')).catch(() => {});
+  // Échelle des zones secondaires : 0..81 (81 = 0 dB) sur tous les modèles documentés ; réglable si le tien diffère
+  const zsMax = mkNum('Valeur maximale', 81, 1), zsZero = mkNum('Valeur de 0 dB', 81, 1), zsStep = mkNum('dB par pas', 1, 0.1);
+  const applyZoneScale = (v) => App.api('/api/config', { zoneScale: v || { max: +zsMax.value, zero: +zsZero.value, step: +zsStep.value } }).then(() => App.toast('Échelle de volume des zones enregistrée')).catch(() => {});
+  const zoneScaleRow = h('div', { class: 'stack', hidden: true },
+    h('div', { class: 'row between' }, 'Échelle de volume des zones', h('button', { class: 'btn small', type: 'button', text: 'Standard Pioneer', onclick: () => applyZoneScale({ max: 81, zero: 81, step: 1 }) })),
+    h('div', { class: 'row' }, zsMax, zsZero, zsStep, h('button', { class: 'btn small', type: 'button', text: 'Appliquer', onclick: () => applyZoneScale() })),
+    h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones." }));
+  // Touches de volume du téléphone : zone pilotée (seulement les zones que l'ampli a)
+  const keyZone = h('select', { 'aria-label': 'Zone pilotée par les boutons de volume', style: 'max-width:200px', onchange: () => store.set('volumeKeysZone', keyZone.value) });
+  const keyZoneRow = h('div', { class: 'param', hidden: true }, h('div', {}, 'Zone pilotée'), keyZone);
+  let keyZoneKey = '';
   const theme = h('div', { class: 'seg' }, [['auto', 'Auto'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => h('button', { 'data-v': v, text: l, onclick: () => { store.set('theme', v); applyTheme(); refreshTheme(); window.syncThemeIcon?.(); } })));
   const langSel = LangSelect();
   const refreshTheme = () => $$('button', theme).forEach((b) => b.classList.toggle('active', b.dataset.v === store.get('theme', 'dark')));
@@ -123,11 +134,12 @@ function presetDialog(existing) {
           h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Augmente-le si ton ampli ignore des commandes (certains modèles exigent plus de 100 ms)." })),
         h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Échelle de volume', h('button', { class: 'btn small', type: 'button', text: 'Standard Pioneer', onclick: () => App.api('/api/config', { volumeScale: { max: 185, zero: 161, step: 0.5 } }).then(() => App.toast('Échelle standard rétablie')).catch(() => {}) })),
           h('div', { class: 'row' }, scMax, scZero, scStep, h('button', { class: 'btn small', type: 'button', text: 'Appliquer', onclick: applyScale })),
-          h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Valeur max de la commande de volume, valeur correspondant à 0 dB, et dB par pas. Standard : 185 · 161 · 0,5 (VSX récents)." }))),
+          h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Valeur max de la commande de volume, valeur correspondant à 0 dB, et dB par pas. Standard : 185 · 161 · 0,5 (VSX récents)." })),
+        zoneScaleRow),
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Langue / Language' })), langSel),
       window.PIONEER_NATIVE?.native ? (() => {
         const cb = h('input', { type: 'checkbox', checked: !!store.get('volumeKeys', false), 'aria-label': 'Boutons de volume du téléphone', onchange: () => { store.set('volumeKeys', cb.checked); window.syncVolumeKeys?.(); } });
-        return h('div', { class: 'card' }, h('div', { class: 'param' }, h('div', {}, 'Boutons de volume du téléphone', h('small', { text: "Quand l'appli est ouverte et l'ampli connecté, ils règlent le volume de l'ampli." })), h('label', { class: 'switch' }, cb, h('i'))));
+        return h('div', { class: 'card' }, h('div', { class: 'param' }, h('div', {}, 'Boutons de volume du téléphone', h('small', { text: "Quand l'appli est ouverte et l'ampli connecté, ils règlent le volume de l'ampli." })), h('label', { class: 'switch' }, cb, h('i'))), keyZoneRow);
       })() : null,
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Sauvegarde' })),
         h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'Exporte tes presets et réglages, ou transfère-les entre le PC et le téléphone.' }),
@@ -148,6 +160,13 @@ function presetDialog(existing) {
     if (ik !== infoKey) { infoKey = ik; info.innerHTML = ''; info.append(...rows.map(([k, v]) => row(k, v))); }
     delayIn.value = App.meta.commandDelay || 80; rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`;
     if (document.activeElement !== scMax && document.activeElement !== scZero && document.activeElement !== scStep) { const sc = App.volScale(); scMax.value = sc.max; scZero.value = sc.zero; scStep.value = sc.step; }
+    const zc = App.caps(s);
+    zoneScaleRow.hidden = !(zc.zone2 || zc.zone3);
+    if (!zoneScaleRow.hidden && ![zsMax, zsZero, zsStep].includes(document.activeElement)) { const zs = Zones.scale(App.meta); zsMax.value = zs.max; zsZero.value = zs.zero; zsStep.value = zs.step; }
+    const kz = Zones.keyZones(s);
+    keyZoneRow.hidden = kz.length < 2;
+    if (kz.join() !== keyZoneKey) { keyZoneKey = kz.join(); keyZone.innerHTML = ''; for (const z of kz) keyZone.add(new Option(z === 'main' ? 'Zone principale' : Zones.def(z).title, z)); }
+    keyZone.value = Zones.keyTarget(s, store.get('volumeKeysZone', 'main'));
     maxIn.value = App.meta.maxVolume; rangeFill(maxIn); maxTxt.textContent = App.volText(App.meta.maxVolume);
     $('#learnedList', el).textContent = Object.keys(App.learned).length ? Object.entries(App.learned).map(([k, v]) => `${k} → ${v}`).join('  ·  ') : 'Aucun pour l\'instant';
     refreshTheme();
@@ -158,13 +177,13 @@ function presetDialog(existing) {
 })();
 
 /* ---------- Sauvegarde : presets, réglages de sécurité et préférences de l'appli dans un seul texte JSON ---------- */
-const LOCAL_KEYS = ['layout', 'hiddenInputs', 'learnedModes', 'avail', 'theme', 'radioClass', 'volumeKeys', 'lang'];
+const LOCAL_KEYS = ['layout', 'hiddenInputs', 'learnedModes', 'avail', 'theme', 'radioClass', 'volumeKeys', 'volumeKeysZone', 'lang'];
 function backupText() {
   const local = {};
   for (const k of LOCAL_KEYS) { const v = store.get(k); if (v !== undefined) local[k] = v; }
   const m = App.meta;
   return JSON.stringify({ app: 'pioneer-remote', version: 1, date: new Date().toISOString(), presets: m.presets.map(({ name, data }) => ({ name, data })),
-    config: { maxVolume: m.maxVolume, commandDelay: m.commandDelay, volumeScale: m.volumeScale }, local }, null, 1);
+    config: { maxVolume: m.maxVolume, commandDelay: m.commandDelay, volumeScale: m.volumeScale, zoneScale: m.zoneScale }, local }, null, 1);
 }
 async function restoreBackup(text) {
   let b;
@@ -178,6 +197,7 @@ async function restoreBackup(text) {
     if (Number.isInteger(c.maxVolume)) next.maxVolume = c.maxVolume;
     if (Number.isInteger(c.commandDelay)) next.commandDelay = c.commandDelay;
     if (c.volumeScale) next.volumeScale = c.volumeScale;
+    if (c.zoneScale) next.zoneScale = c.zoneScale;
     if (Object.keys(next).length) await App.api('/api/config', next);
   } catch { return false; }
   for (const k of LOCAL_KEYS) if (b.local && b.local[k] !== undefined && k !== 'lang') store.set(k, b.local[k]);

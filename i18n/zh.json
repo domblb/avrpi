@@ -782,5 +782,16 @@
  "{} sans réponse": "{} 无应答",
  "Refaire le test": "重新测试",
  "Port invalide (1 à 65535)": "端口无效（1 到 65535）",
- "Diagnostic indisponible": "诊断不可用"
+ "Diagnostic indisponible": "诊断不可用",
+ "Limite de sécurité atteinte": "已达到安全上限",
+ "Éteindre {}": "关闭 {}",
+ "{} : mute": "{}：静音",
+ "Échelle de volume des zones enregistrée": "分区音量刻度已保存",
+ "Échelle de volume des zones": "分区音量刻度",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Zone 2 和 Zone 3：最大值、0 dB 对应值和每步 dB 数。标准：81 · 81 · 1。安全上限同样适用于分区。",
+ "Zone pilotée par les boutons de volume": "音量键控制的区域",
+ "Zone pilotée": "控制的区域",
+ "Zone principale": "主区域",
+ "{} est éteinte": "{} 已关闭",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "分区音量刻度无效（最大值、零点、步进）"
 }

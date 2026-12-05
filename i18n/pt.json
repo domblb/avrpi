@@ -782,5 +782,16 @@
  "{} sans réponse": "{} sem resposta",
  "Refaire le test": "Repetir o teste",
  "Port invalide (1 à 65535)": "Porta inválida (1 a 65535)",
- "Diagnostic indisponible": "Diagnóstico indisponível"
+ "Diagnostic indisponible": "Diagnóstico indisponível",
+ "Limite de sécurité atteinte": "Limite de segurança atingido",
+ "Éteindre {}": "Desligar {}",
+ "{} : mute": "{}: mute",
+ "Échelle de volume des zones enregistrée": "Escala de volume das zonas salva",
+ "Échelle de volume des zones": "Escala de volume das zonas",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Zonas 2 e 3: valor máximo, valor de 0 dB e dB por passo. Padrão: 81 · 81 · 1. O limite de segurança também se aplica às zonas.",
+ "Zone pilotée par les boutons de volume": "Zona controlada pelos botões de volume",
+ "Zone pilotée": "Zona controlada",
+ "Zone principale": "Zona principal",
+ "{} est éteinte": "{} está desligada",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Escala de volume de zona inválida (máx., zero, passo)"
 }

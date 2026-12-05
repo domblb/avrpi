@@ -782,5 +782,16 @@
  "{} sans réponse": "",
  "Refaire le test": "",
  "Port invalide (1 à 65535)": "",
- "Diagnostic indisponible": ""
+ "Diagnostic indisponible": "",
+ "Limite de sécurité atteinte": "",
+ "Éteindre {}": "",
+ "{} : mute": "",
+ "Échelle de volume des zones enregistrée": "",
+ "Échelle de volume des zones": "",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "",
+ "Zone pilotée par les boutons de volume": "",
+ "Zone pilotée": "",
+ "Zone principale": "",
+ "{} est éteinte": "",
+ "Échelle de volume de zone invalide (max, zéro, pas)": ""
 }

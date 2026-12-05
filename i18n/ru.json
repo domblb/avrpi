@@ -782,5 +782,16 @@
  "{} sans réponse": "{} нет ответа",
  "Refaire le test": "Повторить проверку",
  "Port invalide (1 à 65535)": "Недопустимый порт (от 1 до 65535)",
- "Diagnostic indisponible": "Диагностика недоступна"
+ "Diagnostic indisponible": "Диагностика недоступна",
+ "Limite de sécurité atteinte": "Достигнут предел безопасности",
+ "Éteindre {}": "Выключить {}",
+ "{} : mute": "{}: без звука",
+ "Échelle de volume des zones enregistrée": "Шкала громкости зон сохранена",
+ "Échelle de volume des zones": "Шкала громкости зон",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Зоны 2 и 3: максимальное значение, значение 0 дБ и дБ на шаг. Стандарт: 81 · 81 · 1. Предел безопасности действует и для зон.",
+ "Zone pilotée par les boutons de volume": "Зона, управляемая кнопками громкости",
+ "Zone pilotée": "Управляемая зона",
+ "Zone principale": "Основная зона",
+ "{} est éteinte": "{} выключена",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Неверная шкала громкости зоны (макс., ноль, шаг)"
 }

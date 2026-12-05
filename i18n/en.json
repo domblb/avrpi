@@ -782,5 +782,16 @@
  "{} sans réponse": "{} no answer",
  "Refaire le test": "Run the test again",
  "Port invalide (1 à 65535)": "Invalid port (1 to 65535)",
- "Diagnostic indisponible": "Diagnosis unavailable"
+ "Diagnostic indisponible": "Diagnosis unavailable",
+ "Limite de sécurité atteinte": "Safety limit reached",
+ "Éteindre {}": "Turn off {}",
+ "{} : mute": "{}: mute",
+ "Échelle de volume des zones enregistrée": "Zone volume scale saved",
+ "Échelle de volume des zones": "Zone volume scale",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Zones 2 and 3: max value, 0 dB value and dB per step. Standard: 81 · 81 · 1. The safety limit also applies to zones.",
+ "Zone pilotée par les boutons de volume": "Zone controlled by the volume buttons",
+ "Zone pilotée": "Controlled zone",
+ "Zone principale": "Main zone",
+ "{} est éteinte": "{} is off",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Invalid zone volume scale (max, zero, step)"
 }

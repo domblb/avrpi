@@ -55,7 +55,7 @@ const VFD_MSGS = [
   { text: 'PIONEER REMOTE CONTROL', tags: ['WI-FI'] },
   { text: 'VSX-1021', tags: [] },
   { text: 'BD  STANDARD', tags: ['HDMI', 'DIGITAL'] },
-  { text: 'SC-LX79', tags: [] },
+  { text: 'SC-LX88', tags: [] },
   { text: 'DOLBY ATMOS', tags: ['HDMI', 'DIGITAL', 'ATMOS'] },
   { text: 'VSX-921', tags: [] },
   { text: 'TUNER  FM 101.50', tags: [] },

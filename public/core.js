@@ -204,7 +204,7 @@ function connectSSE() {
   const es = new EventSource('/events');
   es.addEventListener('init', (e) => {
     const d = JSON.parse(e.data);
-    Object.assign(App.meta, { inputs: d.inputs, modes: d.modes, modeRules: d.modeRules, mediaSources: d.mediaSources || {}, params: d.params, channels: d.channels, inputChannels: d.inputChannels, channelNames: d.channelNames, eqBands: d.eqBands, eqRange: d.eqRange, maxVolume: d.maxVolume, zoneMaxVolume: d.zoneMaxVolume ?? 81, volumeScale: d.volumeScale, commandDelay: d.commandDelay, presets: d.presets, videoHelp: d.videoHelp, glossary: d.glossary });
+    Object.assign(App.meta, { inputs: d.inputs, modes: d.modes, modeRules: d.modeRules, mediaSources: d.mediaSources || {}, params: d.params, channels: d.channels, inputChannels: d.inputChannels, channelNames: d.channelNames, eqBands: d.eqBands, eqRange: d.eqRange, maxVolume: d.maxVolume, zoneMaxVolume: d.zoneMaxVolume ?? 81, volumeScale: d.volumeScale, zoneScale: d.zoneScale, commandDelay: d.commandDelay, presets: d.presets, videoHelp: d.videoHelp, glossary: d.glossary });
     App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.demoProfiles = d.demoProfiles || App.demoProfiles; App.state = d.state;
     App.emit('meta'); App.emit('status', d); App.render();
   });
@@ -395,7 +395,13 @@ App.markUnsupported = function markUnsupported(code, v) {
   all[code] = [...new Set([...(all[code] || []), ...fam])];
   store.set(k, all);
 };
-App.cmd = function cmd(name, arg) { this.markWrite(); return _origCmd.call(this, name, arg); };
+App.cmd = function cmd(name, arg) {
+  // Pas « + » déjà au plafond : le moteur le refuserait, on ne l'envoie pas (pas d'erreur à chaque répétition du bouton)
+  if (Zones.stepBlocked(name, this.state, this.meta)) { this.toast('Limite de sécurité atteinte'); return Promise.resolve(); }
+  this.markWrite(); return _origCmd.call(this, name, arg);
+};
+// Échelle de volume des zones secondaires (propre au modèle, réglable dans Compatibilité)
+App.zoneText = function zoneText(v) { return Zones.text(v, this.meta); };
 
 // Construit un composant dès que les métadonnées du serveur (liste des paramètres) sont arrivées.
 function lazy(factory) {

@@ -782,5 +782,16 @@
  "{} sans réponse": "{} 応答なし",
  "Refaire le test": "もう一度テスト",
  "Port invalide (1 à 65535)": "無効なポート（1〜65535）",
- "Diagnostic indisponible": "診断を利用できません"
+ "Diagnostic indisponible": "診断を利用できません",
+ "Limite de sécurité atteinte": "安全上限に達しました",
+ "Éteindre {}": "{} をオフ",
+ "{} : mute": "{}：ミュート",
+ "Échelle de volume des zones enregistrée": "ゾーン音量スケールを保存しました",
+ "Échelle de volume des zones": "ゾーン音量スケール",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "ZONE 2 と ZONE 3：最大値、0 dB の値、1 ステップあたりの dB。標準：81 · 81 · 1。安全上限はゾーンにも適用されます。",
+ "Zone pilotée par les boutons de volume": "音量ボタンで操作するゾーン",
+ "Zone pilotée": "操作するゾーン",
+ "Zone principale": "メインゾーン",
+ "{} est éteinte": "{} はオフです",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "ゾーン音量スケールが無効です（最大、ゼロ、ステップ）"
 }

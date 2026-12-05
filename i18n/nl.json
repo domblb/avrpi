@@ -782,5 +782,16 @@
  "{} sans réponse": "{} geen antwoord",
  "Refaire le test": "Test opnieuw uitvoeren",
  "Port invalide (1 à 65535)": "Ongeldige poort (1 tot 65535)",
- "Diagnostic indisponible": "Diagnose niet beschikbaar"
+ "Diagnostic indisponible": "Diagnose niet beschikbaar",
+ "Limite de sécurité atteinte": "Veiligheidslimiet bereikt",
+ "Éteindre {}": "{} uitschakelen",
+ "{} : mute": "{}: mute",
+ "Échelle de volume des zones enregistrée": "Volumeschaal van de zones opgeslagen",
+ "Échelle de volume des zones": "Volumeschaal van de zones",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Zones 2 en 3: maximale waarde, waarde van 0 dB en dB per stap. Standaard: 81 · 81 · 1. De veiligheidslimiet geldt ook voor de zones.",
+ "Zone pilotée par les boutons de volume": "Zone bediend door de volumeknoppen",
+ "Zone pilotée": "Bediende zone",
+ "Zone principale": "Hoofdzone",
+ "{} est éteinte": "{} staat uit",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Ongeldige volumeschaal voor zones (max, nul, stap)"
 }

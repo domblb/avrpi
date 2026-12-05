@@ -95,6 +95,8 @@ input[type=range]::-moz-range-thumb { width:16px; height:16px; border-radius:50%
 .dial text { fill:var(--fg); } .dial .sub { fill:var(--muted); }
 .vol-btns { display:flex; gap:12px; justify-content:center; }
 .vol-btns .btn { width:64px; height:48px; font-size:22px; }
+.zone-quick .vol-btns { align-items:center; }
+.zone-quick .vol-btns b { min-width:76px; text-align:center; font-size:18px; }
 .media-btns { justify-content:center; gap:8px; }
 .media-btns .btn { min-width:46px; height:42px; font-size:18px; padding:0 8px; }
 

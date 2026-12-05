@@ -35,6 +35,7 @@ test('links: serves the support link and increments the counter of the day', () 
   await links({ method: 'GET', query: { v: '1.4.0', p: 'android' }, headers: {} }, res);
   assert.strictEqual(res.code, 200);
   assert.match(res.body.support.url, /^https:\/\//);
+  assert.match(res.body.latest.version, /^\d+\.\d+\.\d+$/, 'latest published version, announced by the app');
   assert.strictEqual(res.headers['Access-Control-Allow-Origin'], '*');
   assert.deepStrictEqual(calls[0][0], ['HINCRBY', `opens:${links.day()}`, 'android:1.4.0', 1]);
   const site = fakeRes();
@@ -42,6 +43,12 @@ test('links: serves the support link and increments the counter of the day', () 
   assert.strictEqual(site.code, 200);
   assert.strictEqual(calls.length, 1, 'the website itself is not counted');
 }));
+
+test('links: the announced version is never ahead of the code (the APK must exist before it is announced)', () => {
+  const { APP_INFO } = require('../public/version.js');
+  const num = (v) => v.split('.').reduce((n, p) => n * 1000 + Number(p), 0);
+  assert.ok(num(require('../site/api/_links.json').latest.version) <= num(APP_INFO.version));
+});
 
 test('links: still answers when the storage fails or is not configured', async () => {
   await withRedis(new Error('down'), async () => {

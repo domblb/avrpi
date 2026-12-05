@@ -11,7 +11,7 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 2. Tap the downloaded file. If Android blocks it: **Settings** → allow this source → go back.
 3. Tap **Install** (if Play Protect warns you: "Install anyway").
 
-Updates install over the top and keep your settings. **Settings → About → Check for updates** tells you when a new version is out.
+Updates install over the top and keep your settings. From version 1.5.0 the app shows a banner when a new version is out; **Settings → About → Check for updates** does the same on demand.
 
 Runs on Android 7 through the latest release. Pioneer's iControlAV2 and iControlAV5 were built for Android 2.2 / 2.3, and Android 14 and later refuse to install them.
 
@@ -29,7 +29,7 @@ The app is free and open source. If it's useful to you, you can support its deve
 ## Privacy
 
 The app talks to your receiver on your local network and nothing else, with two exceptions: **Check for updates** asks GitHub
-for the latest release, and at launch the app reads the support link from the website. That request carries the app version and
+for the latest release, and at launch the app reads the support link and the latest version number from the website. That request carries the app version and
 platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
 
 ## Run the web version
@@ -56,7 +56,7 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
 - **eISCP**: 2018+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
-- **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms) and volume scale (max, 0 dB value, dB per step).
+- **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).
 - **Caution**: installation settings (cut-off, surround position, X-curve, speaker configuration, locks) ask for confirmation, and the engine refuses them without `confirm`.
 
 Codes for models other than the VSX-921 / VSX-1021 come from the `aiopioneer` library and haven't been tested on hardware: if a setting
@@ -76,13 +76,13 @@ nothing is saved in `config.json`. **Exit demo** turns it off.
 - Volume: hold − / + to repeat; keyboard shortcuts (`↑` `↓` volume, `M` mute, `P` power, `1`–`9` screens, `?` help).
 - Light/dark theme in one click, input icons, title and description on every screen.
 - Mobile: bottom bar (Home, Speakers, Sound, Presets) + **More** menu; no horizontal scrolling.
-- Error log (⚠ icon) instead of error pop-ups; the phone's volume keys can drive the receiver.
+- Error log (⚠ icon) instead of error pop-ups; the phone's volume keys can drive the receiver, either the main zone (default) or zone 2 / zone 3 (Settings, only zones the receiver has).
 
 ## Screens
 
 | Screen | Contents |
 |---|---|
-| Home | Receiver display, volume dial, mute, inputs, listening mode, presets, **Emphasis card** |
+| Home | Receiver display, volume dial, mute, inputs, listening mode, presets, **Emphasis card**, and a **Zone 2 / Zone 3 card** while that zone is on (power off, volume, mute, source) |
 | Speakers | Room plan: state of each channel, levels (±12 dB), **directed balance** by dragging the listening spot, solo a channel (hold), move speakers, speaker system, `SSC` system settings |
 | Sound | **Emphasis**, listening modes (117 codes, detection of available modes), advanced audio settings (≈25 parameters), tone, ±6 dB graphic equaliser |
 | Video | Converter, resolution, Pure Cinema, advanced settings (`VT*`) |
@@ -102,7 +102,8 @@ Some settings (`ATP`, `ATS`, `ATR`, `ATU`, `ATE`…) are only valid in certain l
 
 ## Safety
 
-- **Volume limit**: the engine refuses any volume above the ceiling (dial, presets, terminal). Adjustable in Settings, 0 dB by default.
+- **Volume limit**: the engine refuses any volume above the ceiling (dial, presets, terminal), including step-by-step `+` (buttons, phone volume keys). Adjustable in Settings, 0 dB by default.
+- **Zones** get the same ceiling in dB, never above the top of the zone volume scale.
 - The dial only moves when you grab the knob (no jump on a click).
 - The web server listens locally only; for a phone: `HOST=0.0.0.0 npm start` (no authentication, trusted network only).
 

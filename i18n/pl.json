@@ -782,5 +782,16 @@
  "{} sans réponse": "{} brak odpowiedzi",
  "Refaire le test": "Powtórz test",
  "Port invalide (1 à 65535)": "Nieprawidłowy port (od 1 do 65535)",
- "Diagnostic indisponible": "Diagnostyka niedostępna"
+ "Diagnostic indisponible": "Diagnostyka niedostępna",
+ "Limite de sécurité atteinte": "Osiągnięto limit bezpieczeństwa",
+ "Éteindre {}": "Wyłącz {}",
+ "{} : mute": "{}: wyciszenie",
+ "Échelle de volume des zones enregistrée": "Skala głośności stref zapisana",
+ "Échelle de volume des zones": "Skala głośności stref",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Strefy 2 i 3: wartość maksymalna, wartość 0 dB i dB na krok. Standard: 81 · 81 · 1. Limit bezpieczeństwa dotyczy także stref.",
+ "Zone pilotée par les boutons de volume": "Strefa sterowana przyciskami głośności",
+ "Zone pilotée": "Sterowana strefa",
+ "Zone principale": "Strefa główna",
+ "{} est éteinte": "{} jest wyłączona",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Nieprawidłowa skala głośności strefy (maks., zero, krok)"
 }

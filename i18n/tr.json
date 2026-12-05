@@ -782,5 +782,16 @@
  "{} sans réponse": "{} yanıt yok",
  "Refaire le test": "Testi yeniden çalıştır",
  "Port invalide (1 à 65535)": "Geçersiz bağlantı noktası (1 - 65535)",
- "Diagnostic indisponible": "Tanılama kullanılamıyor"
+ "Diagnostic indisponible": "Tanılama kullanılamıyor",
+ "Limite de sécurité atteinte": "Güvenlik sınırına ulaşıldı",
+ "Éteindre {}": "{} kapat",
+ "{} : mute": "{}: sessiz",
+ "Échelle de volume des zones enregistrée": "Bölge ses seviyesi ölçeği kaydedildi",
+ "Échelle de volume des zones": "Bölge ses seviyesi ölçeği",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "Bölge 2 ve 3: maksimum değer, 0 dB değeri ve adım başına dB. Standart: 81 · 81 · 1. Güvenlik sınırı bölgeler için de geçerlidir.",
+ "Zone pilotée par les boutons de volume": "Ses düğmelerinin kontrol ettiği bölge",
+ "Zone pilotée": "Kontrol edilen bölge",
+ "Zone principale": "Ana bölge",
+ "{} est éteinte": "{} kapalı",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Geçersiz bölge ses seviyesi ölçeği (maks, sıfır, adım)"
 }

@@ -238,7 +238,12 @@ document.addEventListener('keydown', (e) => {
 function syncVolumeKeys() { window.PIONEER_NATIVE?.setVolumeKeys?.(!!store.get('volumeKeys', false) && App.status === 'connected'); }
 App.on('status', syncVolumeKeys);
 window.syncVolumeKeys = syncVolumeKeys;
-window.addEventListener('pioneerVolumeKey', (e) => { if (App.status === 'connected') App.cmd(e.dir === 'up' ? 'volumeUp' : 'volumeDown'); });
+// Zone pilotée au choix (Réglages) : principale par défaut ; zone choisie éteinte = rien n'est envoyé. Tout passe par le moteur.
+window.addEventListener('pioneerVolumeKey', (e) => {
+  if (App.status !== 'connected' || !App.state) return;
+  const r = Zones.keyCommand(App.state, store.get('volumeKeysZone', 'main'), e.dir);
+  if (r.off) App.toast(`${Zones.def(r.off).title} est éteinte`); else App.cmd(r.cmd);
+});
 
 connectSSE();
 App.show(store.get('view', 'home') in App.views ? store.get('view', 'home') : 'home');

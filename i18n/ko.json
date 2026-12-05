@@ -782,5 +782,16 @@
  "{} sans réponse": "{} 응답 없음",
  "Refaire le test": "다시 테스트",
  "Port invalide (1 à 65535)": "잘못된 포트(1~65535)",
- "Diagnostic indisponible": "진단을 사용할 수 없습니다"
+ "Diagnostic indisponible": "진단을 사용할 수 없습니다",
+ "Limite de sécurité atteinte": "안전 한도에 도달함",
+ "Éteindre {}": "{} 끄기",
+ "{} : mute": "{}: 음소거",
+ "Échelle de volume des zones enregistrée": "존 볼륨 스케일 저장됨",
+ "Échelle de volume des zones": "존 볼륨 스케일",
+ "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones.": "ZONE 2 및 ZONE 3: 최댓값, 0 dB 값, 단계당 dB. 표준: 81 · 81 · 1. 안전 한도는 존에도 적용됩니다.",
+ "Zone pilotée par les boutons de volume": "볼륨 버튼으로 제어할 존",
+ "Zone pilotée": "제어할 존",
+ "Zone principale": "메인 존",
+ "{} est éteinte": "{}이(가) 꺼져 있음",
+ "Échelle de volume de zone invalide (max, zéro, pas)": "잘못된 존 볼륨 스케일 (최댓값, 0점, 단계)"
 }
