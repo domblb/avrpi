@@ -23,11 +23,11 @@ const Zones = (() => {
   const ceiling = (meta = {}) => Math.min(meta.zoneMaxVolume ?? 81, scale(meta).max);
 
   // Pas « + » au plafond (zone principale ou secondaire) : true si le moteur le refuserait
-  const UP = { volumeUp: (s, m) => [s.volume, m.maxVolume ?? 161], z2VolUp: (s, m) => [s.z2?.volume, ceiling(m)], z3VolUp: (s, m) => [s.z3?.volume, ceiling(m)], hdzVolUp: (s, m) => [s.hdz?.volume, ceiling(m)] };
+  const UP = { volumeUp: (s, m) => [s.volume, m.maxVolume ?? 161, s.volumeStep || 1], z2VolUp: (s, m) => [s.z2?.volume, ceiling(m)], z3VolUp: (s, m) => [s.z3?.volume, ceiling(m)], hdzVolUp: (s, m) => [s.hdz?.volume, ceiling(m)] };
   function stepBlocked(name, s, meta = {}) {
     if (!UP[name] || !s) return false;
-    const [v, max] = UP[name](s, meta);
-    return Number.isInteger(v) && v >= max;
+    const [v, max, step = 1] = UP[name](s, meta);
+    return Number.isInteger(v) && v + step > max;
   }
 
   // Zones que les touches de volume peuvent piloter : la principale, plus les zones 2 et 3 que l'ampli a annoncées

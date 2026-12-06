@@ -73,12 +73,16 @@ test('profils de démo : chaque génération expose ses propres fonctions, chang
   assert.equal(s.levelsMode, 'CLV'); assert.equal(s.z2.power, false); assert.equal(s.z3.power, null);
   assert.ok(s.params.ATW !== undefined); assert.equal(s.video.B, undefined);   // signal HDMI lisible, sans convertisseur vidéo
   assert.equal(engine.snapshot().demoProfile, 'mid');
-  assert.deepEqual(Object.keys(engine.snapshot().demoProfiles), ['basic', 'limited', 'fy11', 'mid', 'lx', 'modern']);
+  assert.deepEqual(Object.keys(engine.snapshot().demoProfiles), ['basic', 'limited', 'limited12', 'fy11', 'mid', 'lx', 'modern']);
 
   s = await run('limited');   // jeu de commandes réduit (type VSX-828) : reconnu, seules les commandes de base sont lues
   assert.equal(s.model, 'VSX-828');
   assert.equal(s.limited, true); assert.equal(s.z2.power, false); assert.equal(s.mode, null); assert.equal(s.levels, null);
-  assert.deepEqual(Object.keys(s.names), [], 'pas de noms d\'entrées : la liste par défaut est proposée');
+  assert.deepEqual(Object.keys(s.names), [], 'pas de noms d\'entrées');
+  assert.ok(s.inputsPresent.length > 10 && !s.inputsPresent.includes('19'), 'seules les entrées annoncées par l\'ampli sont proposées');
+  s = await run('limited12');   // même famille, année 2012 (type VSX-827) : pas de zone 2
+  assert.equal(s.model, 'VSX-827');
+  assert.equal(s.limited, true); assert.equal(s.z2.power, null);
   await engine.handle('POST', '/api/demo', { on: false });
 });
 

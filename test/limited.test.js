@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { Avr } = require('../lib/avr');
 const { createDevice } = require('../lib/fake-device');
+const { createEngine } = require('../lib/engine');
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms = 8000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error('délai dépassé'); await wait(20); } };
@@ -28,7 +29,7 @@ function make(profile, intercept = () => null) {
   return { avr, dev, written };
 }
 const synced = (avr) => until(() => avr.status === 'connected' && avr.state.model && !avr.lowQueue.length && !avr.timer);
-const BASIC = ['?P', '?V', '?M', '?F', '?AP', '?ZV', '?ZS', '?Z2M', '?RGD'];
+const BASIC = ['?P', '?V', '?M', '?F', '?AP', '?ZV', '?ZS', '?Z2M', '?RGD', '?RGF'];
 
 test('commandes réduites : reconnu aux accusés « R », la lecture initiale s\'arrête là', async () => {
   const { avr, written } = make('limited');
@@ -50,10 +51,11 @@ test('commandes réduites : une relecture ne pose que les questions connues, le 
   avr.connect('x', 8102); await synced(avr);
   written.length = 0;
   avr.refresh(); await synced(avr);
-  assert.deepEqual(written, BASIC, 'reconnexion : neuf questions');
+  assert.deepEqual(written, BASIC, 'reconnexion : dix questions');
   written.length = 0;
   avr.refresh({ full: true }); await synced(avr);
   assert.ok(written.length > 200, 'diagnostic complet : toutes les questions, pour le rapport');
+  for (const q of ['?RGC', '?RGF', '?GAP', '?GAH', '?ICA', '?SUM']) assert.ok(written.includes(q), `question d'exploration ${q}`);
   assert.equal(avr.state.limited, true);
   avr.disconnect();
 });
@@ -122,5 +124,95 @@ test('allumage depuis la veille : un retour chariot seul réveille l\'ampli avan
   avr.send('PO');
   await until(() => written.length >= 1);
   assert.equal(written[0], 'PO');
+  avr.disconnect();
+});
+
+test('famille VSX-1022 : « ?RGF » donne les entrées présentes', async () => {
+  const { parseLine, mediaCommand } = require('../lib/protocol');
+  // Réponse relevée sur un VSX-1022, avec la liste d'entrées que son propriétaire en a tirée
+  const ev = parseLine('RGF0110112000100002020000000100000001000010010011110100000000000000');
+  assert.equal(ev.path, 'inputsPresent');
+  assert.deepEqual(ev.value, ['01', '02', '04', '05', '06', '10', '15', '17', '25', '33', '38', '41', '44', '45', '46', '47', '49']);
+  const { avr } = make('limited');
+  avr.connect('x', 8102); await synced(avr);
+  assert.deepEqual(avr.state.inputsPresent, ['01', '02', '04', '05', '06', '10', '15', '17', '25', '33', '38', '44', '45', '49']);
+  avr.disconnect();
+  // Ampli qui ne connaît pas la question : simple « R », la liste reste inconnue et rien ne casse
+  const mute = make('limited', (c) => (c === '?RGF' ? ['R'] : null));
+  mute.avr.connect('x', 8102); await synced(mute.avr);
+  assert.equal(mute.avr.state.limited, true);
+  assert.equal(mute.avr.state.inputsPresent, null);
+  mute.avr.disconnect();
+  // Touches de lecture : « PB » sur ces amplis pour le réseau et l'USB, familles habituelles ailleurs
+  assert.equal(mediaCommand('38', 'play', true), '10PB');
+  assert.equal(mediaCommand('17', 'next', true), '13PB');
+  assert.equal(mediaCommand('44', 'stop', true), '20PB');
+  assert.equal(mediaCommand('38', 'ff', true), null, 'pas d\'avance rapide dans ce jeu de touches');
+  assert.equal(mediaCommand('33', 'play', true), '10BT');
+  assert.equal(mediaCommand('38', 'play'), '10NW');
+  assert.equal(mediaCommand('17', 'next', false), '04IP');
+});
+
+test('pas de 1 dB : le réglage s\'arrête sous la cible, le plafond n\'est jamais franchi', async () => {
+  const { avr, dev, written } = make('limited');
+  avr.connect('x', 8102); await synced(avr);
+  assert.equal(avr.state.volumeStep, 2, 'famille connue : pas de 1 dB supposé dès la connexion');
+  written.length = 0;
+  avr.send('096VL');   // 91 -> 96 : deux pas de 2, puis arrêt à 95 plutôt que 97
+  await until(() => dev.state.volume === 95);
+  await wait(300);
+  assert.deepEqual(written, ['VU', 'VU']);
+  assert.equal(dev.state.volume, 95);
+  avr.send('096VL'); await wait(300);
+  assert.deepEqual(written, ['VU', 'VU'], 'à un demi-pas de la cible : rien ne part');
+  // Plafond du moteur : à 95 avec un plafond de 96, un « + » de 2 unités le dépasserait
+  let config = { maxVolume: 96 };
+  const engine = createEngine({ avr, identifyFn: async () => null, discoverFn: async () => [],
+    store: { getConfig: () => config, saveConfig: (c) => { config = c; }, loadPresets: () => [], savePresets: () => {} } });
+  assert.equal((await engine.handle('POST', '/api/cmd', { name: 'volumeUp' })).status, 400);
+  config = { maxVolume: 97 };
+  assert.equal((await engine.handle('POST', '/api/cmd', { name: 'volumeUp' })).status, 200);
+  await until(() => dev.state.volume === 97);
+  // Même règle côté interface, pour ne pas envoyer un pas que le moteur refuserait
+  const Zones = require('../public/zones');
+  assert.equal(Zones.stepBlocked('volumeUp', { volume: 95, volumeStep: 2 }, { maxVolume: 96 }), true);
+  assert.equal(Zones.stepBlocked('volumeUp', { volume: 95, volumeStep: 2 }, { maxVolume: 97 }), false);
+  assert.equal(Zones.stepBlocked('volumeUp', { volume: 95 }, { maxVolume: 96 }), false);
+  avr.disconnect();
+  // Ampli de la famille dont un pas vaut une seule unité : la taille est relue sur le premier écho, la cible est atteinte
+  let d1;
+  const one = make('limited', (c) => {
+    if (c !== 'VU' && c !== 'VD') return null;
+    d1.state.volume += c === 'VU' ? 1 : -1;
+    return [`VOL${String(d1.state.volume).padStart(3, '0')}`];
+  });
+  d1 = one.dev;
+  one.avr.connect('x', 8102); await synced(one.avr);
+  one.written.length = 0;
+  one.avr.send('094VL');
+  await until(() => d1.state.volume === 94);
+  await wait(300);
+  assert.equal(one.avr.state.volumeStep, 1);
+  assert.deepEqual(one.written, ['VU', 'VU', 'VU']);
+  one.avr.disconnect();
+});
+
+test('VSX-827 simulé : commandes réduites sans zone 2, « PWR2 » en veille', async () => {
+  const { avr, dev, written } = make('limited12');
+  avr.connect('x', 8102); await synced(avr);
+  const s = avr.state;
+  assert.equal(s.limited, true);
+  assert.equal(s.model, 'VSX-827');
+  assert.equal(s.z2.power, null, 'pas de zone 2 : l\'écran Zones ne s\'affiche pas');
+  assert.ok(avr.isStepOnly());
+  assert.ok(s.inputsPresent.includes('41') && !s.inputsPresent.includes('19'));
+  avr.send('PF');
+  await until(() => s.power === false);
+  assert.equal(dev.handle('?P')[0], 'PWR2');
+  await until(() => !avr.timer);
+  written.length = 0;
+  avr.send('PO');
+  await until(() => s.power === true);
+  assert.deepEqual(written.slice(0, 2), ['', 'PO']);
   avr.disconnect();
 });

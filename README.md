@@ -30,7 +30,8 @@ The app detects each model's features as it connects. This list grows with every
 | **Tested on real hardware** | VSX-921, VSX-1021 |
 | **Confirmed by users** | SC-LX88 |
 | **Basic control** (power, volume, mute, inputs, Zone 2) | VSX-828 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-930, SC-1223, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX87, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
+| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-527, VSX-827, VSX-528, VSX-529, VSX-829, and the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-824, VSX-1024 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX87, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
 | **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.
@@ -91,14 +92,14 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Adaptive screens**: Zones (zone 2 and/or zone 3), Radio, Video and Speakers only appear if the receiver answers.
 - **Tolerant formats**: variable number of level channels, equaliser bands and inputs; short or long `?AST` answer.
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
-- **Reduced command sets**: some entry-level models (VSX-828) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), sets the volume step by step, and offers Radio and the remote's listening-mode keys (each press moves to the next mode), sent without feedback. Screens that would have no effect are hidden.
+- **Reduced command sets**: some entry-level models (VSX-828 and its sister models from 2012 to 2014) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), lists only the inputs the receiver reports, and sets the volume step by step without ever passing the target or the volume limit (one step is 1 dB on these models). Radio (30 numbered memories), playback keys and the remote's listening-mode keys (each press moves to the next mode) are sent without feedback. Screens that would have no effect are hidden.
 - **eISCP**: 2018+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
 - **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).
 - **Caution**: installation settings (cut-off, surround position, X-curve, speaker configuration, locks) ask for confirmation, and the engine refuses them without `confirm`.
 
 Codes for models other than the VSX-921 / VSX-1021 come from the `aiopioneer` library and haven't been tested on hardware: if a setting
-has no effect on your receiver, it simply won't show up (or the receiver will answer "NOT AVAILABLE"). The **demo mode** offers six
+has no effect on your receiver, it simply won't show up (or the receiver will answer "NOT AVAILABLE"). The **demo mode** offers seven
 simulated receivers to see these differences without hardware.
 
 ## Demo mode
@@ -150,7 +151,8 @@ Some settings (`ATP`, `ATS`, `ATR`, `ATU`, `ATE`…) are only valid in certain l
 TCP port **23** (telnet) or **8102**; ASCII commands terminated by `\r`. Read: `?V` → `VOL130`. Write: **value before the code**
 (`050VL`, `04FN`, `1IS`, `3ATH`, `<17×2 digits>ILV`, `<11×2 digits>ATB`). `50` = neutral for `ILV`/`ATB`/`VT*`, 1 unit = 0.5 dB.
 Tables in `lib/protocol.js`; sources: VSX-1021 answers, the iControlAV2 APK and
-[aiopioneer](https://github.com/crowbarz/aiopioneer) (listening modes, DSP parameters, `?AST` layout).
+[aiopioneer](https://github.com/crowbarz/aiopioneer) (listening modes, DSP parameters, `?AST` layout). The reduced command set also draws on
+[schaffman5's VSX-1022 command list](https://github.com/schaffman5/VSX-1022_Commands) and [JoKeks2023's VSX-827 integration](https://github.com/JoKeks2023/Pioneer-AVR-Homeassistant).
 
 Good to know:
 - Port 8102 accepts one connection at a time; port 23 can be used in parallel.

@@ -130,7 +130,9 @@ function VolumeDial(onChange) {
   // Lecture : seulement pour les sources réseau, iPod/USB et Bluetooth (l'ampli pilote alors le lecteur)
   const media = (action) => App.api('/api/media', { action }).catch(() => {});
   // Icônes dessinées (les émojis ⏮ ▶ 🔁 changent d'aspect d'un téléphone à l'autre)
-  const mbtn = (action, aria) => h('button', { class: 'btn', type: 'button', html: icon(action), 'aria-label': aria, title: aria, onclick: () => media(action) });
+  const mbtn = (action, aria) => h('button', { class: 'btn', type: 'button', 'data-a': action, html: icon(action), 'aria-label': aria, title: aria, onclick: () => media(action) });
+  // Amplis à commandes réduites : leurs touches de lecture s'arrêtent à ces cinq-là (voir MEDIA_CODES.PB)
+  const BASIC_MEDIA = ['prev', 'play', 'pause', 'stop', 'next'];
   const mediaCard = h('div', { class: 'card', hidden: true }, h('header', {}, h('h2', { text: 'Lecture' })),
     h('div', { class: 'row wrap media-btns' },
       mbtn('prev', 'Précédent'), mbtn('rew', 'Retour rapide'), mbtn('play', 'Lecture'), mbtn('pause', 'Pause'),
@@ -161,6 +163,7 @@ function VolumeDial(onChange) {
     }
     $$('.tile', tiles).forEach((t) => t.classList.toggle('active', t.dataset.id === s.input));
     mediaCard.hidden = !(s.power && App.meta.mediaSources?.[+s.input]);
+    $$('button', mediaCard).forEach((b) => { b.hidden = !!s.limited && !BASIC_MEDIA.includes(b.dataset.a); });
     // Seuls les modes du modèle et compatibles avec le signal (stéréo / multicanal) sont proposés
     const ids2 = App.modeIds(s).filter((id) => id === s.mode || App.modeFitsSignal(id, s) !== false);
     const mk = ids2.join() + JSON.stringify(App.learned) + s.mode + s.model;
@@ -292,6 +295,7 @@ function ZoneQuickCard(z) {
   };
   // Ampli à commandes réduites : l'écran reste proposé, mais rien ne revient de l'ampli
   const blind = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px', text: "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation." });
+  const namesNote = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Les noms viennent du récepteur. Pour mémoriser une station, utilise la face avant ou la télécommande.' });
   el.append(h('div', { class: 'grid g2' },
     h('div', { class: 'card' },
       h('header', {}, h('h2', { text: 'Tuner' }), h('button', { class: 'btn small', type: 'button', text: 'Passer sur TUNER', onclick: () => App.cmd('inputSet', '02') })),
@@ -302,20 +306,25 @@ function ZoneQuickCard(z) {
       h('form', { class: 'row', onsubmit: go }, direct, h('button', { class: 'btn', text: 'Aller à' })),
       h('div', { class: 'row', style: 'justify-content:center' },
         h('button', { class: 'btn', type: 'button', text: '◀ Preset', onclick: () => App.cmd('tunerPresetDown') }), h('span', {}, 'Preset ', presetTxt), h('button', { class: 'btn', type: 'button', text: 'Preset ▶', onclick: () => App.cmd('tunerPresetUp') }))),
-    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mémoires' }), seg), grid,
-      h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Les noms viennent du récepteur. Pour mémoriser une station, utilise la face avant ou la télécommande.' }))));
+    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mémoires' }), seg), grid, namesNote)));
   let gridKey = '';
   function update(s) {
     if (!s) return;
     blind.hidden = !s.limited;
+    seg.hidden = namesNote.hidden = !!s.limited;
     freq.textContent = s.tuner.freq == null ? '—' : s.tuner.band === 'FM' ? `${s.tuner.freq.toFixed(2)} MHz` : `${s.tuner.freq} kHz`;
     $$('button', band).forEach((b) => b.classList.toggle('active', b.dataset.b === s.tuner.band));
     presetTxt.textContent = s.tuner.preset || '—';
     $$('button', seg).forEach((b) => b.classList.toggle('active', b.dataset.c === cls));
     // Reconstruit seulement si quelque chose a changé : un bouton remplacé entre l'appui et le relâchement perd le clic.
-    const gk = cls + s.tuner.preset + JSON.stringify(s.tuner.names);
+    const gk = cls + s.tuner.preset + JSON.stringify(s.tuner.names) + !!s.limited;
     if (gk === gridKey) return;
     gridKey = gk; grid.innerHTML = '';
+    // Amplis à commandes réduites : 30 mémoires numérotées, sans classes (liste relevée sur un VSX-1022, même famille)
+    if (s.limited) {
+      for (let n = 1; n <= 30; n++) grid.append(h('button', { type: 'button', class: 'station', text: String(n), 'aria-label': `Preset ${n}`, onclick: () => App.cmd('tunerPreset', String(n).padStart(2, '0')) }));
+      return;
+    }
     for (let n = 1; n <= 9; n++) {
       const id = `${cls}${String(n).padStart(2, '0')}`, name = s.tuner.names[`${cls}${n}`];
       grid.append(h('button', { type: 'button', class: `station ${name ? 'has' : ''} ${s.tuner.preset === id ? 'active' : ''}`, onclick: () => App.cmd('tunerPreset', id) }, `${cls}${n}`, h('small', { text: name || '—' })));

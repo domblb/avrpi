@@ -814,5 +814,6 @@
  "Merci ! La fiche de ton ampli a été envoyée.": "ありがとうございます。アンプの情報を送信しました。",
  "Envoi impossible pour l'instant. Réessaie plus tard.": "現在送信できません。後でもう一度お試しください。",
  "Connecte-toi d'abord à ton ampli.": "先にアンプに接続してください。",
- "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "うまく動かない機能がありますか？ その場合はレポートを送信してください。"
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "うまく動かない機能がありますか？ その場合はレポートを送信してください。",
+ "Commandes de base, sans zone 2 (VSX-827, 2012)": "基本操作のみ、ZONE 2 なし（VSX-827、2012）"
 }

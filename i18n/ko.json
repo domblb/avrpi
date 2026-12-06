@@ -814,5 +814,6 @@
  "Merci ! La fiche de ton ampli a été envoyée.": "감사합니다! 앰프 정보를 보냈습니다.",
  "Envoi impossible pour l'instant. Réessaie plus tard.": "지금은 보낼 수 없습니다. 나중에 다시 시도하세요.",
  "Connecte-toi d'abord à ton ampli.": "먼저 앰프에 연결하세요.",
- "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "작동하지 않는 기능이 있나요? 대신 보고서를 보내 주세요."
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "작동하지 않는 기능이 있나요? 대신 보고서를 보내 주세요.",
+ "Commandes de base, sans zone 2 (VSX-827, 2012)": "기본 조작, ZONE 2 없음 (VSX-827, 2012)"
 }

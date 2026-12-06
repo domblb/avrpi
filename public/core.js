@@ -116,7 +116,10 @@ const App = {
     const names = this.state?.names || {};
     const hidden = new Set(this.hiddenInputs());
     const ids = Object.keys(names).filter((k) => names[k] && !hidden.has(k));
-    return (ids.length ? ids : Object.keys(this.meta.inputs)).sort();
+    if (ids.length) return ids.sort();
+    // Ampli qui ne donne pas les noms (commandes réduites) : les entrées qu'il annonce, sinon toutes celles connues
+    const present = this.state?.inputsPresent || [];
+    return (present.length ? present.filter((k) => !hidden.has(k)) : Object.keys(this.meta.inputs)).sort();
   },
   inputName(id) { return this.state?.names?.[id] || this.meta.inputs[id] || (id ? `Entrée ${id}` : '—'); },
   modeName(id) { return this.modelModes().names?.[id] || this.meta.modes[id] || this.learned[id] || (id ? `Mode ${id}` : '—'); },
