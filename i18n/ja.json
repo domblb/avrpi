@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "送信できません：{}",
  "Envoyer": "送信",
  "Envoyer des codes bruts au récepteur.": "レシーバーに生コードを送信します。",
- "Envoyer par mail": "メールで送信",
  "Envoyer un rapport": "レポートを送信",
  "Envoyer un rapport à l'auteur": "作者にレポートを送信",
  "Espace & effets": "空間とエフェクト",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "作者に送信",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "レポートを送信しました。メッセージや GitHub の issue にこのコードを記載してください。",
  "Copier le code": "コードをコピー",
- "Envoi direct impossible. Utilise le mail ou le partage.": "直接送信できませんでした。メールまたは共有を使ってください。",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "アンプがスタンバイ中です。完全診断の前に電源を入れてください。そうしないとほとんどの問い合わせが拒否されます。",
  "Mon ampli fonctionne": "アンプは正常に動作しています",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "対応機種リストを充実させるため、アンプの型番、ファームウェア、検出された機能を作者に送信します。アドレスや個人データは含みません。",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "お使いのモデルの対応確認にご協力ください。2分で機能をテストするか、ワンタップですべて動作することを報告できます。",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "すべて動作するか不明ですか？機能を1つずつテストできます。",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "このモデルはまだアプリでの動作確認が取れていません。2分でテストでき、対応確認に役立ちます。",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "アンプがどのスピーカーが鳴っているかをまだ通知していません。しばらくしてからもう一度お試しください"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "アンプがどのスピーカーが鳴っているかをまだ通知していません。しばらくしてからもう一度お試しください",
+ "Ouvrir un ticket GitHub": "GitHub で Issue を作成",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "直接送信できませんでした。後でもう一度試すか、GitHub で Issue を作成してください。",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub の Issue を開きました。内容を確認してから送信してください。",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub の Issue を開きました。レポートファイルを添付してから送信してください。",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "Issue が開かない場合はこちら"
 }

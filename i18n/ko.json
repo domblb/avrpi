@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "보낼 수 없음: {}",
  "Envoyer": "보내기",
  "Envoyer des codes bruts au récepteur.": "리시버에 원시 코드를 보냅니다.",
- "Envoyer par mail": "메일로 보내기",
  "Envoyer un rapport": "보고서 보내기",
  "Envoyer un rapport à l'auteur": "개발자에게 보고서 보내기",
  "Espace & effets": "공간 및 효과",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "제작자에게 보내기",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "보고서를 보냈습니다. 메시지나 GitHub 이슈에 이 코드를 적어 주세요.",
  "Copier le code": "코드 복사",
- "Envoi direct impossible. Utilise le mail ou le partage.": "직접 보내지 못했습니다. 메일이나 공유를 사용하세요.",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "앰프가 대기 상태입니다. 전체 진단 전에 전원을 켜 주세요. 그렇지 않으면 대부분의 질의를 거부합니다.",
  "Mon ampli fonctionne": "내 앰프가 잘 작동합니다",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "호환 모델 목록을 보완하기 위해 앰프의 모델, 펌웨어, 감지된 기능을 제작자에게 보냅니다. 주소나 개인 정보는 포함되지 않습니다.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "사용 중인 모델의 지원 확인을 도와주세요. 2분 동안 기능을 테스트하거나 한 번의 탭으로 모두 작동함을 알릴 수 있습니다.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "모두 작동하는지 확실하지 않나요? 기능을 하나씩 테스트해 보세요.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "이 모델은 아직 앱에서 확인되지 않았습니다. 2분이면 테스트할 수 있고 지원 확인에 도움이 됩니다.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "앰프가 어떤 스피커가 재생 중인지 아직 알려주지 않았습니다. 잠시 후 다시 시도하세요"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "앰프가 어떤 스피커가 재생 중인지 아직 알려주지 않았습니다. 잠시 후 다시 시도하세요",
+ "Ouvrir un ticket GitHub": "GitHub 이슈 열기",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "바로 보낼 수 없습니다. 나중에 다시 시도하거나 GitHub 이슈를 열어 주세요.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub 이슈가 열렸습니다. 내용을 확인한 뒤 제출하세요.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub 이슈가 열렸습니다. 보고서 파일을 첨부한 뒤 제출하세요.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "이슈가 열리지 않았나요? 여기서 열기"
 }

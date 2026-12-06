@@ -33,6 +33,13 @@ test('envoi espacé (throttle) : la valeur à envoyer est passée en argument, p
   }
 });
 
+test('aucune adresse mail dans l\'appli : un rapport part par le site ou par un ticket GitHub', () => {
+  for (const f of scripts.filter((s) => !/^lang-/.test(s))) {
+    const bad = read(f).split('\n').filter((l) => /mailto:|[\w.-]+@[\w-]+\.[a-z]{2,}|reportEmail/i.test(l));
+    assert.deepEqual(bad, [], `${f}`);
+  }
+});
+
 test('ordre de chargement : la logique avant les écrans qui s\'en servent', () => {
   const at = (f) => { const i = scripts.indexOf(f); assert.ok(i >= 0, `${f} absent de index.html`); return i; };
   assert.ok(at('journal.js') < at('core.js'));

@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "Não foi possível enviar: {}",
  "Envoyer": "Enviar",
  "Envoyer des codes bruts au récepteur.": "Enviar códigos brutos ao receiver.",
- "Envoyer par mail": "Enviar por e-mail",
  "Envoyer un rapport": "Enviar um relatório",
  "Envoyer un rapport à l'auteur": "Enviar um relatório ao autor",
  "Espace & effets": "Espaço e efeitos",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "Enviar ao autor",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Relatório enviado. Indica este código na tua mensagem ou na tua issue do GitHub.",
  "Copier le code": "Copiar o código",
- "Envoi direct impossible. Utilise le mail ou le partage.": "Não foi possível enviar diretamente. Usa o e-mail ou a partilha.",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "O amplificador está em standby. Liga-o antes do diagnóstico completo, senão ele recusa a maioria das perguntas.",
  "Mon ampli fonctionne": "O meu amplificador funciona",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Envia ao autor o modelo, o firmware e as funções detetadas do teu amplificador, para completar a lista de modelos compatíveis. Sem endereços nem dados pessoais.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Para ajudar a que o teu modelo seja reconhecido: testa as funções em dois minutos, ou confirma com um toque que tudo funciona.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Não tens a certeza de que tudo funciona? Testa as funções uma a uma.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Este modelo ainda não foi confirmado com a app. Bastam dois minutos para o testar e ajudar a que seja reconhecido.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "O amplificador ainda não indicou que colunas estão a tocar: tenta de novo daqui a pouco"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "O amplificador ainda não indicou que colunas estão a tocar: tenta de novo daqui a pouco",
+ "Ouvrir un ticket GitHub": "Abrir um ticket no GitHub",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "Não foi possível enviar diretamente. Tenta mais tarde ou abre um ticket no GitHub.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "Ticket do GitHub aberto: verifica o texto e depois envia-o.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "Ticket do GitHub aberto: anexa o ficheiro do relatório e depois envia-o.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "O ticket não abriu? Abre-o aqui"
 }

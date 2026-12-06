@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "Не удалось отправить: {}",
  "Envoyer": "Отправить",
  "Envoyer des codes bruts au récepteur.": "Отправка сырых кодов на ресивер.",
- "Envoyer par mail": "Отправить по почте",
  "Envoyer un rapport": "Отправить отчёт",
  "Envoyer un rapport à l'auteur": "Отправить отчёт автору",
  "Espace & effets": "Пространство и эффекты",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "Отправить автору",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Отчёт отправлен. Укажите этот код в сообщении или в issue на GitHub.",
  "Copier le code": "Скопировать код",
- "Envoi direct impossible. Utilise le mail ou le partage.": "Не удалось отправить напрямую. Используйте почту или «Поделиться».",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "Ресивер в режиме ожидания. Включите его перед полной диагностикой, иначе он отклонит большинство запросов.",
  "Mon ampli fonctionne": "Мой ресивер работает",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Отправляет автору модель, прошивку и обнаруженные функции вашего ресивера, чтобы пополнить список совместимых моделей. Без адресов и личных данных.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Помогите добавить вашу модель в список поддерживаемых: проверьте её функции за две минуты или одним нажатием подтвердите, что всё работает.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Не уверены, что всё работает? Проверьте функции по одной.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Эта модель ещё не подтверждена для работы с приложением. Достаточно двух минут, чтобы проверить её и помочь добавить в список поддерживаемых.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Ресивер ещё не сообщил, какие колонки играют: повторите попытку чуть позже"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Ресивер ещё не сообщил, какие колонки играют: повторите попытку чуть позже",
+ "Ouvrir un ticket GitHub": "Открыть обращение на GitHub",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "Не удалось отправить напрямую. Повтори позже или открой обращение на GitHub.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "Обращение на GitHub открыто: проверь текст и отправь его.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "Обращение на GitHub открыто: приложи файл отчёта и отправь его.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "Обращение не открылось? Открой его здесь"
 }

@@ -67,7 +67,7 @@ test('report: refuses what is not a report, what is too large, and a flood', () 
   assert.strictEqual(opt.code, 204);
 }));
 
-test('report: storage down is reported to the app, which falls back to mail', () => withRedis(async () => {
+test('report: storage down is reported to the app, which falls back to a GitHub issue', () => withRedis(async () => {
   assert.strictEqual((await post(sample())).code, 503);
   assert.strictEqual((await get({ key: 'secret' })).code, 503);
 }, { down: true }));

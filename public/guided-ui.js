@@ -119,26 +119,27 @@ function guidedDialog() {
     const status = h('p', { class: 'muted msg', text: App.demo ? 'En démo, rien n\'est envoyé.' : '' });
     const code = h('p', { hidden: true, style: 'text-align:center;margin:6px 0' });
     const report = () => Diag.buildReport({ ...reportInput(note.value.trim(), true, network), guided: result });
-    const mail = btn('Envoyer par mail', () => sendReport(report(), true).catch(() => {}));
-    mail.hidden = true;
+    // Secours quand l'envoi direct échoue : un ticket GitHub pré-rempli (résumé du résultat, fichier à joindre)
+    const ticket = btn('Ouvrir un ticket GitHub', () => openTicket(report(), null).catch(() => {}));
+    ticket.hidden = true;
     const send = btn("Envoyer à l'auteur", async () => {
       send.disabled = true; status.classList.remove('err'); status.textContent = 'Préparation du rapport…';
       let id = null;
-      try { id = await uploadReport(report()); } catch { /* hors ligne ou site indisponible : il reste le mail */ }
+      try { id = await uploadReport(report()); } catch { /* hors ligne ou site indisponible : il reste le ticket */ }
       if (closed()) return;
       if (id) {
         code.innerHTML = ''; code.hidden = false;
         code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }), btn('Copier le code', () => navigator.clipboard?.writeText(id).catch(() => {}), 'small'));
         status.textContent = 'Merci ! Résultat envoyé. Indique ce code si tu écris à l\'auteur.';
         store.set('lastReport', Date.now());
-      } else { status.textContent = 'Envoi direct impossible. Utilise le mail ou le partage.'; status.classList.add('err'); send.disabled = false; mail.hidden = false; }
+      } else { status.textContent = 'Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.'; status.classList.add('err'); send.disabled = false; ticket.hidden = false; }
     }, 'primary');
     send.hidden = !!App.demo;
     screen([h('span', { text: 'Résultat' }), ' · ', h('b', { text: model || 'Modèle inconnu' })],
       results.length ? list : null,
       removed ? small("La radio ou les modes d'écoute vus sans effet ne sont plus proposés pour ce modèle. Refais la découverte pour les rétablir.") : null,
       note, small("Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées."),
-      status, code, actions(closeBtn(), mail, send));
+      status, code, actions(closeBtn(), ticket, send));
   }
 
   d.onclose = null;

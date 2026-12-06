@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "",
  "Envoyer": "",
  "Envoyer des codes bruts au récepteur.": "",
- "Envoyer par mail": "",
  "Envoyer un rapport": "",
  "Envoyer un rapport à l'auteur": "",
  "Espace & effets": "",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "",
  "Copier le code": "",
- "Envoi direct impossible. Utilise le mail ou le partage.": "",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "",
  "Mon ampli fonctionne": "",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": ""
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "",
+ "Ouvrir un ticket GitHub": "",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": ""
 }

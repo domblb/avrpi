@@ -72,6 +72,33 @@ test('rapport : masquage, troncature de la trace, objet et nom de fichier', () =
   assert.match(Diag.reportSubject(empty), /modèle inconnu/);
 });
 
+test('ticket GitHub pré-rempli : un résumé sur le dépôt du projet, avec le code d\'envoi ou le fichier à joindre', () => {
+  const r = Diag.buildReport({
+    app: { version: '1.5.1' }, platform: 'android', host: '192.168.1.20', note: 'le réglage X ne fait rien & plus',
+    state: { model: 'VSX-930', firmware: '1.234', mac: '0009b0123456' }, trace: [{ t: 0, dir: 'tx', text: '?SECRET' }],
+    guided: { yes: 9, no: 2, unknown: 1, skipped: 0, steps: [] }, now: () => Date.UTC(2026, 9, 18),
+  });
+  const withCode = new URL(Diag.ticketUrl(r, { repo: 'someone/project', id: 'K7F3-9QXM' }));
+  assert.equal(withCode.origin + withCode.pathname, 'https://github.com/someone/project/issues/new');
+  assert.equal(withCode.searchParams.get('title'), 'Report: VSX-930 (v1.5.1)');
+  const body = withCode.searchParams.get('body');
+  assert.match(body, /Receiver: VSX-930 · firmware 1\.234/);
+  assert.match(body, /App: v1\.5\.1 \(android\)/);
+  assert.match(body, /Guided discovery: 9 working, 2 not working, 1 unsure/);
+  assert.match(body, /Report code: K7F3-9QXM/);
+  assert.match(body, /le réglage X ne fait rien & plus/);
+  // Public : ni trace, ni adresse (même masquée), et rien à joindre quand le rapport est déjà parti
+  assert.doesNotMatch(body, /SECRET|192\.168|09:B0|attach/i);
+  // Sans envoi direct : le fichier du rapport est à joindre
+  const noCode = new URL(Diag.ticketUrl(r, { repo: 'someone/project' })).searchParams.get('body');
+  assert.match(noCode, /avrpi-report-VSX-930-2026-10-18\.json \(please attach it\)/);
+  assert.doesNotMatch(noCode, /Report code/);
+  // Longue remarque, ampli inconnu : l'adresse reste courte et valide
+  const long = Diag.ticketUrl({ ...Diag.buildReport({}), note: 'я'.repeat(5000) }, { repo: 'someone/project' });
+  assert.ok(long.length < 6000, `${long.length}`);
+  assert.match(new URL(long).searchParams.get('title'), /unknown model/);
+});
+
 test('rapport : résumé de la trace (ce que l\'ampli comprend) et accès réseau annexes', () => {
   // Trace d'un ampli à commandes réduites : vraies réponses, simples « R », réponse partagée, commandes, « R » de veille
   let t = 0;

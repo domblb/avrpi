@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "Versturen mislukt: {}",
  "Envoyer": "Verzenden",
  "Envoyer des codes bruts au récepteur.": "Stuur ruwe codes naar de receiver.",
- "Envoyer par mail": "Per e-mail versturen",
  "Envoyer un rapport": "Rapport versturen",
  "Envoyer un rapport à l'auteur": "Rapport naar de maker sturen",
  "Espace & effets": "Ruimte & effecten",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "Naar de auteur sturen",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Rapport verzonden. Vermeld deze code in je bericht of GitHub-issue.",
  "Copier le code": "Code kopiëren",
- "Envoi direct impossible. Utilise le mail ou le partage.": "Direct verzenden mislukt. Gebruik e-mail of delen.",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "De versterker staat in stand-by. Zet hem aan vóór de volledige diagnose, anders weigert hij de meeste vragen.",
  "Mon ampli fonctionne": "Mijn versterker werkt",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Stuurt de auteur het model, de firmware en de gedetecteerde functies van je versterker, om de lijst met compatibele modellen aan te vullen. Geen adres, geen persoonlijke gegevens.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Help mee je model te laten herkennen: test de functies in twee minuten, of bevestig met één tik dat alles werkt.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Niet zeker of alles werkt? Test de functies één voor één.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Dit model is nog niet bevestigd met de app. Twee minuten zijn genoeg om het te testen en te helpen het te laten herkennen.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "De versterker heeft nog niet gemeld welke luidsprekers spelen: probeer het zo opnieuw"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "De versterker heeft nog niet gemeld welke luidsprekers spelen: probeer het zo opnieuw",
+ "Ouvrir un ticket GitHub": "GitHub-issue openen",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "Direct verzenden is mislukt. Probeer het later opnieuw of open een GitHub-issue.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub-issue geopend: controleer de tekst en verstuur het dan.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub-issue geopend: voeg het rapportbestand toe en verstuur het dan.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "Is het issue niet geopend? Open het hier"
 }

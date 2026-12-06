@@ -94,20 +94,18 @@ function download(name, text) {
   document.body.append(a); a.click(); a.remove();
 }
 
-async function sendReport(report, direct) {
+// Fichier du rapport : menu de partage d'Android, téléchargement dans un navigateur.
+async function sendReport(report) {
   const text = JSON.stringify(report, null, 1), fileName = Diag.reportFileName(report);
-  const subject = Diag.reportSubject(report), body = Diag.reportBody(report);
   const nat = NATIVE();
-  if (nat?.shareReport) {
-    await nat.shareReport({ text, fileName, subject, body, email: direct ? APP_INFO.reportEmail : '' });
-    return;
-  }
-  // Navigateur : impossible de joindre un fichier à un mail. On le télécharge, puis on ouvre le mail pré-rempli.
-  download(fileName, text);
-  if (direct) {
-    const mail = `mailto:${APP_INFO.reportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${body}\n\n(Joins le fichier ${fileName} qui vient d'être téléchargé.)`)}`;
-    const a = h('a', { href: mail }); document.body.append(a); a.click(); a.remove();
-  }
+  if (nat?.shareReport) await nat.shareReport({ text, fileName, subject: Diag.reportSubject(report), body: Diag.reportBody(report) });
+  else download(fileName, text);
+}
+// Ticket GitHub pré-rempli sur le dépôt du projet, que l'utilisateur relit et envoie lui-même (voir Diag.ticketUrl).
+// id : code d'un envoi direct réussi. Sans lui le fichier est à joindre : dans un navigateur il est téléchargé au passage.
+async function openTicket(report, id) {
+  if (!id && !NATIVE()) await sendReport(report);
+  openExternal(Diag.ticketUrl(report, { repo: APP_INFO.repo, id }));
 }
 
 function reportDialog() {
@@ -123,13 +121,15 @@ function reportDialog() {
     h('span', { text: "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions." }), ' ',
     h('button', { class: 'btn small', type: 'button', text: 'Allumer', onclick: async () => { await App.cmd('powerOn').catch(() => {}); standby.hidden = true; } }));
   const code = h('p', { hidden: true, style: 'text-align:center;margin:6px 0' });
+  const reopen = h('button', { class: 'btn small', type: 'button', hidden: true, text: "Le ticket ne s'est pas ouvert ? Ouvre-le ici" });
   const showCode = (id) => {
     code.innerHTML = ''; code.hidden = false;
     code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }),
       h('button', { class: 'btn small', type: 'button', text: 'Copier le code', onclick: () => navigator.clipboard?.writeText(id).catch(() => {}) }));
   };
-  // Le diagnostic n'est fait qu'une fois : un second envoi (mail après un envoi direct raté…) reprend le même contenu
-  let scanned = false, network = null;
+  // Le diagnostic n'est fait qu'une fois : un second envoi (ticket après un envoi direct raté…) reprend le même contenu,
+  // et un rapport déjà parti n'est pas renvoyé (sentId : son code)
+  let scanned = false, network = null, sentId = null;
   const go = async (how) => {
     busy(true); status.classList.remove('err');
     try {
@@ -144,13 +144,24 @@ function reportDialog() {
       if (probe.checked && App.status === 'connected') scanned = true;
       status.textContent = 'Préparation du rapport…';
       const report = collectReport(note.value.trim(), scanned, network);
+      // Envoi direct ; aussi avant un ticket, pour qu'il porte le code du rapport, sauf si un envoi a déjà réussi
+      // (jamais en démo : le rapport d'un ampli simulé n'intéresse pas l'auteur)
+      let id = null;
+      if (how === 'upload' || (how === 'ticket' && !sentId && !App.demo)) {
+        try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : il reste le ticket et le partage */ }
+        if (id) { sentId = id; showCode(id); }
+      }
       if (how === 'upload') {
-        let id = null;
-        try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : il reste le mail et le partage */ }
-        if (id) { showCode(id); status.textContent = 'Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.'; }
-        else { status.textContent = 'Envoi direct impossible. Utilise le mail ou le partage.'; status.classList.add('err'); }
+        if (id) status.textContent = 'Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.';
+        else { status.textContent = 'Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.'; status.classList.add('err'); }
+      } else if (how === 'ticket') {
+        const sent = sentId;
+        await openTicket(report, sent);
+        status.textContent = sent ? 'Ticket GitHub ouvert : vérifie le texte puis envoie-le.' : 'Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.';
+        // Navigateur : après un long diagnostic, l'ouverture d'un onglet peut être bloquée ; ce bouton l'ouvre à coup sûr
+        if (!NATIVE()) { reopen.onclick = () => openExternal(Diag.ticketUrl(report, { repo: APP_INFO.repo, id: sent })); reopen.hidden = false; }
       } else {
-        await sendReport(report, how === 'mail');
+        await sendReport(report);
         status.textContent = NATIVE() ? 'Rapport prêt : choisis comment l\'envoyer.' : 'Fichier téléchargé.';
       }
       store.set('lastReport', Date.now());
@@ -163,13 +174,13 @@ function reportDialog() {
     h('p', { class: 'muted', style: 'font-size:13px', text: "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées." }),
     note,
     h('label', { class: 'check' }, probe, h('span', {}, 'Diagnostic complet', h('small', { class: 'muted', style: 'display:block', text: "Relit tous les réglages de l'ampli (environ 30 s, rien n'est modifié). Recommandé pour un modèle mal reconnu." }))),
-    standby, status, code,
+    standby, status, code, reopen,
     h('details', { ontoggle: (e) => { if (e.target.open) { preview.textContent = JSON.stringify(collectReport(note.value.trim(), false), null, 1); preview.hidden = false; } } },
       h('summary', { class: 'muted', style: 'cursor:pointer;font-size:13px', text: 'Voir le contenu du rapport' }), preview),
     h('div', { class: 'actions', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() }),
       h('button', { class: 'btn', type: 'button', text: NATIVE() ? 'Partager autrement' : 'Télécharger le fichier', onclick: () => go('share') }),
-      h('button', { class: `btn ${App.demo ? 'primary' : ''}`, type: 'button', html: `${icon('mail')}<span>Envoyer par mail</span>`, onclick: () => go('mail') }),
+      h('button', { class: `btn ${App.demo ? 'primary' : ''}`, type: 'button', text: 'Ouvrir un ticket GitHub', onclick: () => go('ticket') }),
       // Rapport d'un ampli simulé : sans intérêt pour l'auteur, pas d'envoi direct en démo
       h('button', { class: 'btn primary', type: 'button', hidden: !!App.demo, text: "Envoyer à l'auteur", onclick: () => go('upload') })));
   d.onclose = null;

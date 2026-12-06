@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "无法发送：{}",
  "Envoyer": "发送",
  "Envoyer des codes bruts au récepteur.": "向接收机发送原始代码。",
- "Envoyer par mail": "通过邮件发送",
  "Envoyer un rapport": "发送报告",
  "Envoyer un rapport à l'auteur": "向作者发送报告",
  "Espace & effets": "空间与效果",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "发送给作者",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "报告已发送。请在你的留言或 GitHub issue 中注明此代码。",
  "Copier le code": "复制代码",
- "Envoi direct impossible. Utilise le mail ou le partage.": "无法直接发送。请使用邮件或分享。",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "功放处于待机状态。请在完整诊断前开机，否则它会拒绝大部分查询。",
  "Mon ampli fonctionne": "我的功放可用",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "向作者发送功放的型号、固件和检测到的功能，以完善兼容机型列表。不含地址和个人数据。",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "帮助让你的型号得到确认：用两分钟测试各项功能，或一键确认一切正常。",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "不确定是否一切正常？逐一测试各项功能。",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "此型号尚未在应用中得到确认。只需两分钟即可测试，并帮助它得到确认。",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "功放尚未报告哪些音箱在发声：请稍后再试"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "功放尚未报告哪些音箱在发声：请稍后再试",
+ "Ouvrir un ticket GitHub": "在 GitHub 上提交问题",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "无法直接发送。请稍后重试，或在 GitHub 上提交问题。",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub 问题页已打开：请检查文字后提交。",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub 问题页已打开：请附上报告文件后提交。",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "问题页没有打开？点此打开"
 }

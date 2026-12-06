@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "Gönderilemedi: {}",
  "Envoyer": "Gönder",
  "Envoyer des codes bruts au récepteur.": "Alıcıya ham kodlar gönder.",
- "Envoyer par mail": "E-postayla gönder",
  "Envoyer un rapport": "Rapor gönder",
  "Envoyer un rapport à l'auteur": "Geliştiriciye rapor gönder",
  "Espace & effets": "Mekan ve efektler",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "Yazara gönder",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Rapor gönderildi. Bu kodu mesajında veya GitHub kaydında belirt.",
  "Copier le code": "Kodu kopyala",
- "Envoi direct impossible. Utilise le mail ou le partage.": "Doğrudan gönderilemedi. E-posta veya paylaşımı kullan.",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "Amfi bekleme modunda. Tam tanılamadan önce onu aç, yoksa soruların çoğunu reddeder.",
  "Mon ampli fonctionne": "Amfim çalışıyor",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Uyumlu modeller listesini tamamlamak için amfinin modelini, yazılım sürümünü ve algılanan özelliklerini yazara gönderir. Adres veya kişisel veri yok.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Modelinin tanınmasına yardım et: işlevlerini iki dakikada test et veya tek dokunuşla her şeyin çalıştığını onayla.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Her şeyin çalıştığından emin değil misin? İşlevleri tek tek test et.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Bu model uygulamayla henüz doğrulanmadı. Test etmek ve tanınmasına yardım etmek için iki dakika yeter.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Amfi hangi hoparlörlerin çaldığını henüz bildirmedi: birazdan tekrar dene"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Amfi hangi hoparlörlerin çaldığını henüz bildirmedi: birazdan tekrar dene",
+ "Ouvrir un ticket GitHub": "GitHub'da kayıt aç",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "Doğrudan gönderilemedi. Daha sonra yeniden dene veya GitHub'da kayıt aç.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub kaydı açıldı: metni kontrol et, sonra gönder.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub kaydı açıldı: rapor dosyasını ekle, sonra gönder.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "Kayıt açılmadı mı? Buradan aç"
 }

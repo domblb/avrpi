@@ -292,7 +292,6 @@
  "Envoi impossible : {}": "Could not send: {}",
  "Envoyer": "Send",
  "Envoyer des codes bruts au récepteur.": "Send raw codes to the receiver.",
- "Envoyer par mail": "Send by email",
  "Envoyer un rapport": "Send a report",
  "Envoyer un rapport à l'auteur": "Send a report to the author",
  "Espace & effets": "Space & effects",
@@ -807,7 +806,6 @@
  "Envoyer à l'auteur": "Send to the author",
  "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Report sent. Quote this code in your message or GitHub issue.",
  "Copier le code": "Copy the code",
- "Envoi direct impossible. Utilise le mail ou le partage.": "Direct sending failed. Use mail or sharing instead.",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "The amp is in standby. Switch it on before the full diagnostic, otherwise it refuses most questions.",
  "Mon ampli fonctionne": "My amp works",
  "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Sends the author your amp's model, firmware and detected features, to complete the list of compatible models. No address, no personal data.",
@@ -871,5 +869,10 @@
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "To help get your model recognised: test its functions in two minutes, or confirm with one tap that everything works.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Not sure everything works? Test the functions one by one.",
  "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "This model has not been confirmed with the app yet. Two minutes are enough to test it and help get it recognised.",
- "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "The amp hasn't reported which speakers are playing yet: try again in a moment"
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "The amp hasn't reported which speakers are playing yet: try again in a moment",
+ "Ouvrir un ticket GitHub": "Open a GitHub issue",
+ "Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.": "Direct sending failed. Try again later or open a GitHub issue.",
+ "Ticket GitHub ouvert : vérifie le texte puis envoie-le.": "GitHub issue opened: check the text, then submit it.",
+ "Ticket GitHub ouvert : joins-y le fichier du rapport puis envoie-le.": "GitHub issue opened: attach the report file to it, then submit it.",
+ "Le ticket ne s'est pas ouvert ? Ouvre-le ici": "The issue didn't open? Open it here"
 }

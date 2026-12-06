@@ -153,6 +153,23 @@ const Diag = (() => {
     r.note ? `Problème constaté : ${r.note}` : 'Problème constaté : (décris-le ici)',
   ].join('\n');
 
-  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, MAX, TRACE_MAX };
+  // Ticket GitHub pré-rempli sur le dépôt du projet (en anglais, la langue du dépôt). C'est public : seulement un résumé,
+  // que l'utilisateur relit et publie lui-même, jamais la trace ni une adresse. Avec le code d'un envoi direct il n'y a
+  // rien à joindre ; sans lui, le fichier du rapport est à joindre au ticket.
+  const ticketUrl = (r, { repo, id = null } = {}) => {
+    const g = r.guided;
+    const body = [
+      `Receiver: ${r.receiver?.model || 'unknown'} · firmware ${r.receiver?.firmware || '?'}`,
+      `App: v${r.version} (${r.platform})`,
+      g ? `Guided discovery: ${g.yes} working, ${g.no} not working, ${g.unknown} unsure` : null,
+      id ? `Report code: ${id}` : `Report file: ${reportFileName(r)} (please attach it)`,
+      '',
+      `Problem: ${r.note ? r.note.slice(0, 400) : '(describe it here)'}`,
+    ].filter((l) => l !== null).join('\n');
+    const title = `Report: ${r.receiver?.model || 'unknown model'} (v${r.version})`;
+    return `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  };
+
+  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;
