@@ -56,7 +56,11 @@ const netStandbyKey = () => `${App.host || ''}`;
 $('#netStandbyOn').onclick = () => App.api('/api/set', { code: 'STJ', value: 1 }).then(() => App.toast('Veille réseau activée')).catch(() => {});
 $('#netStandbyHide').onclick = () => { store.set('netStandbyHidden', [...new Set([...(store.get('netStandbyHidden', []) || []), netStandbyKey()])].slice(-10)); updateBanners(); };
 $('#demoExit').onclick = () => App.api('/api/demo', { on: false });
+// Ampli à commandes réduites : on explique pourquoi des écrans manquent, une fois par modèle
+const limitedBanner = $('#limitedBanner'), limitedKey = () => `${App.state?.model || App.host || ''}`;
+$('#limitedHide').onclick = () => { store.set('limitedHidden', [...new Set([...(store.get('limitedHidden', []) || []), limitedKey()])].slice(-10)); updateBanners(); };
 function updateBanners() {
+  limitedBanner.hidden = !(App.status === 'connected' && App.state?.limited && !(store.get('limitedHidden', []) || []).includes(limitedKey()));
   demoBanner.hidden = !App.demo;
   standbyBanner.hidden = !(App.status === 'connected' && App.state?.power === false);
   netStandbyBanner.hidden = !(App.status === 'connected' && App.state?.params?.STJ === 0 && !(store.get('netStandbyHidden', []) || []).includes(netStandbyKey()));

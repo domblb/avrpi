@@ -104,6 +104,8 @@ const App = {
       levels: !!s.levels, eq: !!s.eq, video: Object.keys(s.video).length > 0, tone: s.tone !== null,
       installation: has('installation') || has('hdmi') || has('gestion') || Object.keys(s.speakerSetup || {}).length > 0,
       speakers: !!s.levels || !!s.audio,
+      // Ampli à commandes réduites (VSX-828…) : il ne dit que marche, volume, sourdine, entrée et zone 2
+      limited: !!s.limited,
     };
   },
   // Entrées masquées par l'utilisateur (n'affecte pas l'ampli)

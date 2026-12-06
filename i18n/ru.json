@@ -793,5 +793,9 @@
  "Zone pilotée": "Управляемая зона",
  "Zone principale": "Основная зона",
  "{} est éteinte": "{} выключена",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Неверная шкала громкости зоны (макс., ноль, шаг)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Неверная шкала громкости зоны (макс., ноль, шаг)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Этот ресивер даёт по сети доступ только к основным функциям (питание, громкость, отключение звука, входы). Радио и режимы прослушивания отправляются без подтверждения; остальные экраны скрыты.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Этот ресивер не сообщает текущую частоту и ячейку памяти. Команды отправляются без подтверждения.",
+ "Commandes de base (VSX-828, 2013)": "Основные функции (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Ресивер с сокращённым набором команд, чтение ограничено тем, что он сообщает"
 }

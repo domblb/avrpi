@@ -793,5 +793,9 @@
  "Zone pilotée": "Sterowana strefa",
  "Zone principale": "Strefa główna",
  "{} est éteinte": "{} jest wyłączona",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Nieprawidłowa skala głośności strefy (maks., zero, krok)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Nieprawidłowa skala głośności strefy (maks., zero, krok)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Ten amplituner udostępnia przez sieć tylko podstawowe funkcje (zasilanie, głośność, wyciszenie, wejścia). Radio i tryby odsłuchu są wysyłane bez potwierdzenia; pozostałe ekrany są ukryte.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Ten amplituner nie podaje bieżącej częstotliwości ani pamięci. Polecenia są wysyłane bez potwierdzenia.",
+ "Commandes de base (VSX-828, 2013)": "Podstawowe funkcje (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amplituner z ograniczonym zestawem poleceń, odczyt ograniczony do tego, co zgłasza"
 }

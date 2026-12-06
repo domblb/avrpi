@@ -75,7 +75,7 @@ const Diag = (() => {
       note: String(note || '').slice(0, 2000), probe: !!probe,
       receiver: {
         model: s.model || null, firmware: s.firmware || null, name: s.friendlyName || null, protocol: s.protocol || 'pioneer',
-        levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null,
+        levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null, limited: !!s.limited,
       },
       config, caps, unsupported,
       params: s.params || {}, inputs: Object.keys(s.names || {}),

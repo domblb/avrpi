@@ -793,5 +793,9 @@
  "Zone pilotée": "Zona controlada",
  "Zone principale": "Zona principal",
  "{} est éteinte": "{} está apagada",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Escala de volumen de zona no válida (máx., cero, paso)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Escala de volumen de zona no válida (máx., cero, paso)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Este amplificador solo permite por la red los controles básicos (encendido, volumen, silencio, entradas). La radio y los modos de escucha se envían sin confirmación; las demás pantallas quedan ocultas.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Este amplificador no indica la frecuencia ni la memoria actual. Los comandos se envían sin confirmación.",
+ "Commandes de base (VSX-828, 2013)": "Controles básicos (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amplificador con comandos reducidos, lectura limitada a lo que informa"
 }

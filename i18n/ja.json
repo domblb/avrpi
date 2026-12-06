@@ -793,5 +793,9 @@
  "Zone pilotée": "操作するゾーン",
  "Zone principale": "メインゾーン",
  "{} est éteinte": "{} はオフです",
- "Échelle de volume de zone invalide (max, zéro, pas)": "ゾーン音量スケールが無効です（最大、ゼロ、ステップ）"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "ゾーン音量スケールが無効です（最大、ゼロ、ステップ）",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "このアンプがネットワーク経由で対応するのは基本操作（電源、音量、ミュート、入力）のみです。ラジオとリスニングモードは確認応答なしで送信され、その他の画面は非表示になります。",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "このアンプは現在の周波数やメモリーを通知しません。コマンドは確認応答なしで送信されます。",
+ "Commandes de base (VSX-828, 2013)": "基本操作のみ（VSX-828、2013）",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "コマンドが限定されたアンプ。読み取りは応答できる項目のみに制限します"
 }

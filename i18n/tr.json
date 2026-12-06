@@ -793,5 +793,9 @@
  "Zone pilotée": "Kontrol edilen bölge",
  "Zone principale": "Ana bölge",
  "{} est éteinte": "{} kapalı",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Geçersiz bölge ses seviyesi ölçeği (maks, sıfır, adım)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Geçersiz bölge ses seviyesi ölçeği (maks, sıfır, adım)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Bu amfi ağ üzerinden yalnızca temel kontrollere izin veriyor (güç, ses, sessize alma, girişler). Radyo ve dinleme modları onay alınmadan gönderilir; diğer ekranlar gizlenir.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Bu amfi geçerli frekansı ve hafızayı bildirmiyor. Komutlar onay alınmadan gönderilir.",
+ "Commandes de base (VSX-828, 2013)": "Temel kontroller (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Sınırlı komut setine sahip amfi, okuma yalnızca bildirdikleriyle sınırlı"
 }

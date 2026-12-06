@@ -113,7 +113,7 @@ function VolumeDial(onChange) {
     sleep.el);
 
   const tiles = h('div', { class: 'tiles' });
-  const modeSel = h('select', { 'aria-label': 'Mode d\'écoute', onchange: (e) => { App.noteModeChange(e.target.value); App.cmd('modeSet', e.target.value); } });
+  const modeSel = h('select', { 'aria-label': 'Mode d\'écoute', onchange: (e) => { if (!e.target.value) return; App.noteModeChange(e.target.value); App.cmd('modeSet', e.target.value); } });
   const presetsRow = h('div', { class: 'chips' });
   const presetsCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Presets' }), h('button', { class: 'btn small', text: 'Gérer', onclick: () => App.show('presets') })), presetsRow);
   const emph = lazy(() => EmphasisCard());
@@ -137,7 +137,8 @@ function VolumeDial(onChange) {
 
   let tilesKey = '', modesKey = '', presetsKey = '';
   function update(s) {
-    l1.textContent = s.power === false ? 'STANDBY' : s.display || '—';
+    // Ampli qui ne transmet pas le texte de son afficheur : on montre au moins l'entrée
+    l1.textContent = s.power === false ? 'STANDBY' : s.display || (s.limited && s.input ? App.inputName(s.input) : '—');
     inEl.textContent = `IN ${App.inputName(s.input)}`; modeEl.textContent = App.modeName(s.mode); sigEl.textContent = signalText(s.audio);
     dialCard.classList.toggle('standby', s.power === false);
     dial.set(s.volume, s.mute, App.meta.maxVolume);
@@ -157,6 +158,8 @@ function VolumeDial(onChange) {
     const mk = ids2.join() + JSON.stringify(App.learned) + s.mode + s.model;
     if (mk !== modesKey) {
       modesKey = mk; modeSel.innerHTML = '';
+      // Mode inconnu (l'ampli ne le dit pas) : ne pas afficher le premier de la liste comme s'il était actif
+      if (!s.mode) modeSel.add(new Option('—', ''));
       for (const id of ids2) modeSel.add(new Option(App.modeName(id), id));
     }
     if (s.mode) modeSel.value = s.mode;
@@ -278,10 +281,12 @@ function ZoneQuickCard(z) {
     if (!band) { App.toast('Saisis une fréquence FM (76 à 108 MHz) ou AM (500 à 1700 kHz)', true); direct.focus(); return; }
     App.markWrite(); App.api('/api/tune', { freq: v, band }).then(() => App.toast(`Syntonisation ${band} ${v}…`)).catch(() => {});
   };
+  // Ampli à commandes réduites : l'écran reste proposé, mais rien ne revient de l'ampli
+  const blind = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px', text: "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation." });
   el.append(h('div', { class: 'grid g2' },
     h('div', { class: 'card' },
       h('header', {}, h('h2', { text: 'Tuner' }), h('button', { class: 'btn small', type: 'button', text: 'Passer sur TUNER', onclick: () => App.cmd('inputSet', '02') })),
-      freq,
+      blind, freq,
       h('div', { class: 'row', style: 'justify-content:center' }, band),
       h('div', { class: 'row', style: 'justify-content:center' },
         h('button', { class: 'btn', type: 'button', text: '◀ Fréq', onclick: () => App.cmd('tunerFreqDown') }), h('button', { class: 'btn', type: 'button', text: 'Fréq ▶', onclick: () => App.cmd('tunerFreqUp') })),
@@ -293,6 +298,7 @@ function ZoneQuickCard(z) {
   let gridKey = '';
   function update(s) {
     if (!s) return;
+    blind.hidden = !s.limited;
     freq.textContent = s.tuner.freq == null ? '—' : s.tuner.band === 'FM' ? `${s.tuner.freq.toFixed(2)} MHz` : `${s.tuner.freq} kHz`;
     $$('button', band).forEach((b) => b.classList.toggle('active', b.dataset.b === s.tuner.band));
     presetTxt.textContent = s.tuner.preset || '—';
@@ -306,5 +312,5 @@ function ZoneQuickCard(z) {
       grid.append(h('button', { type: 'button', class: `station ${name ? 'has' : ''} ${s.tuner.preset === id ? 'active' : ''}`, onclick: () => App.cmd('tunerPreset', id) }, `${cls}${n}`, h('small', { text: name || '—' })));
     }
   }
-  App.register('radio', { el, update, title: 'Radio', icon: 'radio', available: (s) => App.caps(s).tuner });
+  App.register('radio', { el, update, title: 'Radio', icon: 'radio', available: (s) => App.caps(s).tuner || App.caps(s).limited });
 })();

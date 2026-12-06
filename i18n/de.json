@@ -793,5 +793,9 @@
  "Zone pilotée": "Gesteuerte Zone",
  "Zone principale": "Hauptzone",
  "{} est éteinte": "{} ist ausgeschaltet",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Ungültige Zonen-Lautstärkeskala (Max, Null, Schritt)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Ungültige Zonen-Lautstärkeskala (Max, Null, Schritt)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Dieser Verstärker erlaubt über das Netzwerk nur die Grundfunktionen (Ein/Aus, Lautstärke, Stummschaltung, Eingänge). Radio und Hörmodi werden ohne Rückmeldung gesendet; die übrigen Bildschirme sind ausgeblendet.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Dieser Verstärker meldet weder die aktuelle Frequenz noch den Speicherplatz. Befehle werden ohne Rückmeldung gesendet.",
+ "Commandes de base (VSX-828, 2013)": "Grundfunktionen (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Verstärker mit eingeschränktem Befehlssatz, Abfrage auf das beschränkt, was er meldet"
 }

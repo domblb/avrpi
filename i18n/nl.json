@@ -793,5 +793,9 @@
  "Zone pilotée": "Bediende zone",
  "Zone principale": "Hoofdzone",
  "{} est éteinte": "{} staat uit",
- "Échelle de volume de zone invalide (max, zéro, pas)": "Ongeldige volumeschaal voor zones (max, nul, stap)"
+ "Échelle de volume de zone invalide (max, zéro, pas)": "Ongeldige volumeschaal voor zones (max, nul, stap)",
+ "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Deze versterker geeft via het netwerk alleen toegang tot de basisfuncties (aan/uit, volume, dempen, ingangen). Radio en luistermodi worden zonder bevestiging verzonden; de andere schermen zijn verborgen.",
+ "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Deze versterker meldt de huidige frequentie en het geheugen niet. Opdrachten worden zonder bevestiging verzonden.",
+ "Commandes de base (VSX-828, 2013)": "Basisfuncties (VSX-828, 2013)",
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Versterker met beperkte opdrachtenset, uitlezen beperkt tot wat hij meldt"
 }
