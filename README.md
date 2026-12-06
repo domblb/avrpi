@@ -7,17 +7,18 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
-### 1.5.0 – 5 December 2026
+### 1.5.1 – 6 December 2026
 
-**[Download AVRpi-1.5.0.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.0)
+**[Download AVRpi-1.5.1.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.1)
 
-- **Zone 2 and Zone 3 on the home screen.** While a zone is on, a card gives its power, volume, mute and source without leaving Home.
-- **Phone volume keys per zone.** The phone's volume keys can drive the main zone, Zone 2 or Zone 3.
-- **Volume limit everywhere.** The ceiling now also covers the zones and step-by-step volume (the + button and the phone keys stop there too).
-- **Update notices.** The app tells you when a new version is out and links straight to the file.
-- **Receivers.** SC-LX88 confirmed by its owner.
+- **Entry-level receivers.** Models that answer only a few commands, such as the VSX-828 and its sister models, are recognised: the app keeps to what they accept and offers the remote's keys for the rest.
+- **Guided discovery.** The app tries your receiver's functions one by one, you say what you saw, and the result is sent in one tap. That is how a model gets confirmed.
+- **Sound scenes and equaliser curves.** Movie, Night movie, Music, Clear dialogue and ready-made equaliser curves, limited to what your receiver can do. Save your own curve too.
+- **Clearer connection screen.** A plain status line instead of an error text, with Reconnect and a network search that finds the receiver again when its address changed.
+- **Screens that explain themselves.** Every section folds away and has a "?" with what each setting does, plus examples. Modes your model lacks are hidden.
+- **Fixes.** Volume that could run past the dial when the receiver was slow to answer after connecting, and texts left untranslated.
 
-Earlier versions: **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
+Earlier versions: **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
 
