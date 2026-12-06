@@ -69,8 +69,9 @@ for the latest release, and at launch the app reads the support link and the lat
 platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
 
 Reports, guided-discovery results and receiver profiles leave your device only when you tap **Send to the author** or **My amp works**. They go to the
-project's website, are kept 180 days and carry no identifier; IP and MAC addresses are masked before sending, and you can read
-the content first.
+project's website and from there to a private repository that only the author can read, are kept 180 days and carry no identifier; IP and MAC
+addresses are masked before sending, and you can read the content first. **Open a GitHub issue** only fills in a public issue with a short summary:
+nothing is posted until you submit it yourself.
 
 ## Run the web version
 
