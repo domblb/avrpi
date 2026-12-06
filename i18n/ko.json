@@ -797,5 +797,11 @@
  "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "이 앰프는 네트워크로 기본 조작(전원, 볼륨, 음소거, 입력)만 지원합니다. 라디오와 청취 모드는 확인 응답 없이 전송되며, 나머지 화면은 숨겨집니다.",
  "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "이 앰프는 현재 주파수와 메모리를 알려주지 않습니다. 명령은 확인 응답 없이 전송됩니다.",
  "Commandes de base (VSX-828, 2013)": "기본 조작 (VSX-828, 2013)",
- "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "명령이 제한된 앰프, 응답 가능한 항목만 읽습니다"
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "명령이 제한된 앰프, 응답 가능한 항목만 읽습니다",
+ "Auto / Direct": "Auto / Direct",
+ "Standard": "Standard",
+ "Stéréo": "스테레오",
+ "Éco": "Eco",
+ "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "누를 때마다 리모컨 버튼처럼 다음 모드로 넘어갑니다.",
+ "Test des autres accès réseau de l'ampli…": "앰프의 다른 네트워크 접근을 테스트하는 중…"
 }

@@ -6,6 +6,13 @@ const NATIVE = () => window.PIONEER_NATIVE?.native ? window.PIONEER_NATIVE : nul
 App.trace = Diag.createTrace();
 App.on('log', (l) => App.trace.push(l.dir, l.text));
 App.on('sync', (p) => { App.lastSync = { ...p, at: Date.now() }; });
+// Changements d'état de la connexion dans la trace : on voit quand l'ampli a coupé, et après quelle commande.
+let tracedStatus = null;
+App.on('status', (d) => {
+  if (!d || d.status === tracedStatus) return;
+  tracedStatus = d.status;
+  App.trace.push('info', `connexion : ${d.status}${d.error ? ` (${String(d.error).replace(/(\d+\.\d+\.\d+)\.\d+/g, '$1.x')})` : ''}`);
+});
 
 /* --- icône + badge --- */
 const diagBtn = $('#topDiag');
@@ -44,12 +51,12 @@ function journalDialog() {
 }
 
 /* --- rapport de diagnostic --- */
-function collectReport(note, probe) {
+function collectReport(note, probe, network = null) {
   return Diag.buildReport({
     app: APP_INFO, platform: NATIVE() ? 'android' : 'web', state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
     config: { commandDelay: App.meta.commandDelay, volumeScale: App.meta.volumeScale, maxVolume: App.meta.maxVolume, lang: I18N.lang, userAgent: navigator.userAgent },
     caps: App.caps(), unsupported: store.get(`unsup:${App.state?.model || ''}`, {}),
-    journal: App.journal.list(), trace: App.trace.lines(), note, probe,
+    journal: App.journal.list(), trace: App.trace.lines(), network, note, probe,
   });
 }
 
@@ -62,7 +69,9 @@ async function runProbe(onProgress) {
     const tick = () => {
       const s = App.lastSync;
       if (s?.total) onProgress(s.total - s.remaining, s.total);
-      if ((s && s.remaining === 0 && Date.now() - s.at > 2000) || Date.now() - start > 120000) return resolve();
+      // Délai de garde proportionnel : 230 questions à 500 ms d'intervalle prennent déjà deux minutes
+      const cap = Math.max(120000, (s?.total || 0) * (App.meta.commandDelay || 100) * 2);
+      if ((s && s.remaining === 0 && Date.now() - s.at > 2000) || Date.now() - start > cap) return resolve();
       setTimeout(tick, 400);
     };
     setTimeout(tick, 800);
@@ -105,8 +114,13 @@ function reportDialog() {
         status.textContent = 'Lecture de tous les réglages de l\'ampli…';
         await runProbe((done, total) => { status.textContent = `Lecture de tous les réglages de l'ampli : ${done} / ${total}`; });
       }
+      let network = null;
+      if (probe.checked && App.status === 'connected' && !App.demo) {
+        status.textContent = 'Test des autres accès réseau de l\'ampli…';
+        network = await App.api('/api/netprobe').catch(() => null);
+      }
       status.textContent = 'Préparation du rapport…';
-      await sendReport(collectReport(note.value.trim(), probe.checked), direct);
+      await sendReport(collectReport(note.value.trim(), probe.checked, network), direct);
       status.textContent = NATIVE() ? 'Rapport prêt : choisis comment l\'envoyer.' : 'Fichier téléchargé.';
       store.set('lastReport', Date.now());
     } catch (e) {

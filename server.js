@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Avr } = require('./lib/avr');
-const { discover, identify, diagnose } = require('./lib/discovery');
+const { discover, identify, diagnose, netProbe } = require('./lib/discovery');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
 const { startFake } = require('./fake-avr');
@@ -26,9 +26,9 @@ async function nodeDemo(profile) {
   return { host: '127.0.0.1', port: fake.tcpPort(), proto: fake.eiscp ? 'eiscp' : null, close: () => fake.close() };
 }
 
-function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose,presetsFile = presets.FILE, configFile = CONFIG } = {}) {
+function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
   const engine = createEngine({
-    avr, discoverFn, identifyFn, diagnoseFn, startDemo: nodeDemo,
+    avr, discoverFn, identifyFn, diagnoseFn, netProbeFn, startDemo: nodeDemo,
     store: {
       getConfig: () => loadConfig(configFile), saveConfig: (c) => saveConfig(c, configFile),
       loadPresets: () => presets.load(presetsFile), savePresets: (l) => presets.save(l, presetsFile),

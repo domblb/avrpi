@@ -797,5 +797,11 @@
  "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Ten amplituner udostępnia przez sieć tylko podstawowe funkcje (zasilanie, głośność, wyciszenie, wejścia). Radio i tryby odsłuchu są wysyłane bez potwierdzenia; pozostałe ekrany są ukryte.",
  "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "Ten amplituner nie podaje bieżącej częstotliwości ani pamięci. Polecenia są wysyłane bez potwierdzenia.",
  "Commandes de base (VSX-828, 2013)": "Podstawowe funkcje (VSX-828, 2013)",
- "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amplituner z ograniczonym zestawem poleceń, odczyt ograniczony do tego, co zgłasza"
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amplituner z ograniczonym zestawem poleceń, odczyt ograniczony do tego, co zgłasza",
+ "Auto / Direct": "Auto / Direct",
+ "Standard": "Standard",
+ "Stéréo": "Stereo",
+ "Éco": "Eco",
+ "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Każde naciśnięcie przełącza na kolejny tryb, jak przycisk na pilocie.",
+ "Test des autres accès réseau de l'ampli…": "Sprawdzanie innych dostępów sieciowych amplitunera…"
 }

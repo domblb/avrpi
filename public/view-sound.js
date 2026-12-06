@@ -158,7 +158,7 @@
       if (!eqDrag) { eqVals = [...s.eq]; $$('.band', eqBox).forEach((b) => { const i = +b.dataset.i; b.querySelector('input').value = s.eq[i]; b.querySelector('.val').textContent = eqDb(s.eq[i]); }); }
     }
   }
-  App.register('sound', { el, update, title: 'Son', icon: 'sliders' });
+  App.register('sound', { el, update, title: 'Son', icon: 'sliders', available: (s) => !App.caps(s).limited });
 })();
 
 (function video() {

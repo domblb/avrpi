@@ -797,5 +797,11 @@
  "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "",
  "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "",
  "Commandes de base (VSX-828, 2013)": "",
- "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": ""
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "",
+ "Auto / Direct": "",
+ "Standard": "",
+ "Stéréo": "",
+ "Éco": "",
+ "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "",
+ "Test des autres accès réseau de l'ampli…": ""
 }

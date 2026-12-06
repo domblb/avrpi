@@ -797,5 +797,11 @@
  "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "Over the network, this amp only gives access to basic controls (power, volume, mute, inputs). Radio and listening modes are sent without confirmation; the other screens are hidden.",
  "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "This amp doesn't report the current frequency or preset. Commands are sent without confirmation.",
  "Commandes de base (VSX-828, 2013)": "Basic control (VSX-828, 2013)",
- "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amp with a reduced command set, reading limited to what it reports"
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "Amp with a reduced command set, reading limited to what it reports",
+ "Auto / Direct": "Auto / Direct",
+ "Standard": "Standard",
+ "Stéréo": "Stereo",
+ "Éco": "Eco",
+ "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Each press moves to the next mode, like the button on the remote.",
+ "Test des autres accès réseau de l'ampli…": "Testing the amp's other network access…"
 }

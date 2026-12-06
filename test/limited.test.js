@@ -62,10 +62,18 @@ test('commandes réduites : volume absolu accusé sans effet, réglage pas à pa
   const { avr, dev, written } = make('limited');
   avr.connect('x', 8102); await synced(avr);
   written.length = 0;
+  // VSX-828 : connu pour refuser le volume absolu, les pas partent tout de suite
   avr.send('095VL');
   await until(() => dev.state.volume === 95);
   assert.ok(avr.isStepOnly());
-  assert.deepEqual(written, ['095VL', 'VU', 'VU']);
+  assert.deepEqual(written, ['VU', 'VU']);
+  // Autre modèle du même genre, inconnu : la consigne part, revient avec un simple « R », et l'appli passe aux pas
+  avr.state.model = 'VSX-999'; written.length = 0;
+  assert.equal(avr.isStepOnly(), false);
+  avr.send('097VL');
+  await until(() => dev.state.volume === 97);
+  assert.ok(avr.isStepOnly());
+  assert.deepEqual(written, ['097VL', 'VU']);
   avr.disconnect();
 });
 

@@ -68,7 +68,60 @@ const Diag = (() => {
   }
   const hhmmss = (t) => new Date(t).toISOString().slice(11, 23);
 
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], note = '', probe = false, now = Date.now } = {}) {
+  // Résumé de la trace, pour voir d'un coup d'œil ce que l'ampli comprend sans relire 1500 lignes :
+  //   queries : questions posées. answered = vraie réponse, ack = simple « R » (liste : acked), silent = rien (liste : unanswered) ; shared = une même
+  //             réponse rendue à plusieurs questions (l'ampli ne lit que le début : « ?FL » → « FN02 » comme « ?F »)
+  //   writes  : commandes envoyées (hors questions) et ce qui est revenu juste après ([] = rien), les plus récentes à la fin
+  //   idleAck : secondes entre deux « R » spontanés ; drops : connexions perdues pendant la trace
+  function summarize(trace = [], windowMs = 1500) {
+    const queries = { sent: 0, answered: 0, ack: 0, silent: 0 };
+    const acked = new Set(), silent = new Set(), by = new Map(), writes = new Map(), gaps = [];
+    let cur = null, lastIdle = null, up = false, drops = 0;
+    const close = () => {
+      if (!cur) return;
+      const real = cur.rx.filter((x) => x !== 'R');
+      if (cur.text.startsWith('?')) {
+        queries.sent++;
+        if (real.length) { queries.answered++; for (const a of real) { if (!by.has(a)) by.set(a, new Set()); by.get(a).add(cur.text); } }
+        else if (cur.rx.length) { queries.ack++; acked.add(cur.text); }
+        else { queries.silent++; silent.add(cur.text); }
+      } else {
+        const w = writes.get(cur.text) || { cmd: cur.text, n: 0, answers: new Set() };
+        w.n++; for (const a of cur.rx) w.answers.add(a);
+        writes.delete(cur.text); writes.set(cur.text, w);
+      }
+      cur = null;
+    };
+    for (const l of trace) {
+      if (l.dir === 'tx') { close(); cur = { text: l.text, t: l.t, rx: [] }; }
+      else if (l.dir === 'rx') {
+        if (cur && l.t - cur.t <= windowMs) cur.rx.push(l.text);
+        else if (l.text === 'R') { if (lastIdle !== null) gaps.push(l.t - lastIdle); lastIdle = l.t; }
+      } else if (/^connexion : /.test(l.text)) {
+        const on = l.text === 'connexion : connected';
+        if (up && !on) drops++;
+        up = on;
+      }
+    }
+    close();
+    gaps.sort((a, b) => a - b);
+    const shared = {};
+    for (const [answer, qs] of by) if (qs.size > 1 && Object.keys(shared).length < 30) shared[answer] = [...qs].slice(0, 12);
+    return {
+      queries: { ...queries, acked: [...acked].slice(0, 300), unanswered: [...silent].slice(0, 100), shared },
+      writes: [...writes.values()].slice(-80).map((w) => ({ cmd: w.cmd, n: w.n, answers: [...w.answers].slice(0, 6) })),
+      idleAck: gaps.length ? Math.round(gaps[gaps.length >> 1] / 1000) : null, drops,
+    };
+  }
+
+  // Accès réseau annexes relevés par le moteur (/api/netprobe) : réduits à l'essentiel, sans adresse.
+  function cleanNetwork(n) {
+    if (!n || n.skipped || !n.ports) return null;
+    const page = (p) => (p ? { code: p.code ?? null, server: p.server || null, ...(p.title !== undefined ? { title: p.title } : { body: String(p.body || '').slice(0, 1500) }) } : null);
+    return { ports: n.ports, http: n.http ? { status: page(n.http.status), home: page(n.http.home) } : null };
+  }
+
+  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, note = '', probe = false, now = Date.now } = {}) {
     const s = state || {};
     return {
       app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', platform, date: new Date(now()).toISOString(),
@@ -79,6 +132,7 @@ const Diag = (() => {
       },
       config, caps, unsupported,
       params: s.params || {}, inputs: Object.keys(s.names || {}),
+      summary: summarize(trace), network: cleanNetwork(network),
       journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: e.title, raw: e.raw, n: e.n || 1 })),
       trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
     };
@@ -92,6 +146,6 @@ const Diag = (() => {
     r.note ? `Problème constaté : ${r.note}` : 'Problème constaté : (décris-le ici)',
   ].join('\n');
 
-  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, buildReport, reportSubject, reportFileName, reportBody, MAX, TRACE_MAX };
+  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, reportSubject, reportFileName, reportBody, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

@@ -71,3 +71,42 @@ test('rapport : masquage, troncature de la trace, objet et nom de fichier', () =
   assert.equal(empty.receiver.model, null);
   assert.match(Diag.reportSubject(empty), /modèle inconnu/);
 });
+
+test('rapport : résumé de la trace (ce que l\'ampli comprend) et accès réseau annexes', () => {
+  // Trace d'un ampli à commandes réduites : vraies réponses, simples « R », réponse partagée, commandes, « R » de veille
+  let t = 0;
+  const lines = [];
+  const tx = (text) => { t += 500; lines.push({ t, dir: 'tx', text }); };
+  const rx = (text, after = 60) => { lines.push({ t: t + after, dir: 'rx', text }); };
+  lines.push({ t: 0, dir: 'info', text: 'connexion : connected' });
+  tx('?V'); rx('VOL037');
+  tx('?F'); rx('FN02');
+  tx('?FL'); rx('FN02');            // question reconnue à ses premières lettres
+  tx('?S'); rx('R');
+  tx('?L');                         // aucune réponse
+  tx('095VL'); rx('R');
+  tx('VU'); rx('VOL039');
+  tx('VU'); rx('VOL041');
+  tx('0010SR');
+  t += 30000; lines.push({ t, dir: 'rx', text: 'R' });
+  t += 30000; lines.push({ t, dir: 'rx', text: 'R' });
+  t += 30000; lines.push({ t, dir: 'rx', text: 'R' });
+  lines.push({ t, dir: 'info', text: 'connexion : connecting' }, { t, dir: 'info', text: 'connexion : connected' });
+  const s = Diag.summarize(lines);
+  assert.deepEqual({ sent: s.queries.sent, answered: s.queries.answered, ack: s.queries.ack, silent: s.queries.silent }, { sent: 5, answered: 3, ack: 1, silent: 1 });
+  assert.deepEqual(s.queries.acked, ['?S']);
+  assert.deepEqual(s.queries.unanswered, ['?L']);
+  assert.deepEqual(s.queries.shared, { FN02: ['?F', '?FL'] });
+  assert.deepEqual(s.writes, [{ cmd: '095VL', n: 1, answers: ['R'] }, { cmd: 'VU', n: 2, answers: ['VOL039', 'VOL041'] }, { cmd: '0010SR', n: 1, answers: [] }]);
+  assert.equal(s.idleAck, 30);
+  assert.equal(s.drops, 1);
+
+  const r = Diag.buildReport({ trace: lines, network: { ports: { 80: 'open', 8080: 'none', 60128: 'refused' },
+    http: { status: { code: 200, server: 'x', body: '{"Z":[]}' + 'y'.repeat(3000) }, home: { code: 200, server: 'x', title: 'VSX-828' } } } });
+  assert.equal(r.summary.queries.sent, 5);
+  assert.equal(r.network.ports[80], 'open');
+  assert.equal(r.network.http.status.body.length, 1500);
+  assert.equal(r.network.http.home.title, 'VSX-828');
+  assert.equal(Diag.buildReport({ network: { skipped: true } }).network, null);
+  assert.deepEqual(Diag.buildReport({}).summary.writes, []);
+});

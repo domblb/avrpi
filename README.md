@@ -49,7 +49,8 @@ Runs on Android 7 through the latest release. Pioneer's iControlAV2 and iControl
 
 The app detects what each model can do, but many have never been tested on real hardware, so bugs are possible.
 Tap the **⚠** icon at the top (or **Settings → About → Send a report**), tick **Full diagnostic** and send the report by email:
-it contains the model, the firmware and the receiver's answers (IP and MAC addresses masked), which is usually enough to fix the app for your model.
+it contains the model, the firmware, the receiver's answers and a summary of what it understood (IP and MAC addresses masked), which is usually enough to fix the app for your model.
+The full diagnostic only reads: every setting, plus the receiver's web status page when it has one.
 You can also [open an issue](https://github.com/domblb/avrpi/issues/new).
 
 ## Support the project
@@ -84,7 +85,7 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Adaptive screens**: Zones (zone 2 and/or zone 3), Radio, Video and Speakers only appear if the receiver answers.
 - **Tolerant formats**: variable number of level channels, equaliser bands and inputs; short or long `?AST` answer.
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
-- **Reduced command sets**: some entry-level models (VSX-828) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), sets the volume step by step, and still offers Radio and listening modes, sent without feedback.
+- **Reduced command sets**: some entry-level models (VSX-828) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), sets the volume step by step, and offers Radio and the remote's listening-mode keys (each press moves to the next mode), sent without feedback. Screens that would have no effect are hidden.
 - **eISCP**: 2018+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
 - **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).

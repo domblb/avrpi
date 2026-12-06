@@ -98,6 +98,42 @@ test('moteur : /api/diagnose valide l\'hôte et renvoie la conclusion', async ()
   assert.equal((await engineWith().engine.handle('POST', '/api/diagnose', { host: '10.0.0.9' })).status, 501);
 });
 
+test('accès annexes : page d\'état HTTP lue par socket brut, ports de contrôle jamais touchés', async () => {
+  const http = require('node:http');
+  const srv = http.createServer((req, res) => {
+    if (req.url === '/StatusHandler.asp') { res.writeHead(200, { Server: 'Pioneer-Web', 'Content-Type': 'text/html' }); return res.end('{"Z":[{"MZ":{"P":1,"V":37,"M":0,"F":2}}],"L":"0010"}'); }
+    if (req.url === '/') { res.writeHead(200, { Server: 'Pioneer-Web' }); return res.end('<html><head><title>VSX-828</title></head></html>'); }
+    res.writeHead(404); res.end();
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const real = srv.address().port, asked = [];
+  try {
+    // Le port 80 de l'ampli est redirigé vers le serveur de test ; les autres ports ne répondent pas
+    const probes = createProbes((host, port) => {
+      asked.push(port);
+      return port === 80 ? net.createConnection({ host: '127.0.0.1', port: real }) : fakeNet({})(host, port);
+    });
+    const page = await probes.httpGet('10.0.0.9', '/StatusHandler.asp');
+    assert.equal(page.code, 200);
+    assert.equal(page.server, 'Pioneer-Web');
+    assert.match(page.body, /"L":"0010"/);
+    assert.equal((await probes.httpGet('10.0.0.9', '/nope')).code, 404);
+    asked.length = 0;
+    const n = await probes.netProbe('10.0.0.9');
+    assert.deepEqual(n.ports, { 80: 'open', 8080: 'none', 60128: 'none' });
+    assert.match(n.http.status.body, /"MZ"/);
+    assert.deepEqual(n.http.home, { code: 200, server: 'Pioneer-Web', title: 'VSX-828' });
+    assert.ok(!asked.includes(23) && !asked.includes(8102), 'les ports de contrôle ne sont pas sondés');
+    // Pas de serveur web : rien d'autre n'est tenté
+    assert.deepEqual(await createProbes(fakeNet({ 80: 'refused' })).netProbe('10.0.0.9'), { ports: { 80: 'refused', 8080: 'none', 60128: 'none' }, http: null });
+  } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('moteur : /api/netprobe seulement une fois connecté', async () => {
+  const { engine } = engineWith({});
+  assert.equal((await engine.handle('POST', '/api/netprobe')).status, 409);
+});
+
 test('moteur : port imposé à la connexion, port invalide refusé', async () => {
   const { engine, avr, config } = engineWith();
   assert.equal((await engine.handle('POST', '/api/connect', { host: '10.0.0.9', port: 70000 })).status, 400);

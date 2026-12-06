@@ -797,5 +797,11 @@
  "Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.": "此功放通过网络只开放基本控制（电源、音量、静音、输入）。收音机和聆听模式的指令发送后没有确认；其他界面已隐藏。",
  "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation.": "此功放不回报当前频率和存储位置。指令发送后没有确认。",
  "Commandes de base (VSX-828, 2013)": "基本控制（VSX-828，2013）",
- "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "指令集受限的功放，仅读取它能回报的内容"
+ "Ampli à commandes réduites, lecture limitée à ce qu'il sait dire": "指令集受限的功放，仅读取它能回报的内容",
+ "Auto / Direct": "Auto / Direct",
+ "Standard": "Standard",
+ "Stéréo": "立体声",
+ "Éco": "Eco",
+ "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "每按一次切换到下一个模式，与遥控器按键相同。",
+ "Test des autres accès réseau de l'ampli…": "正在测试功放的其他网络访问…"
 }

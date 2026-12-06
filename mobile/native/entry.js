@@ -37,7 +37,7 @@ async function discoverFn({ onProgress = () => {} } = {}) {
 }
 
 const avr = new Avr({ createSocket });
-const engine = createEngine({ avr, store, discoverFn, identifyFn: (h) => probes.identify(h, CONTROL_PORTS), diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS), startDemo });
+const engine = createEngine({ avr, store, discoverFn, identifyFn: (h) => probes.identify(h, CONTROL_PORTS), diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS), netProbeFn: probes.netProbe, startDemo });
 
 /* --- remplacement du transport HTTP/SSE --- */
 const realFetch = window.fetch.bind(window);

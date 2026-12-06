@@ -114,6 +114,13 @@ function VolumeDial(onChange) {
 
   const tiles = h('div', { class: 'tiles' });
   const modeSel = h('select', { 'aria-label': 'Mode d\'écoute', onchange: (e) => { if (!e.target.value) return; App.noteModeChange(e.target.value); App.cmd('modeSet', e.target.value); } });
+  // Ampli à commandes réduites : il n'accepte que l'équivalent des touches de sa télécommande, dont chaque appui passe au
+  // mode suivant de la famille (codes « cycliques » vérifiés par des propriétaires de VSX-528, même châssis que le VSX-828).
+  const MODE_KEYS = [['0005', 'Auto / Direct'], ['0010', 'Standard'], ['0100', 'Surround avancé'], ['0001', 'Stéréo'], ['0200', 'Éco']];
+  const modeKeys = h('div', { hidden: true },
+    h('div', { class: 'chips' }, MODE_KEYS.map(([id, label]) => h('button', { class: 'chip', type: 'button', text: label, onclick: () => App.cmd('modeSet', id) }))),
+    h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0', text: 'Chaque appui passe au mode suivant, comme la touche de la télécommande.' }));
+  const allModes = h('button', { class: 'btn small', text: 'Tous les modes', onclick: () => App.show('sound') });
   const presetsRow = h('div', { class: 'chips' });
   const presetsCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Presets' }), h('button', { class: 'btn small', text: 'Gérer', onclick: () => App.show('presets') })), presetsRow);
   const emph = lazy(() => EmphasisCard());
@@ -132,7 +139,7 @@ function VolumeDial(onChange) {
     presetsCard,
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles),
     mediaCard,
-    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mode d\'écoute' }), h('button', { class: 'btn small', text: 'Tous les modes', onclick: () => App.show('sound') })), modeSel));
+    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mode d\'écoute' }), allModes), modeSel, modeKeys));
   el.append(h('div', { class: 'grid g2' }, h('div', { class: 'stack' }, dialCard, ...zoneCards.map((c) => c.el), emph.el), right));
 
   let tilesKey = '', modesKey = '', presetsKey = '';
@@ -163,6 +170,7 @@ function VolumeDial(onChange) {
       for (const id of ids2) modeSel.add(new Option(App.modeName(id), id));
     }
     if (s.mode) modeSel.value = s.mode;
+    modeSel.hidden = allModes.hidden = !!s.limited; modeKeys.hidden = !s.limited;
     const pk = JSON.stringify(App.meta.presets.map((p) => p.id + p.name));
     if (pk !== presetsKey) {
       presetsKey = pk; presetsRow.innerHTML = '';

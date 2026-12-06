@@ -112,5 +112,5 @@
     infoKey = ik; infoBox.innerHTML = '';
     infoBox.append(infoRow('Modèle', s.model), infoRow('Nom réseau', s.friendlyName), infoRow('Version', s.firmware), infoRow('Adresse MAC', s.mac), infoRow('Adresse IP', App.host));
   }
-  App.register('install', { el, update, title: 'Installation', icon: 'tool' });
+  App.register('install', { el, update, title: 'Installation', icon: 'tool', available: (s) => !App.caps(s).limited });
 })();
