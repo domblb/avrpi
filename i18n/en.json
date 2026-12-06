@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "The result is sent with the diagnostic report (model, firmware, the amp's answers). No personal data: the IP address and MAC address are masked.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "To help get your model recognised: test its functions in two minutes, or confirm with one tap that everything works.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Not sure everything works? Test the functions one by one.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "This model has not been confirmed with the app yet. Two minutes are enough to test it and help get it recognised."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "This model has not been confirmed with the app yet. Two minutes are enough to test it and help get it recognised.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "The amp hasn't reported which speakers are playing yet: try again in a moment"
 }

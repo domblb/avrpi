@@ -24,6 +24,15 @@ test('« $ » ne rend qu\'un élément : une liste se demande avec « $$ »', ()
   }
 });
 
+test('envoi espacé (throttle) : la valeur à envoyer est passée en argument, pas relue plus tard', () => {
+  // L'égaliseur relisait son tableau au moment de l'envoi différé : entre-temps la réponse de l'ampli l'avait remplacé,
+  // et la dernière position d'un glissement n'était jamais envoyée (le point revenait en arrière).
+  for (const f of scripts.filter((s) => !/^lang-/.test(s))) {
+    const bad = read(f).split('\n').filter((l) => /throttle\(\s*\(\s*\)\s*=>/.test(l));
+    assert.deepEqual(bad, [], `${f}`);
+  }
+});
+
 test('ordre de chargement : la logique avant les écrans qui s\'en servent', () => {
   const at = (f) => { const i = scripts.indexOf(f); assert.ok(i >= 0, `${f} absent de index.html`); return i; };
   assert.ok(at('journal.js') < at('core.js'));

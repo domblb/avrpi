@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Sonuç tanılama raporuyla birlikte gönderilir (model, yazılım sürümü, amfinin yanıtları). Kişisel veri yok: IP adresi ve MAC adresi gizlenir.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Modelinin tanınmasına yardım et: işlevlerini iki dakikada test et veya tek dokunuşla her şeyin çalıştığını onayla.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Her şeyin çalıştığından emin değil misin? İşlevleri tek tek test et.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Bu model uygulamayla henüz doğrulanmadı. Test etmek ve tanınmasına yardım etmek için iki dakika yeter."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Bu model uygulamayla henüz doğrulanmadı. Test etmek ve tanınmasına yardım etmek için iki dakika yeter.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Amfi hangi hoparlörlerin çaldığını henüz bildirmedi: birazdan tekrar dene"
 }

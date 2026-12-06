@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "El resultado se envía con el informe de diagnóstico (modelo, firmware, respuestas del amplificador). Ningún dato personal: la dirección IP y la dirección MAC se ocultan.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Para ayudar a que tu modelo sea reconocido: prueba sus funciones en dos minutos o confirma con un toque que todo funciona.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "¿No estás seguro de que todo funcione? Prueba las funciones una a una.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Este modelo aún no se ha confirmado con la app. Bastan dos minutos para probarlo y ayudar a que sea reconocido."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Este modelo aún no se ha confirmado con la app. Bastan dos minutos para probarlo y ayudar a que sea reconocido.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "El amplificador aún no ha indicado qué altavoces suenan: inténtalo de nuevo en un momento"
 }

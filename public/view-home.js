@@ -53,16 +53,19 @@ function VolumeDial(onChange) {
   const sub = S('text', { class: 'sub', x: C, y: C + 24, 'text-anchor': 'middle', 'font-size': 10 });
   const lab = S('text', { class: 'sub', x: C, y: C - 26, 'text-anchor': 'middle', 'font-size': 10 }, 'VOLUME');
   const svg = S('svg', { viewBox: '0 0 200 200', class: 'dial' }, track, val, zero, cap, knob, lab, big, sub);
-  let value = 0, dragging = false, max = 161, muted = false;
+  // `known` : l'ampli a annoncé son volume. Tant que ce n'est pas le cas, le bouton ne se saisit pas : il serait à une
+  // position sans rapport avec le volume réel, et le déplacer enverrait ce niveau-là à l'ampli.
+  let value = 0, dragging = false, max = 161, muted = false, known = false;
   const send = throttle((v) => onChange(v), 110);
   const ang = (v) => START + (v / MAXf()) * SWEEP;
   const tick = (el, v, r0, r1) => { const [x0, y0] = pt(ang(v), r0), [x1, y1] = pt(ang(v), r1); el.setAttribute('x1', x0); el.setAttribute('y1', y0); el.setAttribute('x2', x1); el.setAttribute('y2', y1); };
   function draw() {
-    val.setAttribute('d', value > 0 ? arc(START, ang(value)) : '');
+    val.setAttribute('d', known && value > 0 ? arc(START, ang(value)) : '');
     val.setAttribute('stroke', muted ? 'var(--muted)' : 'var(--accent)');
     const [kx, ky] = pt(ang(value)); knob.setAttribute('cx', kx); knob.setAttribute('cy', ky);
+    knob.style.display = known ? '' : 'none';
     tick(zero, ZEROf(), R - 11, R + 11); tick(cap, Math.min(max, MAXf()), R - 11, R + 11);
-    big.textContent = App.volText(value).replace(' dB', ''); sub.textContent = muted ? 'MUTE' : `dB · réf ${value}`;
+    big.textContent = known ? App.volText(value).replace(' dB', '') : '—'; sub.textContent = !known ? '' : muted ? 'MUTE' : `dB · réf ${value}`;
   }
   function fromEvent(e) {
     const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 200 - C, y = ((e.clientY - r.top) / r.height) * 200 - C;
@@ -74,11 +77,11 @@ function VolumeDial(onChange) {
     // On ne démarre qu'en saisissant le bouton : évite un saut brutal de volume sur un simple clic.
     const r = svg.getBoundingClientRect(), [kx, ky] = pt(ang(value));
     const d = Math.hypot(((e.clientX - r.left) / r.width) * 200 - kx, ((e.clientY - r.top) / r.height) * 200 - ky);
-    if (d > 24) return;
+    if (d > 24 || !known) return;
     dragging = true; svg.setPointerCapture(e.pointerId); e.preventDefault();
   });
   svg.addEventListener('pointermove', (e) => { if (!dragging) return; value = fromEvent(e); draw(); send(value); });
-  const end = () => { if (dragging) { dragging = false; onChange(value); } };
+  const end = () => { if (dragging) { dragging = false; if (known) onChange(value); } };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   // Molette : seulement si la souris s'est posée sur le bouton ; une page qu'on fait défiler en passant dessus
   // ne doit pas changer le volume (constaté en essai : −1 dB involontaire).
@@ -88,9 +91,19 @@ function VolumeDial(onChange) {
   svg.addEventListener('pointerleave', () => { restAt = 0; });
   svg.addEventListener('wheel', (e) => {
     const now = Date.now();
-    if (!restAt || now - restAt < 500 || now - lastPageWheel < 400) { lastPageWheel = now; restAt = now; return; }
+    if (!known || !restAt || now - restAt < 500 || now - lastPageWheel < 400) { lastPageWheel = now; restAt = now; return; }
     e.preventDefault(); value = clamp(value + (e.deltaY < 0 ? 2 : -2), 0, Math.min(max, MAXf())); draw(); send(value); }, { passive: false });
-  return { el: svg, set(v, m, cp) { max = cp; muted = m; if (!dragging && v != null) value = v; draw(); }, get dragging() { return dragging; } };
+  return {
+    el: svg,
+    set(v, m, cp) {
+      max = cp; muted = m; known = v != null;
+      // Volume redevenu inconnu (reconnexion) pendant qu'on tient le bouton : on lâche, rien n'est envoyé
+      if (!known) dragging = false;
+      if (!dragging && known) value = v;
+      draw();
+    },
+    get dragging() { return dragging; },
+  };
 }
 
 /* ---------- Accueil ---------- */

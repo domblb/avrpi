@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": ""
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": ""
 }

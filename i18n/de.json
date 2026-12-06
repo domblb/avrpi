@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Das Ergebnis wird mit dem Diagnosebericht gesendet (Modell, Firmware, Antworten des Verstärkers). Keine persönlichen Daten: IP-Adresse und MAC-Adresse werden maskiert.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Hilf mit, dein Modell bekannt zu machen: Teste seine Funktionen in zwei Minuten oder bestätige mit einem Tipp, dass alles funktioniert.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Nicht sicher, ob alles funktioniert? Teste die Funktionen einzeln.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Dieses Modell wurde mit der App noch nicht bestätigt. Zwei Minuten genügen, um es zu testen und bekannt zu machen."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Dieses Modell wurde mit der App noch nicht bestätigt. Zwei Minuten genügen, um es zu testen und bekannt zu machen.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Der Verstärker hat noch nicht gemeldet, welche Lautsprecher spielen: Versuch es gleich noch einmal"
 }

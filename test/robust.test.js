@@ -10,23 +10,25 @@ const { CMD, parseLine } = require('../lib/protocol');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms = 8000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error('délai dépassé'); await wait(20); } };
 
-// Récepteur simulé en mémoire ; intercept(cmd) peut remplacer la réponse (null = comportement normal).
-function make(profile, intercept = () => null) {
+// Récepteur simulé en mémoire ; intercept(cmd) peut remplacer la réponse (null = comportement normal),
+// delay(cmd, lignes) donne le temps de réponse. `volumes` : volume de l'ampli après chaque commande reçue.
+function make(profile, intercept = () => null, delay = () => 5) {
   const dev = createDevice({ demo: true, profile });
-  const written = [];
+  const written = [], volumes = [];
   class Sock extends EventEmitter {
     constructor() { super(); setTimeout(() => this.emit('connect'), 5); }
     setEncoding() {} setTimeout() {}
     write(d) {
       const cmd = d.trim(); written.push(cmd);
       const lines = intercept(cmd) || dev.handle(cmd);
-      setTimeout(() => this.emit('data', lines.map((l) => l + '\r\n').join('')), 5);
+      volumes.push(dev.state.volume);
+      setTimeout(() => this.emit('data', lines.map((l) => l + '\r\n').join('')), delay(cmd, lines));
     }
     destroy() { setTimeout(() => this.emit('close'), 0); }
   }
   const avr = new Avr({ createSocket: () => new Sock() });
   avr.gapMs = 5;
-  return { avr, dev, written };
+  return { avr, dev, written, volumes };
 }
 const synced = (avr) => until(() => avr.status === 'connected' && avr.state.model && !avr.lowQueue.length && !avr.timer);
 
@@ -63,8 +65,116 @@ test('volume absolu refusé (VSX-S510, VSX-528) : bascule en pas à pas jusqu\'�
   assert.equal(avr.isStepOnly(), true);
   assert.ok(written.filter((c) => c === 'VU').length >= 5);
   avr.send(CMD.volumeSet(start)); await until(() => avr.state.volume <= start);
-  assert.equal(written.filter((c) => /^\d{3}VL$/.test(c)).length, 1, 'plus de VL après le premier refus');
+  assert.equal(written.filter((c) => /^\d{3}VL$/.test(c)).length, 2, 'un refus, sa confirmation, puis plus de VL');
   assert.equal(dev.state.volume, avr.state.volume);
+  avr.disconnect();
+});
+
+// Relevé sur un VSX-921 (qui accepte « VL ») : après une connexion où l'ampli n'avait pas répondu tout de suite, l'appli
+// réglait le volume pas à pas, et le curseur l'a fait monter de −59 à −11 dB par salves de « VU ».
+test('volume : une erreur isolée après une consigne ne fait pas passer au réglage pas à pas', async () => {
+  let once = 1;
+  const { avr, dev, written } = make('fy11', (c) => (/^\d{3}VL$/.test(c) && once-- > 0 ? ['E04'] : null));
+  avr.connect('x', 23); await synced(avr);
+  const stepOnly = []; avr.on('stepOnly', () => stepOnly.push(1));
+  const start = avr.state.volume;
+  avr.send(CMD.volumeSet(start + 10));
+  await until(() => dev.state.volume === start + 10, 3000);
+  assert.equal(avr.isStepOnly(), false);
+  assert.deepEqual(stepOnly, []);
+  assert.equal(written.filter((c) => c === 'VU').length, 0);
+  avr.disconnect();
+});
+
+test('réponse tardive à une question de fond : elle n\'est pas attribuée à la commande suivante de l\'utilisateur', async () => {
+  // Les « E04 » des questions que le modèle ne connaît pas arrivent après le délai entre deux commandes ; à chaque
+  // fois, l'utilisateur envoie une commande juste derrière (volume ou entrée, en alternance).
+  let n = 0, user = null;
+  const { avr } = make('fy11', () => null, (cmd, lines) => {
+    if (!cmd.startsWith('?') || !lines.includes('E04')) return 2;
+    if (user && n < 8) setTimeout(() => avr.send(user[n++ % 2]), 1);
+    return 40;
+  });
+  const rejected = []; avr.on('rejected', (r) => rejected.push(r));
+  avr.connect('x', 23);
+  await until(() => avr.state.volume != null && avr.state.input != null);
+  user = [CMD.volumeSet(avr.state.volume - 1), `${avr.state.input}FN`];
+  await synced(avr);
+  assert.equal(n, 8, 'huit commandes envoyées derrière une question à réponse tardive');
+  assert.deepEqual(rejected, []);
+  assert.equal(avr.isStepOnly(), false);
+  avr.disconnect();
+});
+
+test('pas à pas : un curseur déplacé pendant une lecture ne fait jamais dépasser la cible', async () => {
+  const { avr, dev, volumes } = make('fy11', (c) => (/^\d{3}VL$/.test(c) ? ['E04'] : null));
+  avr.connect('x', 23); await synced(avr);
+  avr.send(CMD.volumeSet(avr.state.volume - 2));
+  await until(() => avr.isStepOnly() && !avr.stepping && !avr.queue.length, 4000);
+  avr.refresh();   // lecture en cours : les pas alternent avec les questions de fond
+  const from = dev.state.volume; let target = from;
+  volumes.length = 0;
+  for (let i = 0; i < 20; i++) { target = from + i + 1; avr.send(CMD.volumeSet(target)); await wait(15); }
+  await until(() => !avr.stepping && !avr.queue.length, 15000);
+  await wait(150);
+  assert.ok(Math.max(...volumes) <= target, `volume monté à ${Math.max(...volumes)} pour une cible de ${target}`);
+  assert.ok(dev.state.volume >= target - 2, `arrêt à ${dev.state.volume}, cible ${target}`);
+  // Retour : jamais sous la cible non plus
+  volumes.length = 0;
+  for (let i = 0; i < 10; i++) { target = from + 20 - 2 * (i + 1); avr.send(CMD.volumeSet(target)); await wait(15); }
+  await until(() => !avr.stepping && !avr.queue.length, 15000);
+  await wait(150);
+  assert.ok(Math.min(...volumes) >= target, `volume descendu à ${Math.min(...volumes)} pour une cible de ${target}`);
+  avr.disconnect();
+});
+
+// Relevé sur un VSX-921 : aucune réponse aux 31 premières questions après la connexion. Zone 2, égaliseur et état des
+// canaux restaient inconnus (écran Zones absent, égaliseur et point d'écoute sans effet), le volume aussi.
+test('ampli muet juste après la connexion : la lecture attend sa première réponse, puis rien ne manque', async () => {
+  let t0 = 0;
+  const { avr, written } = make('fy11', () => { t0 ||= Date.now(); return Date.now() - t0 < 400 ? [] : null; });
+  avr.helloMs = 60;
+  avr.connect('x', 23); await synced(avr);
+  const s = avr.state;
+  assert.equal(s.power, true);
+  assert.ok(s.volume != null && s.input && s.mode, 'marche, volume, entrée, mode');
+  assert.ok(s.z2.power != null, 'zone 2');
+  assert.ok(s.eq, 'égaliseur'); assert.ok(s.audio, 'état des canaux'); assert.ok(s.levels, 'niveaux');
+  assert.notEqual(s.params.ATH, undefined, 'réglages audio');
+  // Pendant le silence, seule la première question est reposée
+  const silent = written.slice(0, written.findIndex((c) => c !== '?P'));
+  assert.ok(silent.length >= 3 && silent.length <= 9, `« ?P » répété ${silent.length} fois`);
+  avr.disconnect();
+});
+
+test('nouvelle connexion : rien n\'est gardé de l\'état précédent, le volume est inconnu tant que l\'ampli ne l\'a pas redit', async () => {
+  const { avr } = make('fy11');
+  avr.connect('x', 23); await synced(avr);
+  assert.ok(avr.state.volume != null);
+  // Coupure puis reconnexion automatique : le reste de l'état est conservé, pas le volume
+  let seen = []; avr.on('state', (s) => seen.push(s.volume));
+  avr.sock.destroy();
+  await until(() => avr.status === 'connected' && avr.state.volume != null && seen.includes(null), 10000);
+  assert.ok(seen.slice(seen.indexOf(null)).some((v) => v != null), 'volume inconnu, puis relu');
+  assert.ok(avr.state.model, 'le modèle reste connu');
+  // Connexion demandée (autre ampli, bouton Reconnecter) : l'interface reçoit tout de suite un état vide
+  await synced(avr);
+  seen = [];
+  const models = []; avr.on('state', (s) => models.push(s.model));
+  avr.connect('x', 23);
+  assert.equal(models[0], null);
+  assert.equal(seen[0], null);
+  await synced(avr);
+  avr.disconnect();
+});
+
+test('ampli muet plus longtemps que l\'attente : la lecture est refaite une fois qu\'il répond', async () => {
+  let t0 = 0;
+  const { avr } = make('fy11', () => { t0 ||= Date.now(); return Date.now() - t0 < 600 ? [] : null; });
+  avr.helloMs = 15;
+  avr.connect('x', 23);
+  await until(() => avr.state.power === true && avr.state.z2.power != null && avr.state.eq && avr.state.audio && avr.state.params.ATH !== undefined, 15000);
+  await synced(avr);
   avr.disconnect();
 });
 

@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "結果は診断レポート（モデル、ファームウェア、アンプの応答）と一緒に送信されます。個人データは含まれません。IP アドレスと MAC アドレスはマスクされます。",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "お使いのモデルの対応確認にご協力ください。2分で機能をテストするか、ワンタップですべて動作することを報告できます。",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "すべて動作するか不明ですか？機能を1つずつテストできます。",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "このモデルはまだアプリでの動作確認が取れていません。2分でテストでき、対応確認に役立ちます。"
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "このモデルはまだアプリでの動作確認が取れていません。2分でテストでき、対応確認に役立ちます。",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "アンプがどのスピーカーが鳴っているかをまだ通知していません。しばらくしてからもう一度お試しください"
 }

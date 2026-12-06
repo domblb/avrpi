@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "结果会随诊断报告一起发送（型号、固件、功放的应答）。不含个人数据：IP 地址和 MAC 地址已隐藏。",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "帮助让你的型号得到确认：用两分钟测试各项功能，或一键确认一切正常。",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "不确定是否一切正常？逐一测试各项功能。",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "此型号尚未在应用中得到确认。只需两分钟即可测试，并帮助它得到确认。"
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "此型号尚未在应用中得到确认。只需两分钟即可测试，并帮助它得到确认。",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "功放尚未报告哪些音箱在发声：请稍后再试"
 }

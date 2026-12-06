@@ -56,7 +56,8 @@
     moved = true;
     const p = toSvg(e);
     if (drag.puck) { puck = p; placePuck(); applyEmphasis(); }
-    else { pos[drag.c] = [p.x, p.y]; placeNode(drag.c); }
+    // Enceinte déplacée pendant que la balance dirigée est active : les niveaux suivent sa nouvelle place
+    else { pos[drag.c] = [p.x, p.y]; placeNode(drag.c); applyEmphasis(); }
   });
   const endDrag = () => { if (drag?.c) store.set('layout', pos); drag = null; setTimeout(() => (moved = false), 0); };
   svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
@@ -112,6 +113,8 @@
 
   /* --- commandes de la vue --- */
   const emphToggle = h('input', { type: 'checkbox', onchange: () => {
+    // Sans savoir quelles enceintes jouent, le point d'écoute n'aurait aucun effet : on le dit au lieu de ne rien faire
+    if (emphToggle.checked && !hasAudio()) { emphToggle.checked = false; App.toast("L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant", true); return; }
     emphasis = emphToggle.checked;
     if (emphasis) { base = [...(App.state.levels || flatLevels())]; puck = { ...LISTENER }; placePuck(); puckEl.style.display = ''; App.toast('Balance dirigée : glisse le point bleu, les niveaux changent en direct'); }
     else { puckEl.style.display = 'none'; if (base) { App.api('/api/levels', { values: base }).catch(() => {}); base = null; App.toast('Niveaux d\'origine rétablis'); } }

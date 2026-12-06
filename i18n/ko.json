@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "결과는 진단 보고서(모델, 펌웨어, 앰프의 응답)와 함께 전송됩니다. 개인 정보는 없습니다. IP 주소와 MAC 주소는 가려집니다.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "사용 중인 모델의 지원 확인을 도와주세요. 2분 동안 기능을 테스트하거나 한 번의 탭으로 모두 작동함을 알릴 수 있습니다.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "모두 작동하는지 확실하지 않나요? 기능을 하나씩 테스트해 보세요.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "이 모델은 아직 앱에서 확인되지 않았습니다. 2분이면 테스트할 수 있고 지원 확인에 도움이 됩니다."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "이 모델은 아직 앱에서 확인되지 않았습니다. 2분이면 테스트할 수 있고 지원 확인에 도움이 됩니다.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "앰프가 어떤 스피커가 재생 중인지 아직 알려주지 않았습니다. 잠시 후 다시 시도하세요"
 }

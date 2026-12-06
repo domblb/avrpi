@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Wynik jest wysyłany razem z raportem diagnostycznym (model, firmware, odpowiedzi amplitunera). Żadnych danych osobowych: adres IP i adres MAC są zamaskowane.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Pomóż dodać swój model do listy obsługiwanych: sprawdź jego funkcje w dwie minuty albo jednym dotknięciem potwierdź, że wszystko działa.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Nie masz pewności, czy wszystko działa? Sprawdź funkcje jedna po drugiej.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Ten model nie został jeszcze potwierdzony z aplikacją. Wystarczą dwie minuty, aby go sprawdzić i pomóc dodać do listy obsługiwanych."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Ten model nie został jeszcze potwierdzony z aplikacją. Wystarczą dwie minuty, aby go sprawdzić i pomóc dodać do listy obsługiwanych.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Amplituner nie podał jeszcze, które głośniki grają: spróbuj ponownie za chwilę"
 }

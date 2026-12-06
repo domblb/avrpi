@@ -111,7 +111,8 @@
   const eqMode = h('span', { class: 'badge mono' });
   let eqVals = null, eqDrag = false, eqBuilt = false;
   const eqDb = (v) => `${(v - 50) / 2 > 0 ? '+' : ''}${((v - 50) / 2).toFixed(1)}`;
-  const sendEq = throttle(() => App.api('/api/eq', { values: eqVals }).catch(() => {}), 140);
+  // Valeurs passées en argument (voir curves.js) : la dernière position d'un curseur est bien celle qui part
+  const sendEq = throttle((v) => App.api('/api/eq', { values: v }).catch(() => {}), 140);
   let eqCount = 0;
   function buildEq(n) {
     eqBox.innerHTML = ''; eqBuilt = true; eqCount = n;
@@ -122,7 +123,7 @@
     for (let i = 1; i <= n; i++) {
       const r = h('input', { type: 'range', min, max, step: 1, value: 50, 'aria-label': `Bande ${label(i)}` });
       const v = h('span', { class: 'val', text: '0' });
-      r.addEventListener('input', () => { eqDrag = true; eqVals[i] = +r.value; v.textContent = eqDb(+r.value); App.markWrite(); sendEq(); });
+      r.addEventListener('input', () => { eqDrag = true; eqVals[i] = +r.value; v.textContent = eqDb(+r.value); App.markWrite(); sendEq([...eqVals]); });
       r.addEventListener('change', () => { eqDrag = false; });
       eqBox.append(h('div', { class: 'band', 'data-i': i }, v, r, h('small', { text: label(i) })));
     }
@@ -138,7 +139,7 @@
       ilaCard)),
     h('div', { style: 'margin-top:16px' }, curves.el),
     h('div', { class: 'card', style: 'margin-top:16px' },
-      h('header', {}, h('h2', { text: 'Égaliseur graphique' }), h('div', { class: 'row' }, eqMode, h('button', { class: 'btn small', text: 'Remettre à plat', onclick: () => { if (!eqVals) return; for (let i = 1; i < eqVals.length; i++) eqVals[i] = 50; $$('.band', eqBox).forEach((b) => { b.querySelector('input').value = 50; b.querySelector('.val').textContent = '0'; }); App.markWrite(); sendEq(); } }))),
+      h('header', {}, h('h2', { text: 'Égaliseur graphique' }), h('div', { class: 'row' }, eqMode, h('button', { class: 'btn small', text: 'Remettre à plat', onclick: () => { if (!eqVals) return; for (let i = 1; i < eqVals.length; i++) eqVals[i] = 50; $$('.band', eqBox).forEach((b) => { b.querySelector('input').value = 50; b.querySelector('.val').textContent = '0'; }); App.markWrite(); sendEq([...eqVals]); } }))),
       eqBox,
       h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Chaque unité = 0,5 dB, plage ±6 dB. La première valeur (mode) est conservée telle quelle.' })));
 

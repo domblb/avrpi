@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Результат отправляется вместе с диагностическим отчётом (модель, прошивка, ответы ресивера). Никаких персональных данных: IP-адрес и MAC-адрес скрыты.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Помогите добавить вашу модель в список поддерживаемых: проверьте её функции за две минуты или одним нажатием подтвердите, что всё работает.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Не уверены, что всё работает? Проверьте функции по одной.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Эта модель ещё не подтверждена для работы с приложением. Достаточно двух минут, чтобы проверить её и помочь добавить в список поддерживаемых."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Эта модель ещё не подтверждена для работы с приложением. Достаточно двух минут, чтобы проверить её и помочь добавить в список поддерживаемых.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "Ресивер ещё не сообщил, какие колонки играют: повторите попытку чуть позже"
 }

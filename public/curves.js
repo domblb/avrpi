@@ -98,7 +98,9 @@ function CurvesCard() {
   }
 
   // ---- interaction ----
-  const sendEq = throttle(() => App.api('/api/eq', { values: vals }).catch(() => {}), 140);
+  // Les valeurs partent en argument : relues au moment de l'envoi différé, elles avaient déjà été remplacées par la
+  // réponse de l'ampli quand on lâchait le point, et la dernière position n'était jamais envoyée.
+  const sendEq = throttle((v) => App.api('/api/eq', { values: v }).catch(() => {}), 140);
   const sendBass = throttle((n) => App.cmd('bassSet', n), 140), sendTreble = throttle((n) => App.cmd('trebleSet', n), 140);
   function edit(ev) {
     const g = geo(), r = cv.getBoundingClientRect(), L = LAYERS.find((l) => l.id === active);
@@ -108,7 +110,7 @@ function CurvesCard() {
     if (active === 'eq' && vals) {
       let bi = 0, best = 9; BANDS.forEach((b, i) => { const d = Math.abs(Math.log2(f / b)); if (d < best) { best = d; bi = i; } });
       vals[bi + 1] = Math.max(38, Math.min(62, Math.round(db * 2) + 50));
-      state.eq = vals; App.markWrite(); sendEq();
+      state.eq = vals; App.markWrite(); sendEq([...vals]);
     } else if (active === 'tone') {
       if (!state.tone) App.cmd('toneOn');
       const n = Math.max(-6, Math.min(6, Math.round(db)));

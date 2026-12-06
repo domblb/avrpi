@@ -870,5 +870,6 @@
  "Le résultat part avec le rapport de diagnostic (modèle, firmware, réponses de l'ampli). Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Het resultaat wordt meegestuurd met het diagnoserapport (model, firmware, antwoorden van de versterker). Geen persoonlijke gegevens: het IP-adres en het MAC-adres worden gemaskeerd.",
  "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche.": "Help mee je model te laten herkennen: test de functies in twee minuten, of bevestig met één tik dat alles werkt.",
  "Pas sûr que tout marche ? Teste les fonctions une par une.": "Niet zeker of alles werkt? Test de functies één voor één.",
- "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Dit model is nog niet bevestigd met de app. Twee minuten zijn genoeg om het te testen en te helpen het te laten herkennen."
+ "Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.": "Dit model is nog niet bevestigd met de app. Twee minuten zijn genoeg om het te testen en te helpen het te laten herkennen.",
+ "L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant": "De versterker heeft nog niet gemeld welke luidsprekers spelen: probeer het zo opnieuw"
 }
