@@ -121,8 +121,9 @@ const Diag = (() => {
     return { ports: n.ports, http: n.http ? { status: page(n.http.status), home: page(n.http.home) } : null };
   }
 
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, note = '', probe = false, now = Date.now } = {}) {
-    const s = state || {};
+  // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
+  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, note = '', probe = false, now = Date.now } = {}) {
+    const s = state || {}, named = Object.keys(s.names || {});
     return {
       app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', platform, date: new Date(now()).toISOString(),
       note: String(note || '').slice(0, 2000), probe: !!probe,
@@ -131,8 +132,8 @@ const Diag = (() => {
         levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null, limited: !!s.limited,
       },
       config, caps, unsupported,
-      params: s.params || {}, inputs: Object.keys(s.names || {}),
-      summary: summarize(trace), network: cleanNetwork(network),
+      params: s.params || {}, inputs: named.length ? named : s.inputsPresent || [],
+      summary: summarize(trace), network: cleanNetwork(network), guided: guided || null,
       journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: e.title, raw: e.raw, n: e.n || 1 })),
       trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
     };

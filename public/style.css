@@ -211,3 +211,12 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
 .conn-help ul { margin:8px 0; padding-left:18px; display:flex; flex-direction:column; gap:6px; }
 .conn-help p { margin:0 0 8px; font-size:12px; }
 .media-btns .btn svg { width:20px; height:20px; }
+
+/* Découverte guidée */
+.guided-count { margin:0 0 12px; font-size:13px; color:var(--muted); } .guided-count b { color:var(--fg); font-weight:600; }
+.guided-q { font-weight:600; margin:10px 0 4px; }
+.guided-list { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.guided-list li { display:flex; align-items:baseline; gap:10px; padding:7px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); }
+.guided-list .mark { width:16px; flex:none; text-align:center; font-weight:700; color:var(--muted); } .guided-list .yes .mark { color:var(--ok); } .guided-list .no .mark { color:var(--bad); }
+.guided-list small { margin-left:auto; font-size:11px; color:var(--muted); }
+#dlg progress { width:100%; height:8px; accent-color:var(--accent); margin:4px 0 8px; }

@@ -21,10 +21,13 @@ const short = (v, n) => (typeof v === 'string' ? v.slice(0, n) : null);
 
 // One line of the list, taken from the report itself.
 function meta(r, id, now = new Date()) {
+  // Guided discovery: how many functions the tester saw working, not working, or could not tell.
+  const n = (v) => (Number.isInteger(v) && v >= 0 && v < 100 ? v : 0);
+  const g = r.guided && typeof r.guided === 'object' ? { yes: n(r.guided.yes), no: n(r.guided.no), unknown: n(r.guided.unknown) } : null;
   return {
     id, at: now.toISOString(), kind: r.kind, version: short(r.version, 12), platform: short(r.platform, 12),
     model: short(r.receiver?.model, 40), firmware: short(r.receiver?.firmware, 40), limited: !!r.receiver?.limited,
-    works: typeof r.works === 'boolean' ? r.works : null, note: short(r.note, 120) || '',
+    works: typeof r.works === 'boolean' ? r.works : null, guided: g, note: short(r.note, 120) || '',
   };
 }
 
@@ -45,7 +48,8 @@ function parse(body) {
 const line = (r) => [
   r.id, r.at.slice(0, 16).replace('T', ' '), r.kind === 'profile' ? (r.works === false ? 'KO    ' : 'works ') : 'report',
   r.model || '?', `fw ${r.firmware || '?'}`, `v${r.version || '?'} ${r.platform || ''}`.trim(),
-  r.limited ? 'limited' : '', r.note ? `| ${r.note.replace(/\s+/g, ' ')}` : '',
+  r.limited ? 'limited' : '', r.guided ? `guided ${r.guided.yes} ok / ${r.guided.no} ko / ${r.guided.unknown} ?` : '',
+  r.note ? `| ${r.note.replace(/\s+/g, ' ')}` : '',
 ].filter(Boolean).join('  ');
 
 module.exports = async (req, res) => {

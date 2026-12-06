@@ -55,6 +55,13 @@
       <span>Cet ampli ne donne accès par le réseau qu'aux commandes de base (marche, volume, sourdine, entrées). La radio et les modes d'écoute partent sans confirmation ; les autres écrans sont masqués.</span>
       <button id="limitedHide" class="btn small" type="button">Ignorer</button>
     </div>
+    <div id="discoverBanner" class="banner" hidden>
+      <span>Ce modèle n'a pas encore été confirmé avec l'appli. Deux minutes suffisent pour le tester et aider à le faire reconnaître.</span>
+      <div class="row">
+        <button id="discoverGo" class="btn small primary" type="button">Découverte guidée</button>
+        <button id="discoverHide" class="btn small" type="button">Ignorer</button>
+      </div>
+    </div>
     <div id="updateBanner" class="banner" hidden>
       <span id="updateText"></span>
       <div class="row">
@@ -103,6 +110,7 @@
 <script src="version.js"></script>
 <script src="journal.js"></script>
 <script src="zones.js"></script>
+<script src="guided.js"></script>
 <script src="core.js"></script>
 <script src="emphasis.js"></script>
 <script src="curves.js"></script>
@@ -110,6 +118,7 @@
 <script src="view-speakers.js"></script>
 <script src="view-sound.js"></script>
 <script src="diag.js"></script>
+<script src="guided-ui.js"></script>
 <script src="view-more.js"></script>
 <script src="view-help.js"></script>
 <script src="view-install.js"></script>

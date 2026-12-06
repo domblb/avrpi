@@ -57,6 +57,8 @@ function reportInput(note = '', probe = false, network = null) {
     config: { commandDelay: App.meta.commandDelay, volumeScale: App.meta.volumeScale, maxVolume: App.meta.maxVolume, lang: I18N.lang, userAgent: navigator.userAgent },
     caps: App.caps(), unsupported: store.get(`unsup:${App.state?.model || ''}`, {}),
     journal: App.journal.list(), trace: App.trace.lines(), network, note, probe,
+    // Découverte guidée faite pendant cette session sur ce modèle : jointe à tout rapport envoyé ensuite
+    guided: App.lastGuided && App.lastGuided.model === App.state?.model ? App.lastGuided.result : null,
   };
 }
 const collectReport = (...a) => Diag.buildReport(reportInput(...a));
@@ -115,7 +117,7 @@ function reportDialog() {
   const probe = h('input', { type: 'checkbox', checked: connected, disabled: !connected });
   const status = h('p', { class: 'muted msg' });
   const preview = h('pre', { class: 'report-pre', hidden: true });
-  const busy = (on) => $('button', d).forEach((b) => { b.disabled = on; });
+  const busy = (on) => $$('button', d).forEach((b) => { b.disabled = on; });
   // En veille, l'ampli refuse presque toutes les questions : le diagnostic complet ne dirait rien
   const standby = h('p', { class: 'muted msg err', hidden: !(connected && App.state?.power === false) },
     h('span', { text: "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions." }), ' ',
@@ -225,10 +227,12 @@ function AboutCard() {
     if (ok) supportBtn.innerHTML = `${icon('heart')}<span>${s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet'}</span>`;
   };
   showSupport(store.get('supportLink', null));
-  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support, latest }) => {
+  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support, latest, confirmed }) => {
     store.set('supportLink', support?.url ? { url: support.url, name: support.name || '' } : null);
     showSupport(store.get('supportLink', null));
     offerUpdate(latest);
+    // Modèles confirmés depuis la sortie de cette version : la découverte guidée ne leur est plus proposée d'office
+    if (Array.isArray(confirmed)) { store.set('confirmedModels', confirmed.filter((m) => typeof m === 'string').slice(0, 300)); App.render(); }
   }).catch(() => { /* hors ligne : on garde le dernier lien connu */ });
   return h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'À propos' }), h('span', { class: 'badge', text: `v${APP_INFO.version}` })),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),
@@ -239,7 +243,10 @@ function AboutCard() {
     upd,
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Journal des erreurs', onclick: () => journalDialog() }),
-      h('button', { class: 'btn', type: 'button', html: `${icon('mail')}<span>Envoyer un rapport</span>`, onclick: () => reportDialog() }),
+      h('button', { class: 'btn', type: 'button', html: `${icon('mail')}<span>Envoyer un rapport</span>`, onclick: () => reportDialog() })),
+    h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche." }),
+    h('div', { class: 'row', style: 'flex-wrap:wrap' },
+      h('button', { class: 'btn', type: 'button', text: 'Découverte guidée', onclick: () => guidedDialog() }),
       h('button', { class: 'btn', type: 'button', text: 'Mon ampli fonctionne', onclick: () => worksDialog() })));
 }
 // « Mon ampli fonctionne » : envoie la fiche de l'ampli (modèle, fonctions détectées), sans trace ni adresse.
@@ -260,6 +267,8 @@ function worksDialog() {
     h('p', { class: 'muted', style: 'font-size:13px', text: "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle." }),
     h('p', { class: 'muted', style: 'font-size:13px' }, h('span', { text: 'Quelque chose ne marche pas ? Envoie plutôt un rapport.' }), ' ',
       h('button', { class: 'btn small', type: 'button', text: 'Envoyer un rapport', onclick: () => reportDialog() })),
+    h('p', { class: 'muted', style: 'font-size:13px' }, h('span', { text: 'Pas sûr que tout marche ? Teste les fonctions une par une.' }), ' ',
+      h('button', { class: 'btn small', type: 'button', text: 'Découverte guidée', onclick: () => guidedDialog() })),
     status,
     h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() }), send));
   d.onclose = null;

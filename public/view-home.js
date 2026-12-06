@@ -122,6 +122,7 @@ function VolumeDial(onChange) {
     h('div', { class: 'chips' }, MODE_KEYS.map(([id, label]) => h('button', { class: 'chip', type: 'button', text: label, onclick: () => App.cmd('modeSet', id) }))),
     h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0', text: 'Chaque appui passe au mode suivant, comme la touche de la télécommande.' }));
   const allModes = h('button', { class: 'btn small', text: 'Tous les modes', onclick: () => App.show('sound') });
+  const modeCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mode d\'écoute' }), allModes), modeSel, modeKeys);
   const presetsRow = h('div', { class: 'chips' });
   const presetsCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Presets' }), h('button', { class: 'btn small', text: 'Gérer', onclick: () => App.show('presets') })), presetsRow);
   const emph = lazy(() => EmphasisCard());
@@ -142,7 +143,7 @@ function VolumeDial(onChange) {
     presetsCard,
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles),
     mediaCard,
-    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mode d\'écoute' }), allModes), modeSel, modeKeys));
+    modeCard);
   el.append(h('div', { class: 'grid g2' }, h('div', { class: 'stack' }, dialCard, ...zoneCards.map((c) => c.el), emph.el), right));
 
   let tilesKey = '', modesKey = '', presetsKey = '';
@@ -175,6 +176,8 @@ function VolumeDial(onChange) {
     }
     if (s.mode) modeSel.value = s.mode;
     modeSel.hidden = allModes.hidden = !!s.limited; modeKeys.hidden = !s.limited;
+    // Découverte guidée : touches de mode vues sans effet sur ce modèle
+    modeCard.hidden = !!s.limited && App.guidedVerdict?.('modes') === 'no';
     const pk = JSON.stringify(App.meta.presets.map((p) => p.id + p.name));
     if (pk !== presetsKey) {
       presetsKey = pk; presetsRow.innerHTML = '';
@@ -330,5 +333,6 @@ function ZoneQuickCard(z) {
       grid.append(h('button', { type: 'button', class: `station ${name ? 'has' : ''} ${s.tuner.preset === id ? 'active' : ''}`, onclick: () => App.cmd('tunerPreset', id) }, `${cls}${n}`, h('small', { text: name || '—' })));
     }
   }
-  App.register('radio', { el, update, title: 'Radio', icon: 'radio', available: (s) => App.caps(s).tuner || App.caps(s).limited });
+  // Commandes réduites : l'ampli ne dit rien de sa radio, l'écran reste proposé sauf si la découverte guidée l'a vue sans effet
+  App.register('radio', { el, update, title: 'Radio', icon: 'radio', available: (s) => App.caps(s).tuner || (App.caps(s).limited && App.guidedVerdict?.('radio') !== 'no') });
 })();

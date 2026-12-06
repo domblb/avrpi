@@ -59,8 +59,16 @@ $('#demoExit').onclick = () => App.api('/api/demo', { on: false });
 // Ampli à commandes réduites : on explique pourquoi des écrans manquent, une fois par modèle
 const limitedBanner = $('#limitedBanner'), limitedKey = () => `${App.state?.model || App.host || ''}`;
 $('#limitedHide').onclick = () => { store.set('limitedHidden', [...new Set([...(store.get('limitedHidden', []) || []), limitedKey()])].slice(-10)); updateBanners(); };
+// Modèle pas encore confirmé : la découverte guidée est proposée une fois (jamais en démo, ni en veille, ni tant que le
+// bandeau des commandes réduites est affiché : un message à la fois)
+const discoverBanner = $('#discoverBanner'), discoverKey = () => `${App.state?.model || ''}`;
+$('#discoverGo').onclick = () => guidedDialog();
+$('#discoverHide').onclick = () => { store.set('discoverHidden', [...new Set([...(store.get('discoverHidden', []) || []), discoverKey()])].slice(-20)); updateBanners(); };
 function updateBanners() {
   limitedBanner.hidden = !(App.status === 'connected' && App.state?.limited && !(store.get('limitedHidden', []) || []).includes(limitedKey()));
+  const model = App.state?.model;
+  discoverBanner.hidden = !(App.status === 'connected' && !App.demo && model && App.state.power !== false && limitedBanner.hidden
+    && !Guided.isConfirmed(model, store.get('confirmedModels', [])) && !App.guidedFor(model) && !(store.get('discoverHidden', []) || []).includes(model));
   demoBanner.hidden = !App.demo;
   standbyBanner.hidden = !(App.status === 'connected' && App.state?.power === false);
   netStandbyBanner.hidden = !(App.status === 'connected' && App.state?.params?.STJ === 0 && !(store.get('netStandbyHidden', []) || []).includes(netStandbyKey()));

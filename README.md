@@ -56,6 +56,8 @@ You can also [open an issue](https://github.com/domblb/avrpi/issues/new).
 
 Everything works? **Settings → About → My amp works** sends the model and the features the app detected, which is how a model moves up in the list above.
 
+Not sure, or your model has not been confirmed yet? **Settings → About → Guided discovery** (the app also offers it on its own for such a model) reads everything the receiver can report, then tries its functions one at a time: mute, volume, input, listening mode, radio, Zone 2 and, if you agree, standby and power on. After each test you answer yes, no or "I don't know". Every test puts the receiver back as it was, the volume never goes above where it started, and any test can be skipped. The result is sent in one tap.
+
 ## Support the project
 
 The app is free and open source. If it's useful to you, you can support its development on [Ko-fi](https://avrpi.vercel.app/#support) (link also in **Settings → About**).
@@ -66,7 +68,7 @@ The app talks to your receiver on your local network and nothing else, with two 
 for the latest release, and at launch the app reads the support link and the latest version number from the website. That request carries the app version and
 platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
 
-Reports and receiver profiles leave your device only when you tap **Send to the author** or **My amp works**. They go to the
+Reports, guided-discovery results and receiver profiles leave your device only when you tap **Send to the author** or **My amp works**. They go to the
 project's website, are kept 180 days and carry no identifier; IP and MAC addresses are masked before sending, and you can read
 the content first.
 
