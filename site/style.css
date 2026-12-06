@@ -56,6 +56,12 @@ p { margin: 0; max-width: 64ch; }
 .top nav .dl-link { color: var(--amber-ink); background: var(--amber); padding: 7px 14px; border-radius: 8px; font-weight: 600; }
 .top nav .dl-link:hover { color: var(--amber-ink); filter: brightness(1.08); }
 
+/* --- bandeau de version : tout en haut, défile avec la page (la barre, elle, reste collée) --- */
+.release-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; padding: 9px var(--gutter); background: var(--panel); border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: .92rem; line-height: 1.4; text-decoration: none; text-align: center; }
+.release-bar strong { margin-right: 8px; color: var(--ink); font-weight: 650; font-stretch: 108%; white-space: nowrap; }
+.release-tag { padding: 4px 8px; border-radius: 5px; background: var(--amber); color: var(--amber-ink); font-size: .72rem; font-weight: 700; line-height: 1; letter-spacing: .08em; text-transform: uppercase; }
+.release-more { color: var(--amber-text); font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+
 /* --- boutons --- */
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: 8px; border: 1px solid var(--btn-line); text-decoration: none; font-weight: 600; font-stretch: 108%; transition: border-color .15s, background .15s, filter .15s; }
@@ -110,7 +116,7 @@ p { margin: 0; max-width: 64ch; }
 
 /* --- visite --- */
 section { scroll-margin-top: 72px; }
-.tour, .specs, .models, .install, .support { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(80px, 11vw, 150px) var(--gutter) 0; }
+.news, .tour, .specs, .models, .install, .support { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(80px, 11vw, 150px) var(--gutter) 0; }
 .tour h2 { max-width: 20ch; }
 .tour-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 96px); margin-top: 24px; }
 .tour-phone { position: sticky; top: 96px; align-self: start; display: flex; justify-content: center; padding: 24px 0; }
@@ -122,6 +128,19 @@ section { scroll-margin-top: 72px; }
 .tour-steps li.active { opacity: 1; }
 .tour-steps p { color: var(--ink-2); }
 .step-shot { display: none; }
+
+/* --- nouveautés : numéro de version façon afficheur, changements à côté --- */
+.release { margin-top: 36px; padding-top: 28px; border-top: 2px solid var(--ink); display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 28px 32px; }
+.release-ver { font: 800 3.4rem/1 var(--vfd); color: var(--amber-text); text-shadow: var(--digit-glow); }
+.release-date { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+.release .cta { margin-top: 20px; }
+.release-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; align-content: start; }
+.release-list li { color: var(--ink-2); max-width: 68ch; }
+.release-list strong, .news-older strong { color: var(--ink); font-weight: 600; }
+.release-list a, .news-older a { color: var(--amber-text); }
+.faq.news-older { margin-top: 36px; }
+.faq.news-older details p { max-width: 72ch; padding-bottom: 14px; }
+.faq.news-older details p:last-child { padding-bottom: 22px; }
 
 /* --- fiche technique --- */
 .spec-sheet { margin: 40px 0 0; border-top: 2px solid var(--ink); }
@@ -138,6 +157,7 @@ section { scroll-margin-top: 72px; }
 .tier p:not(.tier-models) { color: var(--muted); font-size: .95rem; }
 .dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
 .dot.tested { background: var(--amber); box-shadow: 0 0 10px rgba(255, 171, 46, .7); }
+.dot.partial { border: 2px solid var(--amber); background: linear-gradient(90deg, var(--amber) 50%, transparent 50%); }
 .dot.supported { border: 2px solid var(--amber); }
 .dot.experimental { border: 2px dashed var(--amber); opacity: .8; }
 .report-note { margin-top: 32px; padding: 20px 22px; border-left: 3px solid var(--amber); background: var(--panel); border-radius: 0 8px 8px 0; color: var(--ink-2); max-width: none; }
@@ -178,7 +198,7 @@ section { scroll-margin-top: 72px; }
   .tour-phone { display: none; }
   .tour-steps li { min-height: 0; opacity: 1; padding: 36px 0; border-top: 1px solid var(--line); }
   .step-shot { display: block; width: min(260px, 70vw); margin: 10px auto 0; }
-  .spec-sheet > div, .tier { grid-template-columns: 1fr; }
+  .spec-sheet > div, .tier, .release { grid-template-columns: 1fr; }
   .tier h3 { grid-row: auto; }
   .steps { grid-template-columns: 1fr; }
 }

@@ -40,9 +40,17 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<!-- Dernière version : à mettre à jour à chaque sortie, avec la section « What's new » (un test le vérifie). -->
+<a class="release-bar" href="#whatsnew">
+  <span class="release-tag">New</span>
+  <span><strong>AVRpi 1.5.0</strong> Zone 2 and Zone 3 on the home screen, volume keys per zone, update notices</span>
+  <span class="release-more">What's new</span>
+</a>
+
 <header class="top">
   <a class="brand" href="#top" aria-label="AVRpi, back to top"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="42.4 56.6" transform="rotate(135 16 16)"/><path d="M16 16l5.2-5.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>AVRpi</a>
   <nav aria-label="Sections">
+    <a href="#whatsnew">What's new</a>
     <a href="#tour">Tour</a>
     <a href="#android">Android</a>
     <a href="#specs">Specifications</a>
@@ -89,6 +97,37 @@
       <figure class="phone hero-phone">
         <img src="assets/screens/home.webp" alt="Home screen: receiver display, a large volume dial and the sleep timer" width="983" height="2130" fetchpriority="high">
       </figure>
+    </div>
+  </section>
+
+  <!-- Nouveautés : la dernière version en détail, les précédentes repliées -->
+  <section class="news" id="whatsnew" aria-labelledby="newsTitle">
+    <h2 id="newsTitle">What's new</h2>
+    <article class="release">
+      <header>
+        <h3 class="release-ver">1.5.0</h3>
+        <p class="release-date">Latest version, <time datetime="2026-12-05">5 December 2026</time></p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/latest" data-download>Download</a>
+          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.0">Release notes</a>
+        </div>
+      </header>
+      <ul class="release-list">
+        <li><strong>Zone 2 and Zone 3 on the home screen.</strong> While a zone is on, a card gives its power, volume, mute and source without leaving Home.</li>
+        <li><strong>Phone volume keys per zone.</strong> The phone's volume keys can drive the main zone, Zone 2 or Zone 3.</li>
+        <li><strong>Volume limit everywhere.</strong> The ceiling you set now also covers the zones and step-by-step volume, so the + button and the phone keys stop there too.</li>
+        <li><strong>Update notices.</strong> The app tells you when a new version is out and links straight to the file.</li>
+        <li><strong>Receivers.</strong> SC-LX88 confirmed by its owner. VSX-828 reported: power and volume work, the tuner and speaker screens are being added. <a href="#models">See all receivers</a>.</li>
+      </ul>
+    </article>
+    <div class="faq news-older">
+      <details>
+        <summary>Earlier versions</summary>
+        <p><strong>1.4.0</strong>, 29 November 2026. When the receiver can't be reached, the app tests the control ports and says what to do about it. A banner warns when network standby is off. A port can be forced by typing it after the address.</p>
+        <p><strong>1.3.0</strong>, 18 October 2026. Pioneer Remote becomes AVRpi, with a new icon and this website.</p>
+        <p><strong>1.2</strong>, 18 October 2026. Error log behind the warning icon, one-tap diagnostic report to get new models supported, About screen with an update check.</p>
+        <p><a href="https://github.com/domblb/avrpi/releases">All releases on GitHub</a></p>
+      </details>
     </div>
   </section>
 
@@ -178,6 +217,11 @@
         <h3><span class="dot tested" aria-hidden="true"></span>Confirmed by users</h3>
         <p class="tier-models">SC-LX88</p>
         <p>Owners of these receivers have reported the app working on them.</p>
+      </article>
+      <article class="tier">
+        <h3><span class="dot partial" aria-hidden="true"></span>Partly working, fix in progress</h3>
+        <p class="tier-models">VSX-828</p>
+        <p>Power and volume work. The tuner and speaker screens don't show yet; they are being added from an owner's diagnostic report.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Supported by the protocol</h3>
