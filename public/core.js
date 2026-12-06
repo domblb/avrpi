@@ -25,6 +25,14 @@ function h(tag, props, ...kids) {
   return el;
 }
 const S = (tag, props, ...kids) => h(tag, { ns: true, ...props }, ...kids);
+// Texte fait de plusieurs morceaux (« Entrée · Mode », « 0.5 images ») : un nœud de texte par morceau, pour que chacun
+// soit traduit seul. Réunis en une seule chaîne, ils restaient en français au milieu d'une interface dans une autre langue.
+const partsOf = new WeakMap();
+function setParts(el, ...parts) {
+  const list = parts.flat().filter((p) => p != null && p !== '').map(String), key = list.join('\u0001');
+  if (partsOf.get(el) === key && el.childNodes.length === list.length) return;
+  partsOf.set(el, key); el.replaceChildren(...list);
+}
 
 const ICONS = {
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -134,6 +142,8 @@ const App = {
     const eiscp = s?.protocol === 'eiscp', R = this.meta.modeRules || {};
     const r = this.modelModes(), ids = new Set(eiscp ? R.eiscp || [] : r.only || Object.keys(this.meta.modes).filter((id) => +id < 5000));
     for (const id of r.off || []) ids.delete(id);
+    // Modes que cet ampli a refusés (« 0037SR → E06 ») : retenus pour ce modèle
+    for (const n of this.unsupported('SR')) ids.delete(String(n).padStart(4, '0'));
     if (s?.mode) ids.add(s.mode);
     return [...ids].sort();
   },
@@ -160,6 +170,7 @@ const App = {
     for (const [k, v] of Object.entries(this.views)) v.el.classList.toggle('active', k === id);
     $$('.navbtn').forEach((b) => b.classList.toggle('active', b.dataset.view === id));
     this.views[id].onShow?.();
+    Sections.adopt(this.views[id].el);
     this.render();
     window.scrollTo({ top: 0 });
   },
@@ -180,8 +191,8 @@ const App = {
     const s = this.state, on = this.status === 'connected';
     $('#dot').className = 'dot ' + (on ? 'on' : this.status === 'connecting' ? 'wait' : '');
     $('#deviceName').textContent = s?.friendlyName || (s?.model ? `Pioneer ${s.model}` : 'Pioneer');
-    $('#deviceSub').textContent = !on ? (this.status === 'connecting' ? 'Connexion…' : 'Non connecté')
-      : s?.power === false ? 'En veille' : `${this.inputName(s?.input)} · ${this.modeName(s?.mode)}`;
+    setParts($('#deviceSub'), !on ? [this.status === 'connecting' ? 'Connexion…' : 'Non connecté']
+      : s?.power === false ? ['En veille'] : [this.inputName(s?.input), ' · ', this.modeName(s?.mode)]);
     if (on && this.host) $('#deviceSub').title = `${this.host}${s?.firmware ? ' · v' + s.firmware : ''}`;
     for (const [id, v] of Object.entries(this.views)) if (v.available) { const ok = !s || v.available(s); $$(`.navbtn[data-view=${id}]`).forEach((b) => { b.hidden = !ok; }); }
     const p = $('#topPower'), m = $('#topMute');
@@ -200,7 +211,7 @@ function onState(s) {
     App.learned[pl.id] = s.display; store.set('learnedModes', App.learned); App.pendingLearn = null;
   }
   if (prev && s.display !== prev.display && /NOT AVAILABLE/i.test(s.display) && Date.now() - (App.lastWrite || 0) < 2500) {
-    App.problem({ title: "Réglage indisponible dans le mode d'écoute ou la source actuels", advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: `afficheur : ${s.display}` });
+    App.problem({ title: "Réglage indisponible dans le mode d'écoute ou la source actuels", advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: s.display });
   }
   App.render();
 }
@@ -223,7 +234,17 @@ function connectSSE() {
   es.addEventListener('log', (e) => App.emit('log', JSON.parse(e.data)));
   es.addEventListener('rejected', (e) => {
     const r = JSON.parse(e.data);
-    const code2 = /^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
+    // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 ») : retenu pour ce modèle, il disparaît de la liste
+    const mode = /^(\d{4})SR$/.exec(r.cmd)?.[1];
+    if (mode && r.code === 'E06' && App.state?.model) {
+      const name = App.modeName(mode);
+      App.markUnsupported('SR', +mode);
+      App.problem({ title: `Le mode « ${name} » n'existe pas sur ce modèle`, advice: 'Il est désormais masqué pour ce modèle.', raw: `${r.cmd} → ${r.code}` });
+      App.toast(`Le mode « ${name} » n'existe pas sur ce modèle`);
+      App.render();
+      return;
+    }
+    const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
     if (def) (App.rejected ||= {})[code2] = Date.now();
     App.problem(Diag.rejectedEntry(r, def?.label));
   });
@@ -411,5 +432,5 @@ App.zoneText = function zoneText(v) { return Zones.text(v, this.meta); };
 // Construit un composant dès que les métadonnées du serveur (liste des paramètres) sont arrivées.
 function lazy(factory) {
   const el = h('div'); let inst = null;
-  return { el, update(s) { if (!inst && Object.keys(App.meta.params).length) { inst = factory(); el.append(inst.el); } inst?.update(s); } };
+  return { el, update(s) { if (!inst && Object.keys(App.meta.params).length) { inst = factory(); el.append(inst.el); Sections.adopt(el); } inst?.update(s); } };
 }

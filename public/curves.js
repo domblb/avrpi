@@ -84,7 +84,7 @@ function CurvesCard() {
       c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
       c.strokeStyle = L.id === 'sum' ? fg : L.color; c.lineWidth = isActive || L.id === 'sum' ? 2.5 : 1.5; c.stroke();
       c.fillStyle = L.id === 'sum' ? fg : L.color; c.textAlign = 'left';
-      c.fillText(L.label, g.x1 + ox + 6, pts[N][1]);
+      c.fillText(I18N.t(L.label), g.x1 + ox + 6, pts[N][1]);   // texte dessiné : hors de portée du traducteur du DOM
       if (isActive && L.id === 'eq') for (let i = 0; i < BANDS.length; i++) {   // poignées des bandes
         const f = BANDS[i], x = toX(g, f) + ox, y = toY(g, Math.max(-DB, Math.min(DB, ((vals?.[i + 1] ?? 50) - 50) / 2))) + oy;
         c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = L.color; c.fill(); c.strokeStyle = '#0008'; c.lineWidth = 1; c.stroke();
@@ -135,6 +135,7 @@ function CurvesCard() {
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   new ResizeObserver(paint).observe(cv);
+  window.addEventListener('langchange', paint);
 
   const el = h('div', { class: 'card' },
     h('header', {}, h('h2', { text: 'Courbes 3D' }), h('span', { class: 'badge', text: 'réponse en fréquence' })),

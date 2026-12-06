@@ -222,6 +222,7 @@ test('modes d\'écoute : noms et liste propres au VSX-930, modes absents du SC-L
   assert.ok(rule('SC-LX79').off.includes('0004'));
   assert.ok(rule('VSX-923').off.includes('0201'));
   assert.deepEqual(rule('VSX-1021'), {});
+  assert.deepEqual(rule('VSX-921').off, ['0037', '0038', '0039', '0200'], 'refusés par un VSX-921 réel (E06)');
   assert.ok(MODE_RULES.twoCh.includes('0013') && MODE_RULES.multi.includes('0022'));
 });
 

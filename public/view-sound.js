@@ -26,10 +26,15 @@
     const all = App.modeIds(s), used = new Set();
     // Grisé : non détecté avec cette source, ou à défaut réservé à l'autre type de signal (stéréo / multicanal)
     const na = (id) => id !== cur && (avail ? !avail.includes(id) : App.modeFitsSignal(id, s) === false);
+    // Les modes que la source actuelle n'accepte pas sont masqués (sauf pendant une recherche, ou sur demande)
+    const showNa = !!store.get('showNaModes', false);
+    let hiddenNa = 0;
     modesBox.innerHTML = '';
     for (const [name, fn, open] of GROUPS) {
       const list = all.filter((id) => !used.has(id) && fn(+id)); list.forEach((id) => used.add(id));
-      const shown = list.filter((id) => !q || App.modeName(id).toLowerCase().includes(q) || id.includes(q));
+      const found = list.filter((id) => !q || App.modeName(id).toLowerCase().includes(q) || id.includes(q));
+      const shown = found.filter((id) => showNa || q || !na(id));
+      hiddenNa += found.length - shown.length;
       if (!shown.length) continue;
       modesBox.append(h('details', { open: open || !!q || shown.includes(cur) }, h('summary', { class: 'muted', text: `${name} (${shown.length})` }),
         h('div', { class: 'chips', style: 'margin:8px 0 12px' }, shown.map((id) => h('button', {
@@ -39,20 +44,30 @@
     }
     const rest = all.filter((id) => !used.has(id));
     if (rest.length) modesBox.append(h('div', { class: 'chips' }, rest.map((id) => h('button', { class: `chip ${id === cur ? 'active' : ''}`, text: App.modeName(id), onclick: () => App.cmd('modeSet', id) }))));
-    availInfo.textContent = avail ? `Modes grisés = indisponibles avec « ${App.inputName(s.input)} » (détecté). ` : 'Modes grisés = prévus pour un autre type de signal (stéréo ou multicanal). « Détecter » vérifie sur le récepteur.';
+    const link = (text, fn) => h('button', { class: 'btn small', type: 'button', style: 'margin:2px 0 2px 6px', text, onclick: fn });
+    const redo = () => { modeKey = ''; update(App.state); };
+    availInfo.innerHTML = '';
+    if (showNa || q) availInfo.append(h('span', { text: avail ? `Modes grisés = indisponibles avec « ${App.inputName(s.input)} » (détecté).` : 'Modes grisés = prévus pour un autre type de signal (stéréo ou multicanal). « Détecter » vérifie sur le récepteur.' }));
+    else if (hiddenNa) availInfo.append(h('span', { text: `${hiddenNa} mode(s) masqué(s) : indisponibles avec la source actuelle.` }));
+    if (showNa || hiddenNa) availInfo.append(link(showNa ? 'Masquer les indisponibles' : 'Les afficher', () => { store.set('showNaModes', !showNa); redo(); }));
+    // Modes que ce modèle n'a pas (il les a refusés) : retirés de la liste, avec un retour possible
+    const off = App.unsupported('SR');
+    if (off.length) availInfo.append(h('div', {}, h('span', { text: `${off.length} mode(s) absent(s) de ce modèle sont masqués.` }),
+      link('Réafficher', () => { const k = `unsup:${App.state?.model || ''}`, all = store.get(k, {}); delete all.SR; store.set(k, all); redo(); })));
   }
 
   async function detectModes() {
     if (!(await confirmDialog('Détecter les modes disponibles ?', "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection."))) return;
     const orig = App.state.mode, key = sigKey(), found = [];
+    const known = new Set(App.modeIds()), DETECT = DETECT_IDS.filter((id) => known.has(id));   // sans les modes absents de ce modèle
     const d = h('dialog'); document.body.append(d);
     let abort = false;
     const label = h('p', { class: 'muted', text: 'Démarrage…' }), bar = h('div', { class: 'bar' }, h('i'));
     d.append(h('h3', { text: 'Détection des modes' }), label, bar, h('div', { class: 'actions' }, h('button', { class: 'btn', text: 'Arrêter', onclick: () => { abort = true; } })));
     d.addEventListener('cancel', () => { abort = true; }); d.showModal();
-    for (let i = 0; i < DETECT_IDS.length && !abort; i++) {
-      const id = DETECT_IDS[i];
-      label.textContent = `Mode ${i + 1}/${DETECT_IDS.length} : ${App.modeName(id)}`; bar.firstChild.style.width = `${Math.round(((i + 1) / DETECT_IDS.length) * 100)}%`;
+    for (let i = 0; i < DETECT.length && !abort; i++) {
+      const id = DETECT[i];
+      label.textContent = `Mode ${i + 1}/${DETECT.length} : ${App.modeName(id)}`; bar.firstChild.style.width = `${Math.round(((i + 1) / DETECT.length) * 100)}%`;
       if (App.state.mode !== id) { await App.cmd('modeSet', id); for (let t = 0; t < 14 && App.state.mode !== id; t++) await sleep(100); }
       if (App.state.mode === id) found.push(id);
     }
@@ -129,23 +144,70 @@
     }
   }
 
+  /* --- courbes d'égaliseur : prêtes à l'emploi (scenes.js) + celles enregistrées (presets qui ne contiennent que l'égaliseur) --- */
+  const curveBox = h('div', { class: 'chips' }), curveHint = h('p', { class: 'muted', style: 'margin:0;font-size:12px;min-height:16px' });
+  let curveKey = '';
+  const sameEq = (a, b) => a.length === b.length && a.every((v, i) => i === 0 || v === b[i]);
+  function applyEq(v) {
+    eqVals = v; App.markWrite(); sendEq([...v]);
+    $$('.band', eqBox).forEach((b) => { const i = +b.dataset.i; b.querySelector('input').value = v[i]; b.querySelector('.val').textContent = eqDb(v[i]); });
+  }
+  function saveCurve() {
+    const d = $('#dlg'); d.innerHTML = '';
+    const name = h('input', { placeholder: 'ex. Salon, Casque, Vinyle…', maxlength: 40, 'aria-label': 'Nom de la courbe' });
+    const save = async () => {
+      if (!name.value.trim()) { name.focus(); return; }
+      try { await App.api('/api/presets', { name: name.value, fields: ['eq'] }); d.close(); App.toast('Courbe enregistrée'); } catch { /* toast déjà affiché */ }
+    };
+    d.append(h('h3', { text: 'Enregistrer cette courbe' }),
+      h('p', { class: 'muted', style: 'margin-top:0', text: "La courbe actuelle de l'égaliseur est gardée sous ce nom, ici et dans tes presets (où tu peux la renommer ou la supprimer)." }), name,
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', text: 'Annuler', onclick: () => d.close() }), h('button', { class: 'btn primary', type: 'button', text: 'Enregistrer', onclick: save })));
+    d.onclose = null; d.showModal(); name.focus();
+  }
+  function buildCurves(s) {
+    const range = App.meta.eqRange, cur = Scenes.currentCurve(s.eq, range);
+    const mine = (App.meta.presets || []).filter((p) => Array.isArray(p.data?.eq) && Object.keys(p.data).length === 1);
+    const key = `${s.eq.join()}|${mine.map((p) => p.id + p.name).join()}`;
+    if (key === curveKey) return;
+    curveKey = key;
+    curveBox.innerHTML = '';
+    curveBox.append(
+      ...Scenes.CURVES.map((c) => h('button', { class: `chip ${cur === c ? 'active' : ''}`, type: 'button', title: c.hint, text: c.name, onclick: () => applyEq(Scenes.eqValues(c, s.eq, range)) })),
+      ...mine.map((p) => h('button', { class: `chip mine ${sameEq(p.data.eq, s.eq) ? 'active' : ''}`, type: 'button', title: 'Courbe enregistrée', text: p.name, onclick: () => applyPreset(p) })),
+      h('button', { class: 'chip add', type: 'button', text: '+ Enregistrer cette courbe', onclick: saveCurve }));
+    curveHint.textContent = cur ? cur.hint : '';
+  }
+
+  /* --- ambiances : un lot de réglages audio d'un coup (scenes.js), seulement ce que l'ampli connaît --- */
+  const sceneBox = h('div', { class: 'chips', hidden: true });
+  let sceneKey = '';
+  function buildScenes(s) {
+    const plans = Scenes.SCENES.map((sc) => [sc, Scenes.plan(sc, s, App.meta, (c) => App.unsupported(c))]).filter(([, p]) => p.length);
+    const key = plans.map(([sc, p]) => `${sc.id}:${p.map((x) => `${x.code}${x.value}${x.from}`).join()}`).join('|');
+    if (key === sceneKey) return;
+    sceneKey = key;
+    sceneBox.innerHTML = ''; sceneBox.hidden = !plans.length;
+    sceneBox.append(h('span', { class: 'muted', style: 'font-size:12px;align-self:center', text: 'Ambiances' }),
+      ...plans.map(([sc, p]) => h('button', { class: `chip ${Scenes.isActive(p) ? 'active' : ''}`, type: 'button', title: sc.hint, text: sc.name, onclick: () => applyScene(sc) })));
+  }
+
   el.append(h('div', { class: 'grid g2' },
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: "Mode d'écoute" }), h('button', { class: 'btn small', text: 'Détecter les disponibles', onclick: () => detectModes() })), search, modesBox, availInfo),
     h('div', { class: 'stack' },
       emphasis.el,
-      h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Réglages audio' })), advanced.el),
+      h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Réglages audio' })), sceneBox, advanced.el),
       toneCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Tonalité' }), h('label', { class: 'switch' }, toneSw, h('i'))), bass.row, treble.row,
         h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Indisponible selon le mode (ex. Direct) : le récepteur affiche alors « NOT AVAILABLE ».' })),
       ilaCard)),
     h('div', { style: 'margin-top:16px' }, curves.el),
     h('div', { class: 'card', style: 'margin-top:16px' },
       h('header', {}, h('h2', { text: 'Égaliseur graphique' }), h('div', { class: 'row' }, eqMode, h('button', { class: 'btn small', text: 'Remettre à plat', onclick: () => { if (!eqVals) return; for (let i = 1; i < eqVals.length; i++) eqVals[i] = 50; $$('.band', eqBox).forEach((b) => { b.querySelector('input').value = 50; b.querySelector('.val').textContent = '0'; }); App.markWrite(); sendEq([...eqVals]); } }))),
-      eqBox,
+      curveBox, curveHint, eqBox,
       h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Chaque unité = 0,5 dB, plage ±6 dB. La première valeur (mode) est conservée telle quelle.' })));
 
   let modeKey = '';
   function update(s) {
-    const mk = `${s.mode}|${search.value}|${sigKey()}|${Object.keys(App.meta.modes).length}|${s.model}|${(s.audio?.input || []).slice(0, 3).join()}`;
+    const mk = `${s.mode}|${search.value}|${sigKey()}|${Object.keys(App.meta.modes).length}|${s.model}|${(s.audio?.input || []).slice(0, 3).join()}|${store.get('showNaModes', false)}|${App.unsupported('SR').join()}`;
     if (mk !== modeKey) { modeKey = mk; buildModes(s); }
     emphasis.update(s); advanced.update(s); curves.update(s);
     const ila = s.inputLevels?.[s.input];
@@ -154,7 +216,9 @@
     toneCard.hidden = s.tone == null && s.bass == null; toneSw.checked = !!s.tone; bass.set(s.bass); treble.set(s.treble);
     const eqCard = eqBox.closest('.card'); if (eqCard) eqCard.hidden = !s.eq;
     if (s.eq && (!eqBuilt || s.eq.length - 1 !== eqCount)) buildEq(s.eq.length - 1);
+    buildScenes(s);
     if (s.eq) {
+      buildCurves(s);
       eqMode.textContent = `mode ${String(s.eq[0]).padStart(2, '0')}`;
       if (!eqDrag) { eqVals = [...s.eq]; $$('.band', eqBox).forEach((b) => { const i = +b.dataset.i; b.querySelector('input').value = s.eq[i]; b.querySelector('.val').textContent = eqDb(s.eq[i]); }); }
     }

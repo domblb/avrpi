@@ -15,8 +15,10 @@ const navBtn = (id, host) => host.append(h('button', { class: 'navbtn', 'data-vi
 for (const id of ORDER) {
   const v = App.views[id];
   v.el.setAttribute('id', `view-${id}`);
-  if (DESC[id]) v.el.prepend(h('div', { class: 'view-head' }, h('h1', { text: v.title }), h('p', { text: DESC[id] })));
+  if (DESC[id]) v.el.prepend(h('div', { class: 'view-head' }, h('div', {}, h('h1', { text: v.title }), h('p', { text: DESC[id] })),
+    h('button', { class: 'btn small fold-all', type: 'button', hidden: true, text: 'Tout replier', onclick: () => Sections.foldAll(v.el) })));
   main.append(v.el);
+  Sections.adopt(v.el);   // sections repliables + aide « ? » (voir sections.js)
   navBtn(id, $('#navlist'));
   if (PRIMARY.includes(id)) navBtn(id, $('#bottomnav'));
 }
@@ -79,8 +81,26 @@ App.render = function render() { _render(); updateBanners(); rememberAvr?.(); };
 
 /* --- connexion --- */
 const overlay = $('#connectOverlay'), msg = $('#connMsg'), connHelp = $('#connHelp');
-let wasConnected = false;
+const connState = $('#connState'), connDetail = $('#connDetail'), connWhy = $('#connWhy'), connActions = $('#connActions');
+// lastTarget : dernier récepteur visé (bouton « Reconnecter ») ; lostHost : adresse qui vient d'échouer (voir rememberAvr)
+var lastTarget = null, lostHost = null;   // var : render() peut appeler rememberAvr avant cette ligne
+let wasConnected = false, retrying = false;
+connWhy.innerHTML = icon('alert');
 function setMsg(t, err) { msg.textContent = t || ''; msg.className = 'muted msg' + (err ? ' err' : ''); }
+// Panne de connexion : une ligne (icône, titre court, adresse) et deux gestes, « Reconnecter » et « Rechercher sur le
+// réseau » (l'adresse IP de l'ampli a pu changer). Le détail (conseils, ports testés, texte brut de l'erreur) ne
+// s'ouvre qu'en touchant l'icône.
+function showDetail(on) { connDetail.hidden = !on; connWhy.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+function setConnState(p) {
+  connState.hidden = connActions.hidden = !p;
+  $('#btnDiscover').hidden = !!p;
+  if (!p) { showDetail(false); return; }
+  $('#connTitle').textContent = p.title; $('#connSub').textContent = p.sub || '';
+  $('#connAdvice').textContent = p.advice || ''; $('#connRaw').textContent = p.raw || '';
+  $('#btnReconnect').hidden = !lastTarget;
+}
+connWhy.onclick = () => showDetail(connDetail.hidden);
+$('#btnReconnect').onclick = () => { if (lastTarget) connect(lastTarget.host, lastTarget.port); };
 // Pourquoi la connexion échoue : conclusion du diagnostic (lib/discovery-core.js) et quoi faire, d'après les pannes
 // les plus signalées par les utilisateurs de récepteurs Pioneer (adresse qui change, carte réseau figée, port occupé).
 const DIAG_HELP = {
@@ -101,17 +121,19 @@ const DIAG_HELP = {
 };
 const PORT_STATE = { open: 'ouvert mais muet', refused: 'fermé', none: 'sans réponse' };
 let diagFor = null, diagBusy = false;
-function hideDiag() { connHelp.hidden = true; connHelp.innerHTML = ''; }
+function hideDiag() { connHelp.innerHTML = ''; }
+// Résultat du test : sa conclusion devient le titre de la ligne d'état, les conseils et les ports vont dans le détail
 function showDiag(d) {
   const help = d && DIAG_HELP[d.verdict];
   if (!help) { hideDiag(); return; }
+  if (connState.hidden) setConnState({ title: help[0], sub: d.host });
+  else $('#connTitle').textContent = help[0];
+  $('#connAdvice').textContent = '';
   connHelp.innerHTML = '';
-  connHelp.append(h('b', { text: help[0] }),
-    h('ul', {}, help[1].map((t) => h('li', { text: t }))),
+  connHelp.append(h('ul', {}, help[1].map((t) => h('li', { text: t }))),
     // Un nœud de texte par élément : chacun est traduit séparément
     h('p', { class: 'muted' }, h('span', { text: `Ports testés sur ${d.host} :` }), d.ports.flatMap((p, i) => [i ? ' · ' : ' ', h('span', { text: `${p.port} ${p.answers ? 'répond' : PORT_STATE[p.state]}` })])),
     h('button', { class: 'btn small', type: 'button', text: 'Refaire le test', onclick: () => runDiag(d.host) }));
-  connHelp.hidden = false;
 }
 async function runDiag(host) {
   if (diagBusy || !host) return;
@@ -123,22 +145,45 @@ async function runDiag(host) {
   } catch { /* diagnostic indisponible : le message d'erreur reste affiché */ }
   diagBusy = false;
 }
+// Une coupure brève (téléphone qui sort de veille) ne laisse rien au journal ; une coupure qui dure y met une ligne
+const outage = Diag.createOutage({ journal: App.journal });
+let plainTimer = null;
 App.on('status', (d) => {
   const on = d.status === 'connected';
   overlay.hidden = on;
-  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; }
+  clearTimeout(plainTimer);
+  retrying = d.retry !== false;
+  if (d.host && !d.demo) lastTarget = { host: d.host, port: d.port || null };
+  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; setConnState(null); outage.ok(); return; }
   // Coupure involontaire : l'appli se reconnecte seule ; déconnexion demandée : texte d'accueil
-  else if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
-  if (d.status === 'connecting') setMsg(`Connexion à ${d.host}…`);
+  if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
+  if (d.status === 'connecting') { if (connState.hidden) setMsg(`Connexion à ${d.host}…`); else $('#connSub').textContent = `Connexion à ${d.host}…`; }
   if (d.status === 'disconnected' && d.error) {
-    setMsg(`Erreur : ${d.error}`, true);
-    // L'écran de connexion l'affiche déjà : au journal seulement (utile pour le rapport). Sans hôte, c'est le flux SSE
-    // du serveur local qui s'est coupé (rechargement de la page) : rien à voir avec l'ampli.
-    if (d.host) App.journal.add({ sev: 'major', title: `Connexion impossible : ${d.error}`, advice: "Vérifie que l'ampli est allumé et sur le même réseau Wi-Fi.", raw: d.host || '' });
+    setMsg('');
+    const p = Diag.connectionProblem(d.error), tested = diagFor === d.host && connHelp.childElementCount > 0;
+    // Le test de la série en cours a déjà donné sa conclusion : elle reste le titre, seul le texte brut est mis à jour
+    if (tested && !connState.hidden) { $('#connSub').textContent = d.host || ''; $('#connRaw').textContent = d.error; }
+    else setConnState({ title: p.title, sub: d.host || '', advice: p.advice, raw: d.error });
+    // Sans hôte, c'est le flux du serveur local qui s'est coupé (rechargement de la page) : rien à voir avec l'ampli.
+    if (d.host) { lostHost = d.host; outage.fail(d.error, d.host); }
     // Un test par série d'échecs sur le même récepteur (les reconnexions automatiques continuent pendant ce temps)
     if (d.host && !d.demo && diagFor !== d.host) { diagFor = d.host; runDiag(d.host); }
+  } else if (d.status === 'disconnected' && d.retry === false) {
+    // Déconnexion demandée (« Changer de récepteur ») : retour à l'accueil. Une nouvelle tentative passe aussi par cet
+    // état une fraction de seconde : on attend de voir si « connexion en cours » suit, pour que l'écran ne saute pas.
+    plainTimer = setTimeout(() => { setConnState(null); hideDiag(); diagFor = null; }, 600);
   }
 });
+// Retour au premier plan ou réseau revenu : nouvelle tentative tout de suite, sans attendre la prochaine tentative
+// automatique (espacée jusqu'à 30 s, et suspendue pendant la veille du téléphone)
+let reconnectAt = 0;
+function reconnectNow() {
+  if (document.hidden || App.status !== 'disconnected' || App.demo || !retrying || !wasConnected || !lastTarget || Date.now() - reconnectAt < 3000) return;
+  reconnectAt = Date.now();
+  fetch('/api/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lastTarget) }).catch(() => {});
+}
+document.addEventListener('visibilitychange', reconnectNow);
+window.addEventListener('online', reconnectNow);
 
 const logEl = $('#progressLog');
 function plog(text, ok) { logEl.append(h('li', { class: ok ? 'ok' : '', text })); logEl.scrollTop = logEl.scrollHeight; while (logEl.childElementCount > 40) logEl.firstChild.remove(); }
@@ -157,13 +202,19 @@ function addFound(d) {
   foundEl.append(h('li', {}, b));
 }
 async function connect(host, port) {
-  setMsg(`Connexion à ${host}…`);
-  hideDiag();
-  try { await App.api('/api/connect', { host, port }); } catch (e) { setMsg(e.message, true); if (e.data?.diag) { diagFor = host; showDiag(e.data.diag); } }
+  lastTarget = { host, port: port || null };
+  if (connState.hidden) setMsg(`Connexion à ${host}…`); else { setMsg(''); $('#connSub').textContent = `Connexion à ${host}…`; }
+  hideDiag(); diagFor = null;
+  try { await App.api('/api/connect', { host, port }); } catch (e) {
+    // Rien ne répond comme un récepteur à cette adresse : même ligne d'état qu'une coupure, avec le test en détail
+    if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; lostHost = host; showDiag(e.data.diag); }
+    else setMsg(e.message, true);
+  }
 }
-$('#btnDiscover').onclick = async () => {
-  const btn = $('#btnDiscover');
-  btn.disabled = true; btn.textContent = 'Recherche en cours…';
+// Recherche sur le réseau : aussi le moyen de retrouver un ampli dont l'adresse IP a changé
+const scanBtns = [[$('#btnDiscover'), 'Rechercher le récepteur'], [$('#btnRescan'), 'Rechercher sur le réseau']];
+async function discover() {
+  for (const [b] of scanBtns) { b.disabled = true; b.textContent = 'Recherche en cours…'; }
   foundEl.innerHTML = ''; logEl.innerHTML = ''; $('#progressBar').style.width = '0';
   $('#progressWrap').hidden = false; $('#progressWrap .bar').classList.add('indet');
   setMsg('');
@@ -171,10 +222,17 @@ $('#btnDiscover').onclick = async () => {
     const { found } = await App.api('/api/discover');
     $('#progressWrap .bar').classList.remove('indet'); $('#progressBar').style.width = '100%';
     if (!found.length) { setMsg("Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); plog('Terminé : aucun résultat'); }
-    else { plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound); if (found.length === 1) connect(found[0].host, found[0].port); }
+    else {
+      plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
+      if (found.length === 1) {
+        if (lostHost && found[0].host !== lostHost) App.toast(`Récepteur retrouvé à une nouvelle adresse : ${found[0].host}`);
+        connect(found[0].host, found[0].port);
+      }
+    }
   } catch (e) { setMsg(e.message, true); }
-  btn.disabled = false; btn.textContent = 'Rechercher le récepteur';
-};
+  for (const [b, label] of scanBtns) { b.disabled = false; b.textContent = label; }
+}
+for (const [b] of scanBtns) b.onclick = discover;
 // Récepteurs déjà utilisés (sur cet appareil) : reconnexion en un geste, pratique avec plusieurs amplis
 const recentEl = h('ul', { class: 'found' });
 foundEl.before(recentEl);
@@ -200,7 +258,10 @@ function rememberAvr() {
   const key = JSON.stringify(d);
   if (key === recentKey) return;
   recentKey = key;
-  store.set('recentAvrs', [d, ...store.get('recentAvrs', []).filter((x) => x.host !== d.host)].slice(0, 6));
+  // Même ampli retrouvé à une autre adresse après un échec sur l'ancienne : l'ancienne entrée est remplacée
+  const moved = (x) => lostHost && x.host === lostHost && x.host !== d.host && x.model === d.model && (x.name || '') === d.name;
+  store.set('recentAvrs', [d, ...store.get('recentAvrs', []).filter((x) => x.host !== d.host && !moved(x))].slice(0, 6));
+  lostHost = null;
 }
 App.on('status', (d) => { if (d.status !== 'connected') showRecent(); });
 showRecent();

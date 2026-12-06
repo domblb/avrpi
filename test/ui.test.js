@@ -47,3 +47,16 @@ test('ordre de chargement : la logique avant les écrans qui s\'en servent', () 
   assert.ok(at('diag.js') < at('guided-ui.js'), 'la découverte guidée reprend la lecture complète et l\'envoi du rapport');
   assert.ok(at('guided-ui.js') < at('boot.js'), 'le bandeau de boot.js ouvre la découverte guidée');
 });
+
+test('écran de connexion : pas d\'erreur brute d\'emblée, une ligne d\'état avec détail, reconnexion et recherche', () => {
+  // Le texte du système (« failed to connect to /192.168… EHOSTUNREACH ») s'affichait en rouge sous le formulaire
+  for (const id of ['connState', 'connWhy', 'connDetail', 'connRaw', 'btnReconnect', 'btnRescan']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.match(html, /id="connDetail"[^>]*hidden/, 'le détail est replié au départ');
+  assert.ok(!/setMsg\(`Erreur/.test(read('boot.js')));
+});
+
+test('modules sans DOM chargés avant les écrans qui s\'en servent', () => {
+  const at = (f) => scripts.indexOf(f);
+  assert.ok(at('scenes.js') >= 0 && at('scenes.js') < at('view-sound.js'));
+  assert.ok(at('sections.js') > at('core.js') && at('sections.js') < at('boot.js'));
+});

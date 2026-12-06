@@ -220,3 +220,47 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
 .guided-list .mark { width:16px; flex:none; text-align:center; font-weight:700; color:var(--muted); } .guided-list .yes .mark { color:var(--ok); } .guided-list .no .mark { color:var(--bad); }
 .guided-list small { margin-left:auto; font-size:11px; color:var(--muted); }
 #dlg progress { width:100%; height:8px; accent-color:var(--accent); margin:4px 0 8px; }
+
+/* En-tête : une seule ligne ; le nom se tronque, les icônes ne passent jamais dessous */
+#top { flex-wrap:nowrap; gap:10px; }
+.top-left { min-width:0; flex:1 1 auto; } .top-left > div { min-width:0; }
+#deviceName, #deviceSub { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top-right { flex:none; }
+@media (max-width:480px) {
+  .top-right { gap:6px; } #top .icon-btn { width:38px; height:38px; border-radius:11px; }
+  /* Quatre icônes ne laissent plus de place au nom : avec l'alerte, le thème (aussi dans Réglages) s'efface */
+  #topDiag:not([hidden]) ~ #topTheme { display:none; }
+}
+/* Écran de connexion : les blocs gardent leur hauteur (ils se chevauchaient quand la carte dépassait l'écran) */
+.connect-card > * { flex-shrink:0; }
+.connect-card { max-height:92dvh; }
+.conn-state { display:flex; align-items:center; gap:12px; text-align:left; }
+.conn-state b { display:block; } .conn-state .muted { font-size:13px; word-break:break-all; }
+.conn-state .icon-btn { flex:none; }
+#connRaw { display:block; font-size:11px; color:var(--muted); word-break:break-all; }
+#connAdvice:empty, #connRaw:empty { display:none; }
+#connActions .btn { flex:1 1 150px; }
+
+/* Sections repliables (sections.js) : chevron dans le titre, tout l'en-tête est cliquable ; « ? » = aide de la section */
+.card[data-fold] > header { cursor:pointer; }
+.card[data-fold] > header > h2 { display:flex; align-items:center; gap:6px; min-width:0; }
+.fold-btn { width:22px; height:22px; flex:none; border:0; background:none; color:var(--muted); padding:0; display:grid; place-items:center; cursor:pointer; border-radius:6px; }
+.fold-btn::before { content:""; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform .15s; }
+.card.folded .fold-btn::before { transform:translateX(-2px) rotate(-45deg); }
+.card.folded { gap:0; } .card.folded > :not(header) { display:none !important; }
+.help-btn { margin-left:2px; width:20px; height:20px; font-size:12px; flex:none; }
+.view-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; } .view-head .fold-all { flex:none; }
+.help-body { max-height:62vh; overflow:auto; padding-right:4px; }
+.help-body > p { margin:0 0 4px; line-height:1.45; }
+.help-body h4 { margin:16px 0 4px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.help-body ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.4; }
+/* Presets prêts à l'emploi : ambiances et courbes d'égaliseur */
+.scene { border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; background:var(--panel2); }
+.scene p { margin:0; font-size:13px; } .scene .badge { font-size:11px; }
+.chip.add { border-style:dashed; color:var(--muted); } .chip.mine { border-color:var(--accent2); }
+.help-body:focus { outline:none; }
+/* Bandeau démo sur téléphone : les deux listes tiennent dans la largeur (elles débordaient de l'écran) */
+@media (max-width:640px) { .demo-tools, .demo-tools select.small { min-width:0; } }
+/* Aide d'une section : l'explication d'un réglage est tirée d'une phrase « Nom : explication », d'où la majuscule ici */
+.help-body dd::first-letter { text-transform:uppercase; }
+.scene .badge b { font-weight:600; color:var(--fg, inherit); }

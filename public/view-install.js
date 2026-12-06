@@ -41,7 +41,7 @@
     }
     for (const [mem, chans] of Object.entries(s.distances || {})) {
       tables.append(h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: `DISTANCES · mémoire M${+mem}` }),
-        h('div', { class: 'chips' }, Object.entries(chans).map(([c, v]) => h('span', { class: 'badge mono', text: `${App.meta.channelNames[c] || c} ${distText(v)}` }))));
+        h('div', { class: 'chips' }, Object.entries(chans).map(([c, v]) => h('span', { class: 'badge mono' }, App.meta.channelNames[c] || c, ' ', distText(v)))));
     }
     if (!tables.children.length) tables.append(h('p', { class: 'muted', style: 'margin:0', text: "Cet ampli ne détaille pas sa calibration par le réseau." }));
   }

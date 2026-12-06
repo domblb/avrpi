@@ -82,6 +82,19 @@
   <div class="connect-card">
     <div class="row between"><div class="brand big"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="42.4 56.6" transform="rotate(135 16 16)"/><path d="M16 16l5.2-5.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span><b>AVRpi</b></div><span id="connLang"></span></div>
     <p class="muted" id="connLead">Connexion à ton récepteur VSX sur le réseau local.</p>
+    <div id="connState" class="conn-state" hidden>
+      <button id="connWhy" class="icon-btn diag" type="button" aria-expanded="false" aria-controls="connDetail" title="Voir le détail" aria-label="Voir le détail"></button>
+      <div class="grow"><b id="connTitle"></b><div id="connSub" class="muted"></div></div>
+    </div>
+    <div id="connDetail" class="conn-help" hidden>
+      <p id="connAdvice"></p>
+      <div id="connHelp"></div>
+      <code id="connRaw"></code>
+    </div>
+    <div id="connActions" class="row" hidden>
+      <button id="btnReconnect" class="btn primary grow" type="button">Reconnecter</button>
+      <button id="btnRescan" class="btn grow" type="button">Rechercher sur le réseau</button>
+    </div>
     <button id="btnDiscover" class="btn primary wide">Rechercher le récepteur</button>
     <div id="progressWrap" hidden>
       <div class="bar"><i id="progressBar"></i></div>
@@ -95,7 +108,6 @@
     </form>
     <p class="muted" style="margin:0;font-size:12px">Pour imposer un port, ajoute-le après l'adresse : 192.168.1.20:8102</p>
     <p id="connMsg" class="muted msg"></p>
-    <div id="connHelp" class="conn-help" hidden></div>
     <div class="or"><span>pas de récepteur sous la main ?</span></div>
     <div class="row demo-row">
       <span id="demoPick" class="grow"></span>
@@ -111,7 +123,9 @@
 <script src="journal.js"></script>
 <script src="zones.js"></script>
 <script src="guided.js"></script>
+<script src="scenes.js"></script>
 <script src="core.js"></script>
+<script src="sections.js"></script>
 <script src="emphasis.js"></script>
 <script src="curves.js"></script>
 <script src="view-home.js"></script>

@@ -38,3 +38,15 @@ test('import : une sauvegarde mal formée est refusée en entier', async () => {
   assert.equal(r.status, 400);
   assert.equal(presets().length, 0);
 });
+
+test('preset créé depuis des données (ambiance copiée, courbe) : filtré comme un import', async () => {
+  const { engine, presets } = engineWith();
+  const ok = await engine.handle('POST', '/api/presets', { name: 'Film de nuit', data: { params: { ATL: 3, ATM: 2 } } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(presets()[0].data, { params: { ATL: 3, ATM: 2 } });
+  for (const data of [{ params: { XYZ: 1 } }, { input: '19\r999VL' }, { inconnu: 1 }, {}]) {
+    const bad = await engine.handle('POST', '/api/presets', { name: 'Piège', data });
+    assert.equal(bad.status, 400, JSON.stringify(data));
+  }
+  assert.equal(presets().length, 1);
+});

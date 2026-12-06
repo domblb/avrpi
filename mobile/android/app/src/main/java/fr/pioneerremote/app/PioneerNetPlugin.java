@@ -102,6 +102,7 @@ public class PioneerNetPlugin extends Plugin {
         String subject = call.getString("subject", "");
         String body = call.getString("body", "");
         String email = call.getString("email", "");
+        String title = call.getString("title", "Share the report");   // traduit par la WebView, dans la langue de l'appli
         try {
             File dir = new File(getContext().getCacheDir(), "reports");
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cache inaccessible");
@@ -125,7 +126,7 @@ public class PioneerNetPlugin extends Plugin {
                     return;
                 } catch (ActivityNotFoundException ignored) { /* aucune appli de mail : menu de partage */ }
             }
-            getActivity().startActivity(Intent.createChooser(send, email.isEmpty() ? "Partager le rapport" : "Envoyer le rapport"));
+            getActivity().startActivity(Intent.createChooser(send, title));
             call.resolve();
         } catch (Exception e) {
             call.reject(e.getMessage() != null ? e.getMessage() : "partage impossible");

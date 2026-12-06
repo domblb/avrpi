@@ -12,11 +12,13 @@ const Diag = (() => {
     const subs = new Set();
     const changed = () => { save(items); for (const fn of subs) fn(); };
     return {
-      add({ sev = 'minor', title, advice = '', raw = '' }) {
+      // merge : s'ajoute à la dernière ligne si elle porte le même titre, quels que soient le délai et le détail
+      // (coupures de connexion : une ligne avec un compteur, pas une par tentative)
+      add({ sev = 'minor', title, advice = '', raw = '', merge = false }) {
         if (!title) return;
         const t = now(), last = items[0];
         // La même erreur répétée (curseur qu'on fait glisser…) n'occupe qu'une ligne, avec un compteur.
-        if (last && last.title === title && last.raw === raw && t - last.t < SAME_MS) { last.n = (last.n || 1) + 1; last.t = t; if (last.read) { last.read = false; unread++; } }
+        if (last && last.title === title && (merge || (last.raw === raw && t - last.t < SAME_MS))) { last.n = (last.n || 1) + 1; last.t = t; last.raw = raw; if (last.read) { last.read = false; unread++; } }
         else { items.unshift({ t, sev, title, advice, raw, n: 1 }); unread++; if (items.length > MAX) { const gone = items.splice(MAX); unread -= gone.filter((i) => !i.read).length; } }
         changed();
       },
@@ -54,6 +56,40 @@ const Diag = (() => {
       default:
         return { sev: 'minor', title: `« ${what} » refusé par l'ampli (code ${code})`, advice: report, raw };
     }
+  }
+
+  // Échec de connexion → famille de panne, titre court et conseil. Le texte brut du système (adresses, ports, codes)
+  // n'est jamais montré d'emblée : il reste dans le détail et dans le rapport.
+  const CONNECTION = {
+    unreachable: ['Le récepteur ne répond pas', "Vérifie qu'il est allumé et que cet appareil est sur le même réseau Wi-Fi. Si son adresse IP a changé, lance la recherche sur le réseau."],
+    refused: ['Le récepteur refuse la connexion', "Une autre appli le pilote peut-être déjà, ou sa carte réseau est figée : débranche-le du secteur quelques minutes."],
+    dropped: ['Connexion coupée', "L'appareil s'est mis en veille ou le Wi-Fi a décroché. L'appli se reconnecte seule."],
+    local: ["Le serveur de l'appli ne répond plus", "Relance AVRpi sur l'ordinateur qui l'héberge, puis recharge cette page."],
+    other: ['Connexion impossible', "Vérifie que l'ampli est allumé et sur le même réseau Wi-Fi."],
+  };
+  function connectionProblem(error) {
+    const e = String(error || '');
+    const kind = /serveur local/i.test(e) ? 'local'
+      : /ECONNREFUSED|refus/i.test(e) ? 'refused'
+      : /EHOSTUNREACH|ENETUNREACH|EHOSTDOWN|ETIMEDOUT|No route|unreachable|timeout|timed out|after \d+ ?ms/i.test(e) ? 'unreachable'
+      : /abort|ECONNRESET|EPIPE|reset|closed|broken pipe/i.test(e) ? 'dropped' : 'other';
+    return { kind, title: CONNECTION[kind][0], advice: CONNECTION[kind][1] };
+  }
+  // Suivi d'une coupure : fail() à chaque tentative ratée, ok() quand la connexion revient. Rien au journal si elle
+  // revient vite (téléphone qui sort de veille), une seule ligne si la coupure dure plus que graceMs.
+  function createOutage({ journal, now = Date.now, graceMs = 30000 }) {
+    let since = null, logged = false;
+    return {
+      fail(error, host) {
+        const t = now();
+        if (since === null) { since = t; logged = false; }
+        if (logged || t - since < graceMs) return;
+        logged = true;
+        const p = connectionProblem(error);
+        journal.add({ sev: 'major', title: p.title, advice: p.advice, raw: [host, error].filter(Boolean).join(' · '), merge: true });
+      },
+      ok() { since = null; logged = false; },
+    };
   }
 
   // Confidentialité : la MAC garde son préfixe constructeur, l'IP perd son dernier octet.
@@ -170,6 +206,6 @@ const Diag = (() => {
     return `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   };
 
-  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createJournal, createTrace, rejectedEntry, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

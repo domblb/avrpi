@@ -26,6 +26,15 @@ async function applyPreset(p) {
   try { const r = await App.api(`/api/presets/${encodeURIComponent(p.id)}/apply`); App.toast(`« ${p.name} » appliqué (${r.sent.length} commandes)`); } catch { /* toast déjà affiché */ }
 }
 
+// Ambiance prête à l'emploi (scenes.js) : envoie seulement les réglages que l'ampli connaît et qui diffèrent.
+const scenePlan = (sc) => Scenes.plan(sc, App.state, App.meta, (c) => App.unsupported(c));
+async function applyScene(sc) {
+  const todo = scenePlan(sc).filter((x) => x.from !== x.value);
+  if (!todo.length) { App.toast(`« ${sc.name} » est déjà en place`); return; }
+  for (const x of todo) await App.set(x.code, x.value);
+  App.toast(`« ${sc.name} » appliqué (${todo.length} commandes)`);
+}
+
 function presetDialog(existing) {
   const d = $('#dlg');
   const s = App.state || {};
@@ -43,7 +52,7 @@ function presetDialog(existing) {
       if (f === 'input') detail = App.inputName(s.input); else if (f === 'mode') detail = App.modeName(s.mode); else if (f === 'volume') detail = App.volText(s.volume);
       else if (f === 'bass' || f === 'treble') detail = `${s[f] > 0 ? '+' : ''}${s[f]} dB`; else if (f === 'tunerPreset') detail = s.tuner.preset;
     }
-    return h('label', { class: 'check' }, cb, h('span', {}, label, detail ? h('small', { class: 'muted', text: ` · ${detail}` }) : null), !avail[f] ? h('small', { class: 'muted', text: ' (indisponible)' }) : null);
+    return h('label', { class: 'check' }, cb, h('span', {}, label, detail ? h('small', { class: 'muted' }, ' · ', String(detail)) : null), !avail[f] ? h('small', { class: 'muted', text: ' (indisponible)' }) : null);
   });
   d.innerHTML = '';
   d.append(h('h3', { text: existing ? `Modifier « ${existing.name} »` : 'Nouveau preset' }),
@@ -67,6 +76,29 @@ function presetDialog(existing) {
   const grid = h('div', { class: 'grid g3' });
   el.append(h('div', { class: 'row between', style: 'margin-bottom:16px' }, h('div', {}, h('h1', { text: 'Presets', style: 'font-size:22px' }), h('div', { class: 'muted', text: 'Des ambiances en un clic : entrée, mode, niveaux, égaliseur…' })),
     h('button', { class: 'btn primary', text: '+ Nouveau depuis l\'état actuel', onclick: () => presetDialog() })), grid);
+  // Ambiances prêtes à l'emploi : ce que chacune règle sur cet ampli, à appliquer ou à copier dans ses presets
+  const sceneGrid = h('div', { class: 'grid g3' });
+  const sceneCard = h('div', { class: 'card', style: 'margin-top:16px', hidden: true },
+    h('header', {}, h('h2', { text: 'Ambiances' }), h('span', { class: 'badge', text: "prêtes à l'emploi" })),
+    h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'Des réglages audio tout faits, limités à ce que ton ampli sait faire.' }), sceneGrid);
+  el.append(sceneCard);
+  let sceneKey = null;
+  function renderScenes(s) {
+    const plans = s ? Scenes.SCENES.map((sc) => [sc, scenePlan(sc)]).filter(([, p]) => p.length) : [];
+    const key = plans.map(([sc, p]) => `${sc.id}:${p.map((x) => `${x.code}${x.value}${x.from}`).join()}`).join('|');
+    if (key === sceneKey) return;
+    sceneKey = key;
+    sceneGrid.innerHTML = ''; sceneCard.hidden = !plans.length;
+    for (const [sc, p] of plans) {
+      const save = () => App.api('/api/presets', { name: I18N.t(sc.name), data: { params: Object.fromEntries(p.map((x) => [x.code, x.value])) } }).then(() => App.toast('Preset enregistré')).catch(() => {});
+      sceneGrid.append(h('div', { class: 'scene' },
+        h('div', { class: 'row between' }, h('b', { text: sc.name }), Scenes.isActive(p) ? h('span', { class: 'badge ok', text: 'en place' }) : null),
+        h('p', { class: 'muted', text: sc.hint }),
+        h('div', { class: 'chips' }, p.map((x) => h('span', { class: 'badge' }, x.label, ' ', h('b', { text: x.text })))),
+        h('div', { class: 'row' }, h('button', { class: 'btn small primary', type: 'button', text: 'Appliquer', onclick: () => applyScene(sc) }),
+          h('button', { class: 'btn small', type: 'button', text: 'Ajouter à mes presets', onclick: save }))));
+    }
+  }
   function render() {
     grid.innerHTML = '';
     if (!App.meta.presets.length) grid.append(h('div', { class: 'card', style: 'grid-column:1/-1;text-align:center' }, h('p', { class: 'muted', text: 'Aucun preset pour l\'instant. Règle ton récepteur comme tu veux, puis clique « Nouveau ».' })));
@@ -81,7 +113,7 @@ function presetDialog(existing) {
   }
   App.on('presets', () => { if (App.current === 'presets') render(); });
   App.on('meta', () => render());
-  App.register('presets', { el, update: () => {}, onShow: render, title: 'Presets', icon: 'star' });
+  App.register('presets', { el, update: renderScenes, onShow: render, title: 'Presets', icon: 'star' });
 })();
 
 (function terminal() {

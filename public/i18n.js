@@ -145,6 +145,8 @@ const I18N = (() => {
 
   return {
     LANGS, t, set, get lang() { return lang; },
+    // Texte d'origine (français) d'un nœud de texte, même s'il est affiché traduit
+    source: (node) => origText.get(node) ?? node.data,
     register(code, dict) { dicts[code] = dict; },
     async init() { observe(); await set(detect(), false); },
   };

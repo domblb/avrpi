@@ -8,7 +8,7 @@ const SIGNALS = ['ANALOG', 'ANALOG', 'ANALOG', 'PCM', 'PCM', 'DOLBY DIGITAL', 'D
 // Fichiers et services réseau (codes 64 à 72, modèles récents)
 Object.assign(SIGNALS, { 64: 'MP3', 65: 'WAV', 66: 'WMA', 67: 'MPEG-4 AAC', 68: 'FLAC', 69: 'ALAC', 70: 'AIFF', 71: 'DSD (USB-DAC)', 72: 'Spotify' });
 const FREQS = { 0: '32 kHz', 1: '44,1 kHz', 2: '48 kHz', 3: '88,2 kHz', 4: '96 kHz', 5: '176,4 kHz', 6: '192 kHz', 32: '2,8 MHz', 33: '5,6 MHz' };
-const PQLS = { 1: 'PQLS 2ch', 2: 'PQLS multicanal', 3: 'PQLS bitstream' };
+const PQLS = { 1: 'PQLS 2ch', 2: 'PQLS Multi Surround', 3: 'PQLS Bitstream' };   // noms de Pioneer, comme les signaux
 const signalText = (a) => {
   if (!a) return '—';
   let t = `${SIGNALS[+a.signal] || 'Signal ' + a.signal} · ${FREQS[+a.freq] || ''}`.trim().replace(/·\s*$/, '');
