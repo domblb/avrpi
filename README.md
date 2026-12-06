@@ -15,7 +15,7 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 - **Phone volume keys per zone.** The phone's volume keys can drive the main zone, Zone 2 or Zone 3.
 - **Volume limit everywhere.** The ceiling now also covers the zones and step-by-step volume (the + button and the phone keys stop there too).
 - **Update notices.** The app tells you when a new version is out and links straight to the file.
-- **Receivers.** SC-LX88 confirmed by its owner. VSX-828 reported ([#1](https://github.com/domblb/avrpi/issues/1)): power and volume work, the tuner and speaker screens are being added.
+- **Receivers.** SC-LX88 confirmed by its owner. VSX-828 checked from an owner's report ([#1](https://github.com/domblb/avrpi/issues/1)): basic control only (power, volume, mute, input, Zone 2).
 
 Earlier versions: **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
@@ -29,7 +29,7 @@ The app detects each model's features as it connects. This list grows with every
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
 | **Confirmed by users** | SC-LX88 |
-| **Partly working, fix in progress** | VSX-828: power and volume work, tuner and speaker screens missing ([#1](https://github.com/domblb/avrpi/issues/1)) |
+| **Basic control only** | VSX-828: power, volume, mute, input and Zone 2. This model doesn't report its listening mode, tuner or speaker settings over the network ([#1](https://github.com/domblb/avrpi/issues/1)) |
 | **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-930, SC-1223, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX87, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
 | **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes |
 
