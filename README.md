@@ -48,10 +48,12 @@ Runs on Android 7 through the latest release. Pioneer's iControlAV2 and iControl
 ## Your receiver doesn't behave as expected?
 
 The app detects what each model can do, but many have never been tested on real hardware, so bugs are possible.
-Tap the **⚠** icon at the top (or **Settings → About → Send a report**), tick **Full diagnostic** and send the report by email:
+Tap the **⚠** icon at the top (or **Settings → About → Send a report**), tick **Full diagnostic** and tap **Send to the author** (you get a short code to quote in an issue or a message; email and file sharing remain available):
 it contains the model, the firmware, the receiver's answers and a summary of what it understood (IP and MAC addresses masked), which is usually enough to fix the app for your model.
 The full diagnostic only reads: every setting, plus the receiver's web status page when it has one.
 You can also [open an issue](https://github.com/domblb/avrpi/issues/new).
+
+Everything works? **Settings → About → My amp works** sends the model and the features the app detected, which is how a model moves up in the list above.
 
 ## Support the project
 
@@ -62,6 +64,10 @@ The app is free and open source. If it's useful to you, you can support its deve
 The app talks to your receiver on your local network and nothing else, with two exceptions: **Check for updates** asks GitHub
 for the latest release, and at launch the app reads the support link and the latest version number from the website. That request carries the app version and
 platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
+
+Reports and receiver profiles leave your device only when you tap **Send to the author** or **My amp works**. They go to the
+project's website, are kept 180 days and carry no identifier; IP and MAC addresses are masked before sending, and you can read
+the content first.
 
 ## Run the web version
 

@@ -803,5 +803,16 @@
  "Stéréo": "Stereo",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Każde naciśnięcie przełącza na kolejny tryb, jak przycisk na pilocie.",
- "Test des autres accès réseau de l'ampli…": "Sprawdzanie innych dostępów sieciowych amplitunera…"
+ "Test des autres accès réseau de l'ampli…": "Sprawdzanie innych dostępów sieciowych amplitunera…",
+ "Envoyer à l'auteur": "Wyślij do autora",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Raport wysłany. Podaj ten kod w wiadomości lub zgłoszeniu na GitHubie.",
+ "Copier le code": "Kopiuj kod",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "Bezpośrednie wysłanie nie powiodło się. Użyj poczty lub udostępniania.",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "Amplituner jest w trybie czuwania. Włącz go przed pełną diagnostyką, inaczej odrzuci większość zapytań.",
+ "Mon ampli fonctionne": "Mój amplituner działa",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Wysyła autorowi model, firmware i wykryte funkcje twojego amplitunera, aby uzupełnić listę zgodnych modeli. Bez adresów i danych osobowych.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "Dziękuję! Profil twojego amplitunera został wysłany.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "Wysłanie nie jest teraz możliwe. Spróbuj później.",
+ "Connecte-toi d'abord à ton ampli.": "Najpierw połącz się z amplitunerem.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "Coś nie działa? Wyślij raczej raport."
 }

@@ -803,5 +803,16 @@
  "Stéréo": "Stereo",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Elke druk gaat naar de volgende modus, zoals de knop op de afstandsbediening.",
- "Test des autres accès réseau de l'ampli…": "Andere netwerktoegang van de versterker testen…"
+ "Test des autres accès réseau de l'ampli…": "Andere netwerktoegang van de versterker testen…",
+ "Envoyer à l'auteur": "Naar de auteur sturen",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Rapport verzonden. Vermeld deze code in je bericht of GitHub-issue.",
+ "Copier le code": "Code kopiëren",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "Direct verzenden mislukt. Gebruik e-mail of delen.",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "De versterker staat in stand-by. Zet hem aan vóór de volledige diagnose, anders weigert hij de meeste vragen.",
+ "Mon ampli fonctionne": "Mijn versterker werkt",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Stuurt de auteur het model, de firmware en de gedetecteerde functies van je versterker, om de lijst met compatibele modellen aan te vullen. Geen adres, geen persoonlijke gegevens.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "Bedankt! Het profiel van je versterker is verzonden.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "Verzenden lukt nu niet. Probeer het later opnieuw.",
+ "Connecte-toi d'abord à ton ampli.": "Maak eerst verbinding met je versterker.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "Werkt er iets niet? Stuur dan liever een rapport."
 }

@@ -803,5 +803,16 @@
  "Stéréo": "Стерео",
  "Éco": "Эко",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Каждое нажатие включает следующий режим, как кнопка на пульте.",
- "Test des autres accès réseau de l'ampli…": "Проверка других сетевых доступов ресивера…"
+ "Test des autres accès réseau de l'ampli…": "Проверка других сетевых доступов ресивера…",
+ "Envoyer à l'auteur": "Отправить автору",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Отчёт отправлен. Укажите этот код в сообщении или в issue на GitHub.",
+ "Copier le code": "Скопировать код",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "Не удалось отправить напрямую. Используйте почту или «Поделиться».",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "Ресивер в режиме ожидания. Включите его перед полной диагностикой, иначе он отклонит большинство запросов.",
+ "Mon ampli fonctionne": "Мой ресивер работает",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Отправляет автору модель, прошивку и обнаруженные функции вашего ресивера, чтобы пополнить список совместимых моделей. Без адресов и личных данных.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "Спасибо! Профиль вашего ресивера отправлен.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "Сейчас отправить не удаётся. Повторите попытку позже.",
+ "Connecte-toi d'abord à ton ampli.": "Сначала подключитесь к ресиверу.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "Что-то не работает? Лучше отправьте отчёт."
 }

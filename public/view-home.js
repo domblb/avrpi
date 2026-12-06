@@ -115,7 +115,8 @@ function VolumeDial(onChange) {
   const tiles = h('div', { class: 'tiles' });
   const modeSel = h('select', { 'aria-label': 'Mode d\'écoute', onchange: (e) => { if (!e.target.value) return; App.noteModeChange(e.target.value); App.cmd('modeSet', e.target.value); } });
   // Ampli à commandes réduites : il n'accepte que l'équivalent des touches de sa télécommande, dont chaque appui passe au
-  // mode suivant de la famille (codes « cycliques » vérifiés par des propriétaires de VSX-528, même châssis que le VSX-828).
+  // mode suivant de la famille. Les trois premiers sont ceux de l'appli Pioneer, vérifiés sur des VSX-827 et VSX-528 (même
+  // châssis que le VSX-828) ; l'ampli n'y répond que par un « R », sans dire le mode obtenu.
   const MODE_KEYS = [['0005', 'Auto / Direct'], ['0010', 'Standard'], ['0100', 'Surround avancé'], ['0001', 'Stéréo'], ['0200', 'Éco']];
   const modeKeys = h('div', { hidden: true },
     h('div', { class: 'chips' }, MODE_KEYS.map(([id, label]) => h('button', { class: 'chip', type: 'button', text: label, onclick: () => App.cmd('modeSet', id) }))),

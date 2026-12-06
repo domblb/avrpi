@@ -803,5 +803,16 @@
  "Stéréo": "立体声",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "每按一次切换到下一个模式，与遥控器按键相同。",
- "Test des autres accès réseau de l'ampli…": "正在测试功放的其他网络访问…"
+ "Test des autres accès réseau de l'ampli…": "正在测试功放的其他网络访问…",
+ "Envoyer à l'auteur": "发送给作者",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "报告已发送。请在你的留言或 GitHub issue 中注明此代码。",
+ "Copier le code": "复制代码",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "无法直接发送。请使用邮件或分享。",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "功放处于待机状态。请在完整诊断前开机，否则它会拒绝大部分查询。",
+ "Mon ampli fonctionne": "我的功放可用",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "向作者发送功放的型号、固件和检测到的功能，以完善兼容机型列表。不含地址和个人数据。",
+ "Merci ! La fiche de ton ampli a été envoyée.": "谢谢！功放的资料已发送。",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "暂时无法发送，请稍后再试。",
+ "Connecte-toi d'abord à ton ampli.": "请先连接功放。",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "有功能不正常？请改为发送报告。"
 }

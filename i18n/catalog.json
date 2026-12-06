@@ -803,5 +803,16 @@
  "Stéréo": "",
  "Éco": "",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "",
- "Test des autres accès réseau de l'ampli…": ""
+ "Test des autres accès réseau de l'ampli…": "",
+ "Envoyer à l'auteur": "",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "",
+ "Copier le code": "",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "",
+ "Mon ampli fonctionne": "",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "",
+ "Merci ! La fiche de ton ampli a été envoyée.": "",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "",
+ "Connecte-toi d'abord à ton ampli.": "",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": ""
 }

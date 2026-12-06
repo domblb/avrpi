@@ -803,5 +803,16 @@
  "Stéréo": "Stereo",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Her basış, kumandadaki tuş gibi bir sonraki moda geçer.",
- "Test des autres accès réseau de l'ampli…": "Amfinin diğer ağ erişimleri test ediliyor…"
+ "Test des autres accès réseau de l'ampli…": "Amfinin diğer ağ erişimleri test ediliyor…",
+ "Envoyer à l'auteur": "Yazara gönder",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Rapor gönderildi. Bu kodu mesajında veya GitHub kaydında belirt.",
+ "Copier le code": "Kodu kopyala",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "Doğrudan gönderilemedi. E-posta veya paylaşımı kullan.",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "Amfi bekleme modunda. Tam tanılamadan önce onu aç, yoksa soruların çoğunu reddeder.",
+ "Mon ampli fonctionne": "Amfim çalışıyor",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Uyumlu modeller listesini tamamlamak için amfinin modelini, yazılım sürümünü ve algılanan özelliklerini yazara gönderir. Adres veya kişisel veri yok.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "Teşekkürler! Amfinin profili gönderildi.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "Şu anda gönderilemiyor. Daha sonra tekrar dene.",
+ "Connecte-toi d'abord à ton ampli.": "Önce amfine bağlan.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "Bir şey çalışmıyor mu? Bunun yerine rapor gönder."
 }

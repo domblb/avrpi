@@ -51,13 +51,22 @@ function journalDialog() {
 }
 
 /* --- rapport de diagnostic --- */
-function collectReport(note, probe, network = null) {
-  return Diag.buildReport({
+function reportInput(note = '', probe = false, network = null) {
+  return {
     app: APP_INFO, platform: NATIVE() ? 'android' : 'web', state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
     config: { commandDelay: App.meta.commandDelay, volumeScale: App.meta.volumeScale, maxVolume: App.meta.maxVolume, lang: I18N.lang, userAgent: navigator.userAgent },
     caps: App.caps(), unsupported: store.get(`unsup:${App.state?.model || ''}`, {}),
     journal: App.journal.list(), trace: App.trace.lines(), network, note, probe,
-  });
+  };
+}
+const collectReport = (...a) => Diag.buildReport(reportInput(...a));
+
+// Envoi direct à l'auteur (site du projet) : renvoie le code du rapport, à citer dans un message ou une issue.
+async function uploadReport(report) {
+  const r = await fetch(APP_INFO.reports, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.id) throw new Error(`HTTP ${r.status}`);
+  return d.id;
 }
 
 // Diagnostic complet : relecture de tout l'état ; terminé quand la file d'interrogation est vide depuis un moment.
@@ -106,22 +115,42 @@ function reportDialog() {
   const probe = h('input', { type: 'checkbox', checked: connected, disabled: !connected });
   const status = h('p', { class: 'muted msg' });
   const preview = h('pre', { class: 'report-pre', hidden: true });
-  const busy = (on) => $$('button', d).forEach((b) => { b.disabled = on; });
-  const go = async (direct) => {
-    busy(true);
+  const busy = (on) => $('button', d).forEach((b) => { b.disabled = on; });
+  // En veille, l'ampli refuse presque toutes les questions : le diagnostic complet ne dirait rien
+  const standby = h('p', { class: 'muted msg err', hidden: !(connected && App.state?.power === false) },
+    h('span', { text: "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions." }), ' ',
+    h('button', { class: 'btn small', type: 'button', text: 'Allumer', onclick: async () => { await App.cmd('powerOn').catch(() => {}); standby.hidden = true; } }));
+  const code = h('p', { hidden: true, style: 'text-align:center;margin:6px 0' });
+  const showCode = (id) => {
+    code.innerHTML = ''; code.hidden = false;
+    code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }),
+      h('button', { class: 'btn small', type: 'button', text: 'Copier le code', onclick: () => navigator.clipboard?.writeText(id).catch(() => {}) }));
+  };
+  // Le diagnostic n'est fait qu'une fois : un second envoi (mail après un envoi direct raté…) reprend le même contenu
+  let scanned = false, network = null;
+  const go = async (how) => {
+    busy(true); status.classList.remove('err');
     try {
-      if (probe.checked && App.status === 'connected') {
+      if (probe.checked && !scanned && App.status === 'connected') {
         status.textContent = 'Lecture de tous les réglages de l\'ampli…';
         await runProbe((done, total) => { status.textContent = `Lecture de tous les réglages de l'ampli : ${done} / ${total}`; });
       }
-      let network = null;
-      if (probe.checked && App.status === 'connected' && !App.demo) {
+      if (probe.checked && !scanned && App.status === 'connected' && !App.demo) {
         status.textContent = 'Test des autres accès réseau de l\'ampli…';
         network = await App.api('/api/netprobe').catch(() => null);
       }
+      if (probe.checked && App.status === 'connected') scanned = true;
       status.textContent = 'Préparation du rapport…';
-      await sendReport(collectReport(note.value.trim(), probe.checked, network), direct);
-      status.textContent = NATIVE() ? 'Rapport prêt : choisis comment l\'envoyer.' : 'Fichier téléchargé.';
+      const report = collectReport(note.value.trim(), scanned, network);
+      if (how === 'upload') {
+        let id = null;
+        try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : il reste le mail et le partage */ }
+        if (id) { showCode(id); status.textContent = 'Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.'; }
+        else { status.textContent = 'Envoi direct impossible. Utilise le mail ou le partage.'; status.classList.add('err'); }
+      } else {
+        await sendReport(report, how === 'mail');
+        status.textContent = NATIVE() ? 'Rapport prêt : choisis comment l\'envoyer.' : 'Fichier téléchargé.';
+      }
       store.set('lastReport', Date.now());
     } catch (e) {
       status.textContent = `Envoi impossible : ${e.message || e}`; status.classList.add('err');
@@ -132,13 +161,15 @@ function reportDialog() {
     h('p', { class: 'muted', style: 'font-size:13px', text: "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées." }),
     note,
     h('label', { class: 'check' }, probe, h('span', {}, 'Diagnostic complet', h('small', { class: 'muted', style: 'display:block', text: "Relit tous les réglages de l'ampli (environ 30 s, rien n'est modifié). Recommandé pour un modèle mal reconnu." }))),
-    status,
+    standby, status, code,
     h('details', { ontoggle: (e) => { if (e.target.open) { preview.textContent = JSON.stringify(collectReport(note.value.trim(), false), null, 1); preview.hidden = false; } } },
       h('summary', { class: 'muted', style: 'cursor:pointer;font-size:13px', text: 'Voir le contenu du rapport' }), preview),
     h('div', { class: 'actions', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() }),
-      h('button', { class: 'btn', type: 'button', text: NATIVE() ? 'Partager autrement' : 'Télécharger le fichier', onclick: () => go(false) }),
-      h('button', { class: 'btn primary', type: 'button', html: `${icon('mail')}<span>Envoyer par mail</span>`, onclick: () => go(true) })));
+      h('button', { class: 'btn', type: 'button', text: NATIVE() ? 'Partager autrement' : 'Télécharger le fichier', onclick: () => go('share') }),
+      h('button', { class: `btn ${App.demo ? 'primary' : ''}`, type: 'button', html: `${icon('mail')}<span>Envoyer par mail</span>`, onclick: () => go('mail') }),
+      // Rapport d'un ampli simulé : sans intérêt pour l'auteur, pas d'envoi direct en démo
+      h('button', { class: 'btn primary', type: 'button', hidden: !!App.demo, text: "Envoyer à l'auteur", onclick: () => go('upload') })));
   d.onclose = null;
   if (!d.open) d.showModal();
 }
@@ -208,7 +239,31 @@ function AboutCard() {
     upd,
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Journal des erreurs', onclick: () => journalDialog() }),
-      h('button', { class: 'btn', type: 'button', html: `${icon('mail')}<span>Envoyer un rapport</span>`, onclick: () => reportDialog() })));
+      h('button', { class: 'btn', type: 'button', html: `${icon('mail')}<span>Envoyer un rapport</span>`, onclick: () => reportDialog() }),
+      h('button', { class: 'btn', type: 'button', text: 'Mon ampli fonctionne', onclick: () => worksDialog() })));
+}
+// « Mon ampli fonctionne » : envoie la fiche de l'ampli (modèle, fonctions détectées), sans trace ni adresse.
+function worksDialog() {
+  const d = $('#dlg'); d.innerHTML = '';
+  const ok = App.status === 'connected' && !App.demo && !!App.state?.model;
+  const status = h('p', { class: 'muted msg', text: ok ? '' : "Connecte-toi d'abord à ton ampli." });
+  const send = h('button', { class: 'btn primary', type: 'button', text: 'Envoyer', disabled: !ok, onclick: async () => {
+    send.disabled = true; status.classList.remove('err');
+    try {
+      await uploadReport(Diag.buildProfile({ ...reportInput(), works: true }));
+      status.textContent = 'Merci ! La fiche de ton ampli a été envoyée.';
+    } catch {
+      status.textContent = "Envoi impossible pour l'instant. Réessaie plus tard."; status.classList.add('err'); send.disabled = false;
+    }
+  } });
+  d.append(h('h3', { text: 'Mon ampli fonctionne' }),
+    h('p', { class: 'muted', style: 'font-size:13px', text: "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle." }),
+    h('p', { class: 'muted', style: 'font-size:13px' }, h('span', { text: 'Quelque chose ne marche pas ? Envoie plutôt un rapport.' }), ' ',
+      h('button', { class: 'btn small', type: 'button', text: 'Envoyer un rapport', onclick: () => reportDialog() })),
+    status,
+    h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() }), send));
+  d.onclose = null;
+  if (!d.open) d.showModal();
 }
 window.journalDialog = journalDialog;
 window.reportDialog = reportDialog;

@@ -105,3 +105,22 @@ test('ampli complet : jamais pris pour un ampli à commandes réduites', async (
   assert.equal(odd.avr.state.mode, '0010');
   odd.avr.disconnect();
 });
+
+test('allumage depuis la veille : un retour chariot seul réveille l\'ampli avant « PO »', async () => {
+  const { avr, dev, written } = make('limited');
+  avr.connect('x', 8102); await synced(avr);
+  avr.send('PF');
+  await until(() => avr.state.power === false);
+  await until(() => !avr.timer);
+  written.length = 0;
+  avr.send('PO');
+  await until(() => avr.state.power === true && dev.state.power === true);
+  assert.deepEqual(written.slice(0, 2), ['', 'PO']);
+  // Ampli déjà allumé : pas de réveil
+  await until(() => !avr.timer);
+  written.length = 0;
+  avr.send('PO');
+  await until(() => written.length >= 1);
+  assert.equal(written[0], 'PO');
+  avr.disconnect();
+});

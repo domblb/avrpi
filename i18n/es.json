@@ -803,5 +803,16 @@
  "Stéréo": "Estéreo",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Cada pulsación pasa al modo siguiente, como el botón del mando.",
- "Test des autres accès réseau de l'ampli…": "Probando los otros accesos de red del amplificador…"
+ "Test des autres accès réseau de l'ampli…": "Probando los otros accesos de red del amplificador…",
+ "Envoyer à l'auteur": "Enviar al autor",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Informe enviado. Indica este código en tu mensaje o en tu issue de GitHub.",
+ "Copier le code": "Copiar el código",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "No se pudo enviar directamente. Usa el correo o compartir.",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "El amplificador está en espera. Enciéndelo antes del diagnóstico completo; si no, rechaza la mayoría de las consultas.",
+ "Mon ampli fonctionne": "Mi amplificador funciona",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "Envía al autor el modelo, el firmware y las funciones detectadas de tu amplificador, para completar la lista de modelos compatibles. Sin direcciones ni datos personales.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "¡Gracias! Se ha enviado la ficha de tu amplificador.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "No se puede enviar por ahora. Inténtalo más tarde.",
+ "Connecte-toi d'abord à ton ampli.": "Conéctate primero a tu amplificador.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "¿Algo no funciona? Envía mejor un informe."
 }

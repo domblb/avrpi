@@ -803,5 +803,16 @@
  "Stéréo": "스테레오",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "누를 때마다 리모컨 버튼처럼 다음 모드로 넘어갑니다.",
- "Test des autres accès réseau de l'ampli…": "앰프의 다른 네트워크 접근을 테스트하는 중…"
+ "Test des autres accès réseau de l'ampli…": "앰프의 다른 네트워크 접근을 테스트하는 중…",
+ "Envoyer à l'auteur": "제작자에게 보내기",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "보고서를 보냈습니다. 메시지나 GitHub 이슈에 이 코드를 적어 주세요.",
+ "Copier le code": "코드 복사",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "직접 보내지 못했습니다. 메일이나 공유를 사용하세요.",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "앰프가 대기 상태입니다. 전체 진단 전에 전원을 켜 주세요. 그렇지 않으면 대부분의 질의를 거부합니다.",
+ "Mon ampli fonctionne": "내 앰프가 잘 작동합니다",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "호환 모델 목록을 보완하기 위해 앰프의 모델, 펌웨어, 감지된 기능을 제작자에게 보냅니다. 주소나 개인 정보는 포함되지 않습니다.",
+ "Merci ! La fiche de ton ampli a été envoyée.": "감사합니다! 앰프 정보를 보냈습니다.",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "지금은 보낼 수 없습니다. 나중에 다시 시도하세요.",
+ "Connecte-toi d'abord à ton ampli.": "먼저 앰프에 연결하세요.",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "작동하지 않는 기능이 있나요? 대신 보고서를 보내 주세요."
 }

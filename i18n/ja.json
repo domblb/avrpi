@@ -803,5 +803,16 @@
  "Stéréo": "ステレオ",
  "Éco": "Eco",
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "押すたびに次のモードに切り替わります（リモコンのボタンと同じ）。",
- "Test des autres accès réseau de l'ampli…": "アンプのその他のネットワークアクセスをテスト中…"
+ "Test des autres accès réseau de l'ampli…": "アンプのその他のネットワークアクセスをテスト中…",
+ "Envoyer à l'auteur": "作者に送信",
+ "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "レポートを送信しました。メッセージや GitHub の issue にこのコードを記載してください。",
+ "Copier le code": "コードをコピー",
+ "Envoi direct impossible. Utilise le mail ou le partage.": "直接送信できませんでした。メールまたは共有を使ってください。",
+ "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "アンプがスタンバイ中です。完全診断の前に電源を入れてください。そうしないとほとんどの問い合わせが拒否されます。",
+ "Mon ampli fonctionne": "アンプは正常に動作しています",
+ "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle.": "対応機種リストを充実させるため、アンプの型番、ファームウェア、検出された機能を作者に送信します。アドレスや個人データは含みません。",
+ "Merci ! La fiche de ton ampli a été envoyée.": "ありがとうございます。アンプの情報を送信しました。",
+ "Envoi impossible pour l'instant. Réessaie plus tard.": "現在送信できません。後でもう一度お試しください。",
+ "Connecte-toi d'abord à ton ampli.": "先にアンプに接続してください。",
+ "Quelque chose ne marche pas ? Envoie plutôt un rapport.": "うまく動かない機能がありますか？ その場合はレポートを送信してください。"
 }

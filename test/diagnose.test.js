@@ -17,7 +17,7 @@ function fakeNet(ports) {
     let timer = null;
     s.setEncoding = () => {}; s.destroy = () => { clearTimeout(timer); };
     s.setTimeout = (ms) => { if (!kind) timer = setTimeout(() => s.emit('timeout'), Math.min(ms, 20)); };
-    s.write = (d) => { if (kind === 'pioneer' && /\?P/.test(d)) setImmediate(() => s.emit('data', 'PWR0\r\n')); };
+    s.write = (d) => { if ((kind === 'pioneer' || kind === 'standby') && /\?P/.test(d)) setImmediate(() => s.emit('data', kind === 'standby' ? 'PWR2\r\n' : 'PWR0\r\n')); };
     setImmediate(() => {
       if (kind === 'refused') s.emit('error', Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }));
       else if (kind) s.emit('connect');
@@ -127,6 +127,13 @@ test('accès annexes : page d\'état HTTP lue par socket brut, ports de contrôl
     // Pas de serveur web : rien d'autre n'est tenté
     assert.deepEqual(await createProbes(fakeNet({ 80: 'refused' })).netProbe('10.0.0.9'), { ports: { 80: 'refused', 8080: 'none', 60128: 'none' }, http: null });
   } finally { await new Promise((r) => srv.close(r)); }
+});
+
+test('diagnostic : un ampli en veille qui répond PWR2 (VSX-827, VSX-529) est bien reconnu', async () => {
+  const d = await diagnoseWith({ 8102: 'standby' });
+  assert.equal(d.verdict, 'ok');
+  assert.equal(d.port, 8102);
+  assert.deepEqual(await createProbes(fakeNet({ 8102: 'standby' })).identify('10.0.0.9', [23, 8102], 250), { host: '10.0.0.9', port: 8102, source: 'verified', name: '10.0.0.9' });
 });
 
 test('moteur : /api/netprobe seulement une fois connecté', async () => {

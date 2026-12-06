@@ -137,6 +137,12 @@ const Diag = (() => {
       trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
     };
   }
+  // Fiche de l'ampli : ce que l'appli a détecté (modèle, fonctions, entrées, résumé des échanges), sans trace, journal,
+  // note, nom réseau ni adresse. Envoyée par « Mon ampli fonctionne » pour compléter la liste des modèles compatibles.
+  function buildProfile(opts = {}) {
+    const r = buildReport({ ...opts, journal: [], note: '', probe: false });
+    return { ...r, kind: 'profile', works: opts.works !== false, receiver: { ...r.receiver, name: null, mac: null, host: null }, trace: [] };
+  }
   const reportSubject = (r) => `[AVRpi] Rapport ${r.receiver?.model || 'modèle inconnu'} fw ${r.receiver?.firmware || '?'} (v${r.version})`;
   const reportFileName = (r) => `avrpi-report-${(r.receiver?.model || 'inconnu').replace(/[^\w-]+/g, '_')}-${r.date.slice(0, 10)}.json`;
   const reportBody = (r) => [
@@ -146,6 +152,6 @@ const Diag = (() => {
     r.note ? `Problème constaté : ${r.note}` : 'Problème constaté : (décris-le ici)',
   ].join('\n');
 
-  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, reportSubject, reportFileName, reportBody, MAX, TRACE_MAX };
+  return { createJournal, createTrace, rejectedEntry, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;
