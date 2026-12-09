@@ -7,7 +7,7 @@
 // inputs() → entrées proposées, inputName(id), connected() → bool, speed (1 dans l'appli, plus petit dans les tests).
 const Guided = (() => {
   // Modèles déjà confirmés (matériel de l'auteur, propriétaires). La liste lue sur le site la complète sans nouvelle version.
-  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88'];
+  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88', 'SC-LX87'];
   const norm = (m) => String(m || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const isConfirmed = (model, extra = []) => {
     const m = norm(model);

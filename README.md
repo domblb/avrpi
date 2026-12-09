@@ -7,18 +7,15 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
-### 1.5.1 – 6 December 2026
+### 1.5.2 – 9 December 2026
 
-**[Download AVRpi-1.5.1.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.1)
+**[Download AVRpi-1.5.2.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.2)
 
-- **Entry-level receivers.** Models that answer only a few commands, such as the VSX-828 and its sister models, are recognised: the app keeps to what they accept and offers the remote's keys for the rest.
-- **Guided discovery.** The app tries your receiver's functions one by one, you say what you saw, and the result is sent in one tap. That is how a model gets confirmed.
-- **Sound scenes and equaliser curves.** Movie, Night movie, Music, Clear dialogue and ready-made equaliser curves, limited to what your receiver can do. Save your own curve too.
-- **Clearer connection screen.** A plain status line instead of an error text, with Reconnect and a network search that finds the receiver again when its address changed.
-- **Screens that explain themselves.** Every section folds away and has a "?" with what each setting does, plus examples. Modes your model lacks are hidden.
-- **Fixes.** Volume that could run past the dial when the receiver was slow to answer after connecting, and texts left untranslated.
+- **Reports reach the author again.** "Send to the author" and "My amp works" failed on Android; they now go through and give you a report code.
+- **Share by e-mail.** "Share another way" opens a mail already addressed to the author, in English, with the report attached.
+- **SC-LX87 confirmed** by its owner: it joins the receivers confirmed by users.
 
-Earlier versions: **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
+Earlier versions: **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
 
@@ -29,10 +26,10 @@ The app detects each model's features as it connects. This list grows with every
 | Status | Receivers |
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
-| **Confirmed by users** | SC-LX88 |
+| **Confirmed by users** | SC-LX88, SC-LX87 |
 | **Basic control** (power, volume, mute, inputs, Zone 2) | VSX-828 |
 | **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-527, VSX-827, VSX-528, VSX-529, VSX-829, and the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-824, VSX-1024 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX87, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
 | **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.

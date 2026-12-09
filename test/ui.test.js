@@ -33,8 +33,9 @@ test('envoi espacé (throttle) : la valeur à envoyer est passée en argument, p
   }
 });
 
-test('aucune adresse mail dans l\'appli : un rapport part par le site ou par un ticket GitHub', () => {
-  for (const f of scripts.filter((s) => !/^lang-/.test(s))) {
+test('une seule adresse mail dans l\'appli, celle de version.js pour le rapport partagé par mail', () => {
+  assert.match(read('version.js'), /email: 'domblbblb@gmail\.com'/);
+  for (const f of scripts.filter((s) => !/^lang-/.test(s) && s !== 'version.js')) {
     const bad = read(f).split('\n').filter((l) => /mailto:|[\w.-]+@[\w-]+\.[a-z]{2,}|reportEmail/i.test(l));
     assert.deepEqual(bad, [], `${f}`);
   }

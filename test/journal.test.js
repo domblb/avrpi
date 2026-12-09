@@ -61,15 +61,17 @@ test('rapport : masquage, troncature de la trace, objet et nom de fichier', () =
   assert.match(r.trace[0], /^00:00:00\.000 ← L3$/);
   assert.deepEqual(r.inputs, ['01']);
   assert.equal(r.probe, true);
-  assert.equal(Diag.reportSubject(r), '[AVRpi] Rapport VSX-930 fw 1.234 (v1.2.0)');
+  assert.equal(Diag.reportSubject(r), '[AVRpi] Report VSX-930 fw 1.234 (v1.2.0)');
   assert.equal(Diag.reportFileName(r), 'avrpi-report-VSX-930-2026-10-18.json');
   assert.match(Diag.reportBody(r), /le réglage X ne fait rien/);
+  // Pas d'adresse de l'auteur dans l'appli : le mail partagé dit où déposer le fichier (issue #3)
+  assert.match(Diag.reportBody(r, { repo: 'domblb/avrpi' }), /https:\/\/github\.com\/domblb\/avrpi\/issues\/new/);
   assert.equal(Diag.maskMac(null), null);
   assert.equal(Diag.maskHost('ampli.local'), "nom d'hôte masqué");
   // Sans ampli connecté, le rapport reste valide
   const empty = Diag.buildReport({});
   assert.equal(empty.receiver.model, null);
-  assert.match(Diag.reportSubject(empty), /modèle inconnu/);
+  assert.match(Diag.reportSubject(empty), /unknown model/);
 });
 
 test('ticket GitHub pré-rempli : un résumé sur le dépôt du projet, avec le code d\'envoi ou le fichier à joindre', () => {

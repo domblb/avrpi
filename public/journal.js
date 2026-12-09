@@ -180,13 +180,16 @@ const Diag = (() => {
     const r = buildReport({ ...opts, journal: [], note: '', probe: false });
     return { ...r, kind: 'profile', works: opts.works !== false, receiver: { ...r.receiver, name: null, mac: null, host: null }, trace: [] };
   }
-  const reportSubject = (r) => `[AVRpi] Rapport ${r.receiver?.model || 'modèle inconnu'} fw ${r.receiver?.firmware || '?'} (v${r.version})`;
+  // Partage par mail ou messagerie : en anglais comme le ticket (le destinataire est l'auteur, pas l'utilisateur). Le mail
+  // est pré-adressé (APP_INFO.email) ; partagé ailleurs, le texte dit aussi où déposer le fichier.
+  const reportSubject = (r) => `[AVRpi] Report ${r.receiver?.model || 'unknown model'} fw ${r.receiver?.firmware || '?'} (v${r.version})`;
   const reportFileName = (r) => `avrpi-report-${(r.receiver?.model || 'inconnu').replace(/[^\w-]+/g, '_')}-${r.date.slice(0, 10)}.json`;
-  const reportBody = (r) => [
-    'Bonjour,', '', "Voici un rapport de diagnostic d'AVRpi (fichier joint).", '',
-    `Ampli : ${r.receiver?.model || 'inconnu'} · firmware ${r.receiver?.firmware || '?'}`,
-    `Appli : v${r.version} (${r.platform})`, '',
-    r.note ? `Problème constaté : ${r.note}` : 'Problème constaté : (décris-le ici)',
+  const reportBody = (r, { repo = null } = {}) => [
+    'AVRpi diagnostic report (attached file).', '',
+    `Receiver: ${r.receiver?.model || 'unknown'} · firmware ${r.receiver?.firmware || '?'}`,
+    `App: v${r.version} (${r.platform})`, '',
+    `Problem: ${r.note || '(describe it here)'}`,
+    ...(repo ? ['', `To send it to the author, attach the file to a new issue: https://github.com/${repo}/issues/new`] : []),
   ].join('\n');
 
   // Ticket GitHub pré-rempli sur le dépôt du projet (en anglais, la langue du dépôt). C'est public : seulement un résumé,

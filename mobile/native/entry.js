@@ -2,6 +2,7 @@
 // Point d'entrée de l'APK : le moteur de l'appli tourne dans la WebView. On remplace fetch('/api/…') et EventSource('/events')
 // par des appels directs, ce qui laisse l'interface identique à la version navigateur.
 const { Capacitor, registerPlugin } = require('@capacitor/core');
+const { isLocalApi } = require('./route');
 const { Avr } = require('../../lib/avr');
 const { createEngine } = require('../../lib/engine');
 const { createProbes, deviceFromXml, rankPrefixes, CONTROL_PORTS } = require('../../lib/discovery-core');
@@ -42,8 +43,8 @@ const engine = createEngine({ avr, store, discoverFn, identifyFn: (h) => probes.
 /* --- remplacement du transport HTTP/SSE --- */
 const realFetch = window.fetch.bind(window);
 window.fetch = async (url, opts = {}) => {
+  if (!isLocalApi(url, location.href)) return realFetch(url, opts);
   const u = new URL(url, location.href);
-  if (!u.pathname.startsWith('/api/')) return realFetch(url, opts);
   let body = {};
   try { body = opts.body ? JSON.parse(opts.body) : {}; } catch { /* corps vide */ }
   const r = await engine.handle((opts.method || 'GET').toUpperCase(), u.pathname, body);

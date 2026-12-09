@@ -99,7 +99,7 @@ async function sendReport(report) {
   const text = JSON.stringify(report, null, 1), fileName = Diag.reportFileName(report);
   const nat = NATIVE();
   // Le titre du menu de partage est affiché par Android : il part d'ici pour être dans la langue de l'appli
-  if (nat?.shareReport) await nat.shareReport({ text, fileName, subject: Diag.reportSubject(report), body: Diag.reportBody(report), title: I18N.t('Partager le rapport') });
+  if (nat?.shareReport) await nat.shareReport({ text, fileName, subject: Diag.reportSubject(report), body: Diag.reportBody(report, { repo: APP_INFO.repo }), email: APP_INFO.email || '', title: I18N.t('Partager le rapport') });
   else download(fileName, text);
 }
 // Ticket GitHub pré-rempli sur le dépôt du projet, que l'utilisateur relit et envoie lui-même (voir Diag.ticketUrl).
