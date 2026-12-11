@@ -136,8 +136,10 @@ test('préréglage : l\'appli sait s\'il a été appliqué en entier ou interrom
   let r = await engine.handle('POST', `/api/presets/${id}/apply`);
   assert.deepEqual([r.status, r.body.complete], [200, true]);
   avr.gapMs = 40;
+  // Coupure dès la première commande du préréglage partie (pas après un délai fixe : sous Linux, les minuteries sont
+  // assez précises pour que tout soit déjà appliqué)
+  avr.once('sent', () => drop());
   const pending = engine.handle('POST', `/api/presets/${id}/apply`);
-  await wait(60); drop();
   r = await pending;
   assert.equal(r.body.complete, false);
   assert.match(src('public/view-more.js'), /r\.complete === false/);

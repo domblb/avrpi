@@ -57,6 +57,9 @@ test('ampli en veille qui ne répond qu\'à « ?P » : allumé (télécommande o
 test('ampli à commandes réduites trouvé en veille : reconnu comme tel une fois allumé', async (t) => {
   const { avr } = make(t, 'limited', () => ['R']);
   avr.connect('x', 23); await idle(avr);
+  // Rythme proche du vrai (80 ms) : les « R » des 2 s qui suivent une commande de l'utilisateur ne comptent pas ; à 5 ms
+  // par question, toute la lecture tiendrait dans ces 2 s (cas des minuteries précises de Linux)
+  avr.gapMs = 20;
   avr.send('PO');
   await until(() => avr.state.power === true && avr.state.limited === true && avr.state.volume != null);
 });
