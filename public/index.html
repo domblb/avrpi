@@ -22,9 +22,9 @@
 
   <div id="main">
     <header id="top">
-      <div class="top-left">
+      <div class="top-left" id="topInfo" role="button" tabindex="0" title="Détails du récepteur" aria-label="Détails du récepteur">
         <span id="dot" class="dot"></span>
-        <div><b id="deviceName">Récepteur</b><div id="deviceSub" class="muted">Non connecté</div></div>
+        <div><b id="deviceName">Récepteur</b><div id="deviceSub" class="muted">Non connecté</div><span id="checkChip" class="check-chip" hidden></span></div>
       </div>
       <div class="top-right">
         <button id="topDiag" class="icon-btn diag" type="button" title="Journal des erreurs" aria-label="Journal des erreurs" hidden></button>
@@ -60,6 +60,13 @@
       <div class="row">
         <button id="discoverGo" class="btn small primary" type="button">Découverte guidée</button>
         <button id="discoverHide" class="btn small" type="button">Ignorer</button>
+      </div>
+    </div>
+    <div id="playTestBanner" class="banner" hidden>
+      <span>Aide AVRpi à arriver sur Google Play : il faut quelques testeurs pendant deux semaines. Deux minutes suffisent pour s'inscrire.</span>
+      <div class="row">
+        <button id="playTestGo" class="btn small primary" type="button">Devenir testeur</button>
+        <button id="playTestHide" class="btn small" type="button">Ignorer</button>
       </div>
     </div>
     <div id="updateBanner" class="banner" hidden>

@@ -22,6 +22,17 @@ const Diag = (() => {
         else { items.unshift({ t, sev, title, advice, raw, n: 1 }); unread++; if (items.length > MAX) { const gone = items.splice(MAX); unread -= gone.filter((i) => !i.read).length; } }
         changed();
       },
+      // Alerte dont la cause a disparu d'elle-même : reformulée, elle ne compte plus parmi les non lues ; si la ligne
+      // suivante dit déjà la même chose, les deux n'en font qu'une (compteur).
+      settle(title, patch) {
+        const k = items.slice(0, 10).findIndex((i) => i.title === title);
+        if (k < 0) return;
+        const it = items[k], next = items[k + 1];
+        if (!it.read) { it.read = true; unread--; }
+        Object.assign(it, patch);
+        if (next && next.title === it.title) { it.n = (it.n || 1) + (next.n || 1); if (!next.read) unread--; items.splice(k + 1, 1); }
+        changed();
+      },
       list: () => items,
       get unread() { return unread; },
       markRead() { if (!unread) return; items.forEach((i) => { i.read = true; }); unread = 0; changed(); },
@@ -58,6 +69,22 @@ const Diag = (() => {
     }
   }
 
+  // Ce qu'un refus concerne, en clair. { skip: true } : rien à signaler (question de fond posée par l'appli, ou renvoi
+  // de « allumer / éteindre » pendant que l'ampli change d'état). { label } : nom du réglage, null si inconnu (le code
+  // brut est alors montré). Relevé dans des rapports : des alertes « 02TR », « C__60CLV », « ?ATS », « TPI ».
+  const REJECT_LABELS = [[/^\d*BA$/, 'Graves'], [/^\d*TR$/, 'Aigus'], [/^P[OF]$/, 'Alimentation'], [/^T[PF][ID]$|^[A-G]\d{2}PR$|^\d+TP$/, 'Radio'],
+    [/^\d{2}FN$/, 'Entrée'], [/^\d{3}VL$|^V[UD]$/, 'Volume'], [/^\d{4}SR$/, "Mode d'écoute"], [/^M[OF]$/, 'Mute']];
+  const CLV_CHANNEL = { L__: 'FL', C__: 'C', R__: 'FR', SL_: 'SL', SR_: 'SR', SBL: 'SBL', SBR: 'SBR', SW_: 'SW', LH_: 'FHL', RH_: 'FHR', LW_: 'FWL', RW_: 'FWR' };
+  function rejectedWhat({ cmd, code }, meta = {}) {
+    const c = String(cmd || '');
+    if (c.startsWith('?') || (code === 'E02' && /^P[OF]$/.test(c))) return { skip: true };
+    const param = meta.params?.[/^\d+([A-Z]+)$/.exec(c)?.[1]]?.label;
+    if (param) return { label: param };
+    const ch = /^([A-Z_]{3})\d{2}CLV$/.exec(c);
+    if (ch) return { label: meta.channelNames?.[CLV_CHANNEL[ch[1]]] || null };
+    return { label: (REJECT_LABELS.find(([re]) => re.test(c)) || [])[1] || null };
+  }
+
   // Échec de connexion → famille de panne, titre court et conseil. Le texte brut du système (adresses, ports, codes)
   // n'est jamais montré d'emblée : il reste dans le détail et dans le rapport.
   const CONNECTION = {
@@ -66,10 +93,12 @@ const Diag = (() => {
     dropped: ['Connexion coupée', "L'appareil s'est mis en veille ou le Wi-Fi a décroché. L'appli se reconnecte seule."],
     local: ["Le serveur de l'appli ne répond plus", "Relance AVRpi sur l'ordinateur qui l'héberge, puis recharge cette page."],
     other: ['Connexion impossible', "Vérifie que l'ampli est allumé et sur le même réseau Wi-Fi."],
+    foreign: ['Un appareil répond à cette adresse, mais pas comme un récepteur Pioneer.', "Vérifie l'adresse IP dans le menu réseau du récepteur : elle a peut-être changé et appartient maintenant à un autre appareil."],
   };
   function connectionProblem(error) {
     const e = String(error || '');
     const kind = /serveur local/i.test(e) ? 'local'
+      : /not a Pioneer receiver/i.test(e) ? 'foreign'
       : /ECONNREFUSED|refus/i.test(e) ? 'refused'
       : /EHOSTUNREACH|ENETUNREACH|EHOSTDOWN|ETIMEDOUT|No route|unreachable|timeout|timed out|after \d+ ?ms/i.test(e) ? 'unreachable'
       : /abort|ECONNRESET|EPIPE|reset|closed|broken pipe/i.test(e) ? 'dropped' : 'other';
@@ -77,18 +106,28 @@ const Diag = (() => {
   }
   // Suivi d'une coupure : fail() à chaque tentative ratée, ok() quand la connexion revient. Rien au journal si elle
   // revient vite (téléphone qui sort de veille), une seule ligne si la coupure dure plus que graceMs.
+  // Les tentatives se suivent à 45 s au plus (30 s d'attente, 15 s d'essai) : un écart plus long, c'est l'appli figée
+  // par la veille du téléphone, et ce temps-là ne compte pas (sinon le premier essai raté au réveil signale une coupure
+  // de plusieurs heures). Coupure terminée : sa ligne devient un fait passé, sans réclamer l'attention (relevé sur des
+  // SC-LX87 et SC-LX58, lents à répondre au démarrage : l'alerte restait affichée alors que tout fonctionnait).
+  const ASLEEP_MS = 60000;
+  const OUTAGE_OVER = ['La connexion a été interrompue un moment', "Elle est revenue d'elle-même. C'est courant juste après l'allumage du récepteur ou au réveil du téléphone."];
   function createOutage({ journal, now = Date.now, graceMs = 30000 }) {
-    let since = null, logged = false;
+    let since = null, last = 0, logged = null;   // logged : { title, raw } de la ligne mise au journal
     return {
       fail(error, host) {
         const t = now();
-        if (since === null) { since = t; logged = false; }
+        if (since === null || (!logged && t - last > ASLEEP_MS)) since = t;
+        last = t;
         if (logged || t - since < graceMs) return;
-        logged = true;
         const p = connectionProblem(error);
-        journal.add({ sev: 'major', title: p.title, advice: p.advice, raw: [host, error].filter(Boolean).join(' · '), merge: true });
+        logged = { title: p.title, raw: [host, error].filter(Boolean).join(' · ') };
+        journal.add({ sev: 'major', title: p.title, advice: p.advice, raw: logged.raw, merge: true });
       },
-      ok() { since = null; logged = false; },
+      ok() {
+        if (logged) journal.settle?.(logged.title, { sev: 'minor', title: OUTAGE_OVER[0], advice: OUTAGE_OVER[1], raw: `${logged.raw} · ${Math.round((now() - since) / 1000)} s` });
+        since = null; logged = null;
+      },
     };
   }
 
@@ -102,6 +141,29 @@ const Diag = (() => {
     if (!host) return null;
     return /^\d+\.\d+\.\d+\.\d+$/.test(host) ? host.replace(/\.\d+$/, '.x') : 'nom d\'hôte masqué';
   }
+  // Le même masquage partout où une adresse peut se glisser (trace, journal, pages relevées sur l'ampli) : la trace recopie
+  // ce que dit l'ampli, dont sa MAC (« SVB… ») et son nom réseau (« SSO… »), et les erreurs de connexion citent les IP.
+  const IP_RE = /\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, MAC_RE = /\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi;
+  function scrub(text, name) {
+    let t = String(text ?? '');
+    if (name && name.length > 2) t = t.split(name).join('(name masked)');
+    return t.replace(MAC_RE, (m) => maskMac(m)).replace(IP_RE, (m, net) => `${net}.x`);
+  }
+  function scrubLine(text, name) {
+    const t = String(text ?? '');
+    if (t.startsWith('SVB')) return `SVB${maskMac(t.slice(3)) || ''}`;
+    if (t.startsWith('SSO')) return 'SSO(masked)';
+    return scrub(t, name);
+  }
+  // Identifiant du navigateur réduit au système et au moteur (pas de modèle de téléphone ni de numéro de build)
+  function shortAgent(ua) {
+    const u = String(ua || '');
+    if (!u) return null;
+    const os = /Android (\d+)/.exec(u) ? `Android ${/Android (\d+)/.exec(u)[1]}` : /(?:iPhone|iPad|CPU) OS (\d+)/.exec(u) ? `iOS ${/(?:iPhone|iPad|CPU) OS (\d+)/.exec(u)[1]}`
+      : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'macOS' : /Linux|X11/.test(u) ? 'Linux' : 'other OS';
+    const m = /(Firefox|Edg|Chrome)\/(\d+)/.exec(u) || (/Safari\//.test(u) && /(Version)\/(\d+)/.exec(u));
+    return `${os} · ${m ? `${m[1] === 'Version' ? 'Safari' : m[1] === 'Edg' ? 'Edge' : m[1]} ${m[2]}` : 'other browser'}`;
+  }
   const hhmmss = (t) => new Date(t).toISOString().slice(11, 23);
 
   // Résumé de la trace, pour voir d'un coup d'œil ce que l'ampli comprend sans relire 1500 lignes :
@@ -111,14 +173,17 @@ const Diag = (() => {
   //   idleAck : secondes entre deux « R » spontanés ; drops : connexions perdues pendant la trace
   function summarize(trace = [], windowMs = 1500) {
     const queries = { sent: 0, answered: 0, ack: 0, silent: 0 };
-    const acked = new Set(), silent = new Set(), by = new Map(), writes = new Map(), gaps = [];
-    let cur = null, lastIdle = null, up = false, drops = 0;
-    const close = () => {
-      if (!cur) return;
+    const acked = new Set(), silent = new Set(), errors = new Set(), by = new Map(), writes = new Map(), gaps = [];
+    // open : les dernières commandes, encore ouvertes aux réponses en retard. Un ampli un peu lent répond à une question
+    // après le départ de la suivante (SC-LX87 : RGB19… arrivé après ?RGB20) : une réponse qui commence par le code d'une
+    // question précédente encore sans réponse lui revient ; sinon elle va à la dernière commande partie.
+    const OPEN_MAX = 4;
+    let open = [], lastIdle = null, up = false, drops = 0;
+    const close = (cur) => {
       const real = cur.rx.filter((x) => x !== 'R');
       if (cur.text.startsWith('?')) {
         queries.sent++;
-        if (real.length) { queries.answered++; for (const a of real) { if (!by.has(a)) by.set(a, new Set()); by.get(a).add(cur.text); } }
+        if (real.length) { queries.answered++; if (real.every((a) => /^[EB]\d\d$/.test(a))) errors.add(cur.text); for (const a of real) { if (!by.has(a)) by.set(a, new Set()); by.get(a).add(cur.text); } }
         else if (cur.rx.length) { queries.ack++; acked.add(cur.text); }
         else { queries.silent++; silent.add(cur.text); }
       } else {
@@ -126,12 +191,18 @@ const Diag = (() => {
         w.n++; for (const a of cur.rx) w.answers.add(a);
         writes.delete(cur.text); writes.set(cur.text, w);
       }
-      cur = null;
+    };
+    const owner = (text, t) => {
+      open = open.filter((o) => (t - o.t <= windowMs ? true : (close(o), false)));
+      const code = (o) => o.text.slice(1);
+      const late = open.slice(0, -1).find((o) => o.text.startsWith('?') && code(o).length >= 2 && !o.rx.some((x) => x !== 'R') && text.startsWith(code(o)));
+      return late || open[open.length - 1] || null;
     };
     for (const l of trace) {
-      if (l.dir === 'tx') { close(); cur = { text: l.text, t: l.t, rx: [] }; }
+      if (l.dir === 'tx') { open.push({ text: l.text, t: l.t, rx: [] }); while (open.length > OPEN_MAX) close(open.shift()); }
       else if (l.dir === 'rx') {
-        if (cur && l.t - cur.t <= windowMs) cur.rx.push(l.text);
+        const o = owner(l.text, l.t);
+        if (o) o.rx.push(l.text);
         else if (l.text === 'R') { if (lastIdle !== null) gaps.push(l.t - lastIdle); lastIdle = l.t; }
       } else if (/^connexion : /.test(l.text)) {
         const on = l.text === 'connexion : connected';
@@ -139,39 +210,39 @@ const Diag = (() => {
         up = on;
       }
     }
-    close();
+    open.forEach(close);
     gaps.sort((a, b) => a - b);
     const shared = {};
     for (const [answer, qs] of by) if (qs.size > 1 && Object.keys(shared).length < 30) shared[answer] = [...qs].slice(0, 12);
     return {
-      queries: { ...queries, acked: [...acked].slice(0, 300), unanswered: [...silent].slice(0, 100), shared },
+      queries: { ...queries, acked: [...acked].slice(0, 300), unanswered: [...silent].slice(0, 100), errors: [...errors].slice(0, 300), shared },
       writes: [...writes.values()].slice(-80).map((w) => ({ cmd: w.cmd, n: w.n, answers: [...w.answers].slice(0, 6) })),
       idleAck: gaps.length ? Math.round(gaps[gaps.length >> 1] / 1000) : null, drops,
     };
   }
 
   // Accès réseau annexes relevés par le moteur (/api/netprobe) : réduits à l'essentiel, sans adresse.
-  function cleanNetwork(n) {
+  function cleanNetwork(n, name) {
     if (!n || n.skipped || !n.ports) return null;
-    const page = (p) => (p ? { code: p.code ?? null, server: p.server || null, ...(p.title !== undefined ? { title: p.title } : { body: String(p.body || '').slice(0, 1500) }) } : null);
+    const page = (p) => (p ? { code: p.code ?? null, server: p.server || null, ...(p.title !== undefined ? { title: scrub(p.title, name) } : { body: scrub(String(p.body || '').slice(0, 1500), name) }) } : null);
     return { ports: n.ports, http: n.http ? { status: page(n.http.status), home: page(n.http.home) } : null };
   }
 
   // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, note = '', probe = false, now = Date.now } = {}) {
-    const s = state || {}, named = Object.keys(s.names || {});
+  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, note = '', probe = false, now = Date.now } = {}) {
+    const s = state || {}, named = Object.keys(s.names || {}), name = s.friendlyName || '';
     return {
       app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', platform, date: new Date(now()).toISOString(),
       note: String(note || '').slice(0, 2000), probe: !!probe,
       receiver: {
-        model: s.model || null, firmware: s.firmware || null, name: s.friendlyName || null, protocol: s.protocol || 'pioneer',
+        model: s.model || null, firmware: s.firmware || null, name: null, protocol: s.protocol || 'pioneer',
         levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null, limited: !!s.limited,
       },
-      config, caps, unsupported,
+      config: 'userAgent' in config ? { ...config, userAgent: shortAgent(config.userAgent) } : config, caps, unsupported,
       params: s.params || {}, inputs: named.length ? named : s.inputsPresent || [],
-      summary: summarize(trace), network: cleanNetwork(network), guided: guided || null,
-      journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: e.title, raw: e.raw, n: e.n || 1 })),
-      trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
+      summary: summarize(trace), network: cleanNetwork(network, name), guided: guided || null, check: cleanCheck(check),
+      journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: scrub(e.title, name), raw: e.raw == null ? e.raw : scrub(e.raw, name), n: e.n || 1 })),
+      trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${scrubLine(l.text, name)}`),
     };
   }
   // Fiche de l'ampli : ce que l'appli a détecté (modèle, fonctions, entrées, résumé des échanges), sans trace, journal,
@@ -209,6 +280,247 @@ const Diag = (() => {
     return `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   };
 
-  return { createJournal, createTrace, rejectedEntry, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  // Le site compte les lancements. Pour savoir combien d'appareils différents il y a derrière, l'appli dit seulement si
+  // c'est son premier lancement du jour (d=1), du mois (m=1), ou le tout premier après l'installation (n=1). Elle retient
+  // elle-même la date de son dernier signal : aucun numéro ni identifiant ne quitte le téléphone. Dates en UTC, comme le site.
+  function launchFlags(st, fresh, now = new Date()) {
+    const today = now.toISOString().slice(0, 10), last = st.get('launchDay', null);
+    let q = '';
+    if (last !== today) q += '&d=1';
+    if (!last || last.slice(0, 7) !== today.slice(0, 7)) q += '&m=1';
+    // Installation : retenue tant que le site ne l'a pas reçue (au lancement suivant, l'appli a déjà écrit ses réglages)
+    if (fresh && last == null && st.get('launchNew', false) !== true) st.set('launchNew', true);
+    if (last == null && st.get('launchNew', false) === true) q += '&n=1';
+    return q;
+  }
+  // Le signal n'est noté « fait » qu'une fois reçu par le site : hors ligne, il repart au lancement suivant.
+  function launchDone(st, now = new Date()) { st.set('launchDay', now.toISOString().slice(0, 10)); }
+  // get(drapeaux) fait la requête et rend sa promesse ; elle est rendue telle quelle à l'appelant (réponse ou échec).
+  function launchPing(st, fresh, get, now = new Date()) {
+    return get(launchFlags(st, fresh, now)).then((r) => { if (r?.ok) launchDone(st, now); return r; });
+  }
+
+  // Modèle d'ampli utilisé, pour étudier la compatibilité : envoyé au site au plus une fois par jour et par modèle, avec
+  // les mêmes drapeaux que launchFlags (d=1 premier signal du jour pour ce modèle, m=1 du mois). Rien d'autre sur l'ampli :
+  // ni adresse, ni MAC, ni nom. Renvoie la requête à envoyer, ou null si ce modèle a déjà été signalé aujourd'hui.
+  // Un seul essai par lancement et par jour (ampSent, en mémoire : le rendu appelle ceci à chaque état) ; le signal n'est
+  // noté « fait » (ampDone) qu'une fois reçu par le site, sinon il repart au lancement suivant.
+  const ampSent = {};   // modèle → jour de l'essai
+  const ampModel = (s) => (typeof s?.model === 'string' ? s.model.trim().slice(0, 30) : '');
+  function ampQuery(st, s, now = new Date()) {
+    const model = ampModel(s);
+    if (!model) return null;
+    const today = now.toISOString().slice(0, 10), seen = st.get('ampSeen', {}) || {}, last = seen[model];
+    if (last === today || ampSent[model] === today) return null;
+    ampSent[model] = today;
+    const q = `&amp=${encodeURIComponent(model)}&proto=${s.protocol === 'eiscp' ? 'eiscp' : 'pioneer'}${s.limited ? '&lim=1' : ''}&d=1`
+      + (!last || last.slice(0, 7) !== today.slice(0, 7) ? '&m=1' : '');
+    return q;
+  }
+  function ampDone(st, s, now = new Date()) {
+    const model = ampModel(s);
+    if (!model) return;
+    const keep = Object.entries({ ...(st.get('ampSeen', {}) || {}), [model]: now.toISOString().slice(0, 10) }).sort((a, b) => (a[1] < b[1] ? 1 : -1)).slice(0, 10);
+    st.set('ampSeen', Object.fromEntries(keep));
+  }
+  // get(requête) fait la requête et rend sa promesse. Le comptage ne doit jamais gêner l'appli : aucun échec ne remonte.
+  function ampPing(st, s, get, now = new Date()) {
+    const q = ampQuery(st, s, now), who = { model: ampModel(s) };
+    if (!q) return Promise.resolve();
+    return Promise.resolve().then(() => get(q)).then((r) => { if (r?.ok) ampDone(st, who, now); }).catch(() => {});
+  }
+
+  // Bandeaux : l'état (démo, veille) s'affiche toujours ; parmi les conseils, un seul à la fois, le plus utile d'abord.
+  // Empilés, ils repoussaient le volume hors de l'écran ; le suivant vient quand le premier est traité ou ignoré.
+  const BANNER_STATE = ['demo', 'standby'], BANNER_HINTS = ['update', 'limited', 'netStandby', 'discover', 'playTest'];
+  function banners(want) {
+    const hint = BANNER_HINTS.find((k) => want[k]);
+    return [...BANNER_STATE.filter((k) => want[k]), ...(hint ? [hint] : [])];
+  }
+  const cmpVersion = (a, b) => {
+    const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
+    for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    return 0;
+  };
+  // Lien reçu du site : ouvert seulement s'il mène là où ce genre de lien doit mener (boutique, dépôt du projet,
+  // page de don connue). Si l'adresse du site passait un jour en d'autres mains, elle ne pourrait pas envoyer les
+  // applis installées vers une fausse mise à jour. Retourne l'adresse, ou null.
+  const SUPPORT_HOSTS = ['ko-fi.com', 'liberapay.com', 'buymeacoffee.com', 'opencollective.com', 'paypal.com', 'paypal.me'];
+  function trustedLink(url, kind, repo = '') {
+    let u;
+    try { u = new URL(url); } catch { return null; }
+    if (typeof url !== 'string' || u.protocol !== 'https:' || u.username || u.password || u.port) return null;
+    const host = u.hostname.replace(/^www\./, ''), owner = String(repo).split('/')[0];
+    const ok = kind === 'update' ? host === 'play.google.com' || (!!owner && host === 'github.com' && u.pathname.startsWith(`/${owner}/`))
+      : kind === 'playTest' ? host === 'play.google.com' || host === 'groups.google.com'
+        : kind === 'support' ? SUPPORT_HOSTS.includes(host) || (host === 'github.com' && u.pathname.startsWith('/sponsors/'))
+          : false;
+    return ok ? url : null;
+  }
+  // Mise à jour à proposer d'après ce que le site annonce : null si l'appli est à jour ou si cette version a été ignorée.
+  // Le lien direct du site (boutique, APK) ne vaut que pour l'appli Android ; sur ordinateur, la page de la version.
+  function updateOffer(latest, { current, native, repo, hidden = null }) {
+    const version = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(latest?.version || '') ? latest.version : null;
+    if (!version || cmpVersion(version, current) <= 0 || hidden === version) return null;
+    const base = `https://github.com/${repo}`;
+    const direct = native ? trustedLink(latest?.url, 'update', repo) : null;
+    return { version, label: direct ? 'Mettre à jour' : native ? "Télécharger l'APK" : 'Voir la version',
+      url: direct || (native ? `${base}/releases/download/v${version}/AVRpi-${version}.apk` : `${base}/releases/tag/v${version}`) };
+  }
+
+  /* --- vérification de compatibilité, pilotée par le site --- */
+  // Une question au récepteur, rien d'autre : « ?» suivi de lettres capitales et de chiffres. Le site peut en ajouter sans
+  // nouvelle version de l'appli, jamais une commande qui agit sur l'ampli.
+  const QUERY_RE = /^\?[A-Z0-9_]{1,16}$/;
+  const isQuery = (q) => typeof q === 'string' && QUERY_RE.test(q);
+  // Consigne lue sur le site : { version, ask, queries }. Version entière positive, sinon pas de consigne.
+  function checkInstruction(x) {
+    if (!x || typeof x !== 'object' || !Number.isInteger(x.version) || x.version < 1) return null;
+    return { version: x.version, ask: x.ask === true, queries: Array.isArray(x.queries) ? [...new Set(x.queries.filter(isQuery))].slice(0, 200) : [] };
+  }
+  // Quoi vérifier : tout la première fois ; ensuite seulement la différence, c'est-à-dire les questions jamais posées
+  // (nouvelles dans l'appli ou ajoutées par le site) et celles restées en erreur. Rien si le relevé est à jour.
+  function checkPlan(instr, local, { app, appQueries = [] }) {
+    const none = { mode: 'none', queries: [] };
+    if (!instr?.ask) return none;
+    if (!local) return { mode: 'full', queries: [] };
+    if (local.version >= instr.version && local.app === app) return none;
+    const asked = new Set(local.asked || []);
+    const fresh = [...instr.queries, ...appQueries].filter((q) => isQuery(q) && !asked.has(q));
+    const queries = [...new Set([...fresh, ...(local.failed || []).filter(isQuery)])].sort();
+    return queries.length ? { mode: 'delta', queries } : none;
+  }
+  // Questions posées restées sans réponse utile : silence, simple accusé de réception, ou erreur.
+  function checkFailed(sum, asked) {
+    const q = sum?.queries || {}, bad = new Set([...(q.unanswered || []), ...(q.acked || []), ...(q.errors || [])]);
+    return asked.filter((x) => bad.has(x));
+  }
+  // Relevé gardé sur le téléphone, par modèle : ce qui a déjà été posé, ce qui reste en erreur.
+  function checkRecord(prev, { instr, app, asked, failed, now = Date.now() }) {
+    const all = [...new Set([...(prev?.asked || []), ...asked])], again = new Set(asked);
+    const still = (prev?.failed || []).filter((q) => !again.has(q));
+    return { version: instr.version, app, at: now, asked: all, failed: [...new Set([...still, ...failed])] };
+  }
+  // Accord donné une fois : les vérifications suivantes partent seules. Sinon on demande, une fois par version.
+  function checkPrompt({ asked, consent }) {
+    if (consent === true) return 'auto';
+    // Refus explicite (case décochée dans « À propos ») : plus jamais proposé
+    return asked || consent === false ? null : 'ask';
+  }
+  function cleanCheck(c) {
+    if (!c || typeof c !== 'object') return null;
+    return { version: Number.isInteger(c.version) ? c.version : 0, mode: c.mode === 'full' ? 'full' : 'delta', asked: Number.isInteger(c.asked) ? c.asked : 0,
+      failed: (Array.isArray(c.failed) ? c.failed : []).filter(isQuery).slice(0, 300) };
+  }
+
+  /* --- envoi différé : le site ne répond pas, le rapport attend sur le téléphone --- */
+  // Pas de message d'erreur : le rapport est gardé et renvoyé seul, une heure plus tard puis de plus en plus espacé
+  // (au plus un jour), abandonné après 14 jours. 5 rapports en attente au plus (les plus récents). Un rapport que le
+  // site refuse (trop gros, pas un rapport) ne repartira jamais : il est oublié.
+  const HOUR = 3600e3, OUTBOX_MAX = 5, OUTBOX_DAYS = 14;
+  function createOutbox({ store, send, now = Date.now, onSent = () => {}, key = 'outbox' }) {
+    const read = () => { const v = store.get(key, []); return Array.isArray(v) ? v : []; };
+    const write = (v) => { try { store.set(key, v); } catch { /* stockage plein : tant pis pour ce rapport */ } };
+    const refused = (e) => /HTTP (400|413)\b/.test(String(e?.message || e));
+    let busy = false;
+    async function submit(report) {
+      try { return { id: await send(report) }; } catch (e) {
+        if (refused(e)) return { refused: true };
+        write([...read(), { report, at: now(), tries: 0, next: now() + HOUR }].slice(-OUTBOX_MAX));
+        return { queued: true };
+      }
+    }
+    async function flush() {
+      if (busy) return 0;
+      busy = true;
+      let sent = 0;
+      try {
+        for (const item of read()) {
+          const t = now();
+          if (t - item.at > OUTBOX_DAYS * 86400e3) { write(read().filter((x) => x.at !== item.at)); continue; }
+          if (item.next > t) continue;
+          try {
+            const id = await send(item.report);
+            write(read().filter((x) => x.at !== item.at)); sent++;
+            onSent(id, item.report);
+          } catch (e) {
+            const tries = item.tries + 1;
+            write(refused(e) ? read().filter((x) => x.at !== item.at) : read().map((x) => (x.at === item.at ? { ...x, tries, next: t + Math.min(24 * HOUR, HOUR * 2 ** tries) } : x)));
+          }
+        }
+      } finally { busy = false; }
+      return sent;
+    }
+    return { submit, flush, list: read };
+  }
+  // Vérification par paquets de 5 questions : le relevé est enregistré après chaque paquet. Une coupure (téléphone en
+  // veille, Wi-Fi) met en pause ; le paquet perdu est refait à la reprise, automatique au retour de la connexion. Un arrêt
+  // demandé n'est repris que sur demande. ready() : modèle de l'ampli joignable, ou null.
+  function createCheckRunner({ store, probe, ready, failedOf, onFinish, onChange = () => {}, settle = () => new Promise((r) => setTimeout(r, 1200)), chunk = 5, key = 'checkRun', now = Date.now }) {
+    let running = false, stopReq = false;
+    const read = () => store.get(key, null), write = (r) => store.set(key, r);
+    function state() { const run = read(); return { running, run, done: run ? run.asked.length : 0, total: run ? run.asked.length + run.queue.length : 0 }; }
+    async function resume({ auto = false } = {}) {
+      const r = read();
+      if (!r || running || (auto && r.stopped) || ready() !== r.model) return false;
+      running = true; stopReq = false; r.stopped = false; write(r); onChange();
+      try {
+        while (r.queue.length) {
+          if (stopReq) { r.stopped = true; write(r); return false; }
+          if (ready() !== r.model) return false;
+          const part = r.queue.slice(0, chunk), t0 = now();
+          let res = null;
+          try { res = await probe(part); } catch { res = null; }
+          await settle();
+          if (!res || res.complete === false || ready() !== r.model) return false;
+          let failed = [];
+          try { failed = failedOf(part, t0); } catch { failed = []; }
+          r.asked.push(...part); r.failed.push(...failed); r.queue = r.queue.slice(part.length); write(r); onChange();
+        }
+        write(null);
+        await onFinish(r);
+        return true;
+      } finally { running = false; onChange(); }
+    }
+    function start({ model, version, mode, queue }) {
+      if (running) return Promise.resolve(false);
+      write({ model, version, mode, queue: [...new Set(queue)], asked: [], failed: [], startedAt: now(), stopped: false });
+      return resume();
+    }
+    function stop() { if (running) stopReq = true; else { const r = read(); if (r) { r.stopped = true; write(r); onChange(); } } }
+    function cancel() { stopReq = running; write(null); onChange(); }
+    return { state, start, resume, stop, cancel };
+  }
+  // Ce qui est en cours de vérification, pour suivre l'avancement
+  const CHECK_CATEGORIES = [
+    [/^\?(P|V|M|F|S|FL|AP|L|RGD|GAP|GAH|ICA|SUM)$/, 'État général'],
+    [/^\?RG[BCF]/, 'Noms des entrées'],
+    [/CLV$|^\?ILV$/, 'Niveaux des enceintes'],
+    [/^\?(FR|PR|TQ|TN|TC)/, 'Radio'],
+    [/^\?(Z|Y|HZ)/, 'Zones'],
+    [/^\?(BA|TR|TO|AT|AR|PQ|SPK|AST|ILV)/, 'Réglages audio'],
+    [/^\?V[A-Z]/, 'Réglages vidéo'],
+    [/^\?H/, 'HDMI'],
+    [/^\?S[A-Z]/, 'Réglages du système'],
+  ];
+  function checkCategory(q) {
+    const hit = CHECK_CATEGORIES.find(([re]) => re.test(String(q || '')));
+    return hit ? hit[1] : 'Autres réglages';
+  }
+  // Idée ou demande d'évolution : le texte de l'utilisateur, avec la fiche de l'ampli (sans trace ni adresse)
+  function buildRequest(opts = {}) {
+    return { ...buildProfile({ ...opts, works: true }), works: null, request: true, note: String(opts.note || '').slice(0, 2000) };
+  }
+  // Dernière version publiée, lue sur GitHub quand le site ne répond pas : même forme que « latest » du site.
+  function latestFromRelease(rel) {
+    const m = /^v?(\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(rel?.tag_name || '');
+    return m ? { version: m[1] } : null;
+  }
+
+  // D'où vient un récepteur trouvé par la recherche (affiché sous son nom) : une phrase, pas le nom interne
+  const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
+  const foundBy = (source) => FOUND_BY[source] || String(source || '');
+
+  return { createCheckRunner, checkCategory, buildRequest, checkInstruction, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, latestFromRelease, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

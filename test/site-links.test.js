@@ -74,4 +74,127 @@ test('stats: refused without the key, totals per client with it', () => withRedi
   const txt = fakeRes();
   await stats({ query: { key: 'secret', days: '5', format: 'text' } }, txt);
   assert.match(txt.body, /android:old=5/);
+  assert.match(txt.body, /^total 5d {2}total=6 /, 'grand total of launches');
+  assert.match(txt.body, /\n\d{4}-\d\d-\d\d (Mon|Tue|Wed|Thu|Fri|Sat|Sun) {2}total=4 {2}android:old=3 {2}web:1\.4\.0=1\n/, 'weekday and total of each day first');
+}));
+
+test('links: device flags from 1.5.3 are counted per day, per month and as new installs', () => withRedis(() => [], async (calls) => {
+  const d = links.day();
+  await links({ method: 'GET', query: { v: '1.5.3', p: 'android', d: '1', m: '1', n: '1' }, headers: {} }, fakeRes());
+  const keys = calls[0].filter((c) => c[0] === 'HINCRBY').map((c) => c[1]);
+  assert.deepStrictEqual(keys.slice(0, 4), [`opens:${d}`, `devices:${d}`, `devices:${d.slice(0, 7)}`, `installs:${d}`]);
+  await links({ method: 'GET', query: { v: '1.5.3', p: 'android', d: 'x' }, headers: {} }, fakeRes());
+  assert.deepStrictEqual(calls[1].filter((c) => c[0] === 'HINCRBY').map((c) => c[1]), [`opens:${d}`, `hours:${d}`, `countries:${d}`], 'only the value 1 counts');
+}));
+
+test('stats: distinct devices per day and per month next to the launches', () => withRedis((cmds) => cmds.map((c) => {
+  const k = c[1];
+  if (k.startsWith('opens:')) return { result: k === `opens:${links.day()}` ? ['android:1.5.3', '7'] : [] };
+  if (k === `devices:${links.day()}`) return { result: ['android:1.5.3', '3'] };
+  if (k === `devices:${links.day().slice(0, 7)}`) return { result: ['android:1.5.3', '5', 'web:1.5.3', '1'] };
+  if (k === `installs:${links.day()}`) return { result: ['android:1.5.3', '1'] };
+  return { result: [] };
+}), async () => {
+  const res = fakeRes();
+  await stats({ query: { key: 'secret', days: '3' } }, res);
+  const { weekday, ...row } = res.body.rows[0];
+  assert.match(weekday, /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/);
+  assert.deepStrictEqual(row, { day: links.day(), total: 7, devices: 3, installs: 1, counts: { 'android:1.5.3': 7 } });
+  assert.deepStrictEqual(res.body.monthly[0], { month: links.day().slice(0, 7), 'android:1.5.3': 5, 'web:1.5.3': 1 });
+  const txt = fakeRes();
+  await stats({ query: { key: 'secret', days: '3', format: 'text' } }, txt);
+  assert.match(txt.body, /\d{4}-\d\d-\d\d \w{3} {2}total=7 {2}devices=3 {2}installs=1 {2}android:1\.5\.3=7/);
+  assert.match(txt.body, /devices \d{4}-\d\d {2}total=6 {2}android:1\.5\.3=5 {2}web:1\.5\.3=1/);
+}));
+
+test('links: hour (UTC) and country of each launch are counted, never the IP address', () => withRedis(() => [], async (calls) => {
+  const d = links.day();
+  await links({ method: 'GET', query: { v: '1.5.2', p: 'android' }, headers: { 'x-vercel-ip-country': 'FR', 'x-forwarded-for': '1.2.3.4' } }, fakeRes());
+  const cmds = calls[0].filter((c) => c[0] === 'HINCRBY');
+  assert.ok(cmds.some((c) => c[1] === `hours:${d}` && /^\d\d$/.test(c[2])));
+  assert.ok(cmds.some((c) => c[1] === `countries:${d}` && c[2] === 'FR'));
+  assert.ok(!JSON.stringify(calls).includes('1.2.3.4'), 'the IP address is never sent to storage');
+  await links({ method: 'GET', query: { v: '1.5.2', p: 'android' }, headers: { 'x-vercel-ip-country': '<x>' } }, fakeRes());
+  assert.ok(calls[1].some((c) => c[1] === `countries:${d}` && c[2] === 'XX'), 'unknown or malformed country');
+}));
+
+test('stats: countries and a weekday x hour heatmap in the requested time zone', () => withRedis((cmds) => cmds.map((c) => {
+  const k = c[1];
+  if (k === `opens:${links.day()}`) return { result: ['android:1.5.2', '4'] };
+  if (k === `hours:${links.day()}`) return { result: ['20', '3', '07', '1'] };
+  if (k === `countries:${links.day()}`) return { result: ['FR', '3', 'US', '1'] };
+  return { result: [] };
+}), async () => {
+  const res = fakeRes();
+  await stats({ query: { key: 'secret', days: '2', tz: 'UTC' } }, res);
+  assert.deepStrictEqual(res.body.countries, { FR: 3, US: 1 });
+  const wd = (new Date(`${links.day()}T12:00:00Z`).getUTCDay() + 6) % 7;
+  assert.strictEqual(res.body.heatmap[wd][20], 3);
+  assert.strictEqual(res.body.heatmap[wd][7], 1);
+  const paris = fakeRes();
+  await stats({ query: { key: 'secret', days: '2', tz: 'Europe/Paris' } }, paris);
+  assert.strictEqual(paris.body.heatmap.flat().reduce((a, b) => a + b, 0), 4, 'same launches, shifted hours');
+  const bad = fakeRes();
+  await stats({ query: { key: 'secret', days: '2', tz: 'Mars/Olympus' } }, bad);
+  assert.strictEqual(bad.body.tz, 'Europe/Paris', 'unknown zone falls back to Paris');
+  const txt = fakeRes();
+  await stats({ query: { key: 'secret', days: '2', format: 'text', tz: 'UTC' } }, txt);
+  assert.match(txt.body, /countries 2d {2}FR=3 {2}US=1/);
+  assert.match(txt.body, /heatmap \(UTC time, launches per hour\)\n {5}00 {2}02 {2}04/);
+  assert.match(txt.body, /\nMon .*\n.*\nSun .* \d+\n/s);
+}));
+
+test('links: receiver model (compatibility study) counted per day and month, not as a launch', () => withRedis(() => [], async (calls) => {
+  const d = links.day();
+  const res = fakeRes();
+  await links({ method: 'GET', query: { v: '1.5.3', p: 'android', amp: 'VSX-LX303', proto: 'eiscp', d: '1', m: '1' }, headers: {} }, res);
+  assert.strictEqual(res.code, 200);
+  assert.deepStrictEqual(calls[0].filter((c) => c[0] === 'HINCRBY'), [['HINCRBY', `amps:${d}`, 'VSX-LX303 (eiscp)', 1], ['HINCRBY', `amps:${d.slice(0, 7)}`, 'VSX-LX303 (eiscp)', 1]]);
+  await links({ method: 'GET', query: { amp: 'VSX-828', lim: '1', d: '1' }, headers: {} }, fakeRes());
+  assert.deepStrictEqual(calls[1].filter((c) => c[0] === 'HINCRBY').map((c) => c[2]), ['VSX-828 (limited)']);
+  await links({ method: 'GET', query: { amp: '<script>', d: '1' }, headers: {} }, fakeRes());
+  assert.strictEqual(calls.length, 2, 'malformed model: nothing stored');
+}));
+
+test('stats: phones per receiver model and month, most used first', () => withRedis((cmds) => cmds.map((c) => {
+  if (c[1] === `amps:${links.day().slice(0, 7)}`) return { result: ['SC-LX87', '2', 'VSX-921', '5'] };
+  if (c[1] === `opens:${links.day()}`) return { result: ['android:1.5.3', '3'] };
+  return { result: [] };
+}), async () => {
+  const res = fakeRes();
+  await stats({ query: { key: 'secret', days: '2' } }, res);
+  assert.deepStrictEqual(res.body.amps, [{ month: links.day().slice(0, 7), models: { 'SC-LX87': 2, 'VSX-921': 5 } }]);
+  const txt = fakeRes();
+  await stats({ query: { key: 'secret', days: '2', format: 'text' } }, txt);
+  assert.match(txt.body, /amps \d{4}-\d\d {2}total=7 {2}VSX-921=5 {2}SC-LX87=2/);
+}));
+
+test('links: a request without origin (browser tab, crawler) is counted as "direct" but not in the hours and countries of app launches', () => withRedis(() => [{ result: 1 }], async (calls) => {
+  await links({ method: 'GET', query: {}, headers: { 'x-vercel-ip-country': 'US' } }, fakeRes());
+  const keys = calls[0].map((c) => c[1]);
+  assert.ok(keys.includes(`opens:${links.day()}`));
+  assert.ok(!keys.some((k) => k.startsWith('hours:') || k.startsWith('countries:')), keys.join(' '));
+  await links({ method: 'GET', query: { v: '1.5.3', p: 'android' }, headers: { 'x-vercel-ip-country': 'FR' } }, fakeRes());
+  assert.ok(calls[1].some((c) => c[1].startsWith('countries:') && c[2] === 'FR'), 'app launches still are');
+}));
+
+test('client detection: an implausible version number is counted as "old" (bounded number of counters)', () => {
+  assert.strictEqual(links.clientOf({ v: '999.888.777', p: 'android' }, {}), 'android:old');
+  assert.strictEqual(links.clientOf({ v: '12.0.0', p: 'android' }, {}), 'android:old');
+  assert.strictEqual(links.clientOf({ v: '1.5.3', p: 'android' }, {}), 'android:1.5.3');
+  assert.strictEqual(links.clientOf({ v: '2.10.42', p: 'web' }, {}), 'web:2.10.42');
+});
+
+test('stats: the number of days read is capped (one request must stay within the storage time limit)', () => withRedis((cmds) => cmds.map(() => ({ result: [] })), async (calls) => {
+  const res = fakeRes();
+  await stats({ method: 'GET', query: { key: 'secret', days: '400' } }, res);
+  assert.strictEqual(res.code, 200);
+  assert.ok(calls[0].length <= 600, `${calls[0].length} commands in one request`);
+}));
+
+test('stats: the key is accepted in the Authorization header too', () => withRedis((cmds) => cmds.map(() => ({ result: [] })), async () => {
+  const ask = async (req) => { const res = fakeRes(); await stats({ query: {}, ...req }, res); return res.code; };
+  assert.strictEqual(await ask({ headers: { authorization: 'Bearer secret' } }), 200);
+  assert.strictEqual(await ask({ headers: { authorization: 'Bearer nope' } }), 404);
+  assert.strictEqual(await ask({ query: { key: ['secret'] } }), 404);
 }));

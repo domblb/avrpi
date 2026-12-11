@@ -70,6 +70,12 @@ async function uploadReport(report) {
   if (!r.ok || !d.id) throw new Error(`HTTP ${r.status}`);
   return d.id;
 }
+// Site injoignable : le rapport attend sur le téléphone et repart seul (au démarrage, toutes les heures, au retour du
+// réseau), sans message d'erreur. Voir Diag.createOutbox.
+const outbox = Diag.createOutbox({ store, send: uploadReport, onSent: () => store.set('lastReport', Date.now()) });
+setTimeout(() => outbox.flush(), 20000);
+setInterval(() => outbox.flush(), 3600e3);
+window.addEventListener('online', () => outbox.flush());
 
 // Diagnostic complet : relecture de tout l'état ; terminé quand la file d'interrogation est vide depuis un moment.
 async function runProbe(onProgress) {
@@ -126,7 +132,7 @@ function reportDialog() {
   const showCode = (id) => {
     code.innerHTML = ''; code.hidden = false;
     code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }),
-      h('button', { class: 'btn small', type: 'button', text: 'Copier le code', onclick: () => navigator.clipboard?.writeText(id).catch(() => {}) }));
+      h('button', { class: 'btn small', type: 'button', text: 'Copier le code', onclick: () => copyText(id, 'Code copié') }));
   };
   // Le diagnostic n'est fait qu'une fois : un second envoi (ticket après un envoi direct raté…) reprend le même contenu,
   // et un rapport déjà parti n'est pas renvoyé (sentId : son code)
@@ -147,14 +153,19 @@ function reportDialog() {
       const report = collectReport(note.value.trim(), scanned, network);
       // Envoi direct ; aussi avant un ticket, pour qu'il porte le code du rapport, sauf si un envoi a déjà réussi
       // (jamais en démo : le rapport d'un ampli simulé n'intéresse pas l'auteur)
-      let id = null;
-      if (how === 'upload' || (how === 'ticket' && !sentId && !App.demo)) {
-        try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : il reste le ticket et le partage */ }
+      let id = null, queued = false;
+      if (how === 'upload') {
+        const r = await outbox.submit(report);
+        id = r.id || null; queued = !!r.queued;
+        if (id) { sentId = id; showCode(id); }
+      } else if (how === 'ticket' && !sentId && !App.demo) {
+        try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : le fichier est à joindre au ticket */ }
         if (id) { sentId = id; showCode(id); }
       }
       if (how === 'upload') {
         if (id) status.textContent = 'Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.';
-        else { status.textContent = 'Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.'; status.classList.add('err'); }
+        else if (queued) status.textContent = "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.";
+        else { status.textContent = 'Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.'; status.classList.add('err'); }
       } else if (how === 'ticket') {
         const sent = sentId;
         await openTicket(report, sent);
@@ -193,38 +204,56 @@ function openExternal(url) {
   const nat = NATIVE();
   if (nat?.openUrl) nat.openUrl(url); else window.open(url, '_blank', 'noopener');
 }
-const cmpVersion = (a, b) => {
-  const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
-  return 0;
-};
+const cmpVersion = Diag.cmpVersion;
 async function checkUpdate(out) {
   out.textContent = 'Recherche…';
   try {
     const r = await fetch(`https://api.github.com/repos/${APP_INFO.repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!r.ok) throw new Error(r.status === 404 ? 'aucune version publiée' : `HTTP ${r.status}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const rel = await r.json();
     out.innerHTML = '';
     if (cmpVersion(rel.tag_name, APP_INFO.version) <= 0) { out.textContent = `Tu as la dernière version (${APP_INFO.version}).`; return; }
     const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
     out.append(h('span', { text: `Nouvelle version disponible : ${rel.tag_name.replace(/^v/, '')}` }), ' ',
       h('button', { class: 'btn small primary', type: 'button', text: NATIVE() && apk ? 'Télécharger l\'APK' : 'Voir la version', onclick: () => openExternal(NATIVE() && apk ? apk.browser_download_url : rel.html_url) }));
-  } catch (e) { out.textContent = `Recherche impossible : ${e.message}`; }
+  } catch { out.textContent = "Pas de réponse pour l'instant. Réessaie plus tard."; }
 }
 // Bandeau « nouvelle version » : la dernière version est lue sur le site avec le lien de soutien (une seule requête au
 // lancement). « Ignorer » masque le bandeau pour cette version seulement ; la suivante sera de nouveau annoncée.
+// latest.url (facultatif) : où mettre à jour, par exemple la fiche Google Play le jour où l'appli y sera ; sans lui, l'APK
+// de la version sur GitHub.
+// Ce que le site a annoncé (mise à jour, test fermé) : updateBanners (boot.js) décide de l'affichage avec le reste,
+// un seul conseil à la fois (Diag.banners), et le réévalue à chaque changement d'état (démo lancée plus tard…).
+let updateOffered = null, playTestUrl = null;
+const refreshBanners = () => { if (typeof updateBanners === 'function') updateBanners(); };
+const bannerWants = () => ({
+  update: !!updateOffered,
+  // Pas au tout premier lancement : on laisse d'abord découvrir l'appli
+  playTest: !!playTestUrl && !!NATIVE() && !App.demo && !FIRST_RUN && store.get('playTestHidden', null) !== playTestUrl,
+});
 function offerUpdate(latest) {
-  const banner = document.getElementById('updateBanner');
-  if (!banner) return;
-  const v = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(latest?.version || '') ? latest.version : null;
-  if (!v || cmpVersion(v, APP_INFO.version) <= 0 || store.get('updateHidden', null) === v) { banner.hidden = true; return; }
-  const nat = !!NATIVE(), repoUrl = `https://github.com/${APP_INFO.repo}`;
-  document.getElementById('updateText').textContent = `Nouvelle version disponible : ${v}`;
-  const get = document.getElementById('updateGet');
-  get.textContent = nat ? 'Télécharger l\'APK' : 'Voir la version';
-  get.onclick = () => openExternal(nat ? `${repoUrl}/releases/download/v${v}/AVRpi-${v}.apk` : `${repoUrl}/releases/tag/v${v}`);
-  document.getElementById('updateHide').onclick = () => { store.set('updateHidden', v); banner.hidden = true; };
-  banner.hidden = false;
+  if (!document.getElementById('updateBanner')) return;
+  const o = updateOffered = Diag.updateOffer(latest, { current: APP_INFO.version, native: !!NATIVE(), repo: APP_INFO.repo, hidden: store.get('updateHidden', null) });
+  if (o) {
+    document.getElementById('updateText').textContent = `Nouvelle version disponible : ${o.version}`;
+    const get = document.getElementById('updateGet');
+    get.textContent = o.label;
+    get.onclick = () => openExternal(o.url);
+    document.getElementById('updateHide').onclick = () => { store.set('updateHidden', o.version); updateOffered = null; refreshBanners(); };
+  }
+  refreshBanners();
+}
+
+// Bandeau « devenir testeur » (test fermé avant la publication sur Google Play) : affiché seulement quand le site donne
+// l'adresse de la page d'inscription (links.json : playTest.url), sur Android, hors démo, et jamais en même temps qu'un
+// autre conseil (voir bannerWants). Une fois touché ou ignoré, il ne revient pas pour cette adresse.
+function offerPlayTest(playTest) {
+  if (!document.getElementById('playTestBanner')) return;
+  const url = playTestUrl = Diag.trustedLink(playTest?.url, 'playTest');
+  const done = () => { store.set('playTestHidden', url); refreshBanners(); };
+  document.getElementById('playTestGo').onclick = () => { done(); openExternal(url); };
+  document.getElementById('playTestHide').onclick = done;
+  refreshBanners();
 }
 
 // Carte « À propos » des Réglages
@@ -234,18 +263,27 @@ function AboutCard() {
   // Lien de soutien (Ko-fi…) : lu sur le site pour pouvoir en changer sans nouvelle version ; dernier lien connu gardé hors ligne
   const supportBtn = h('button', { class: 'btn primary', type: 'button', hidden: true, onclick: () => { const s = store.get('supportLink', null); if (s?.url) openExternal(s.url); } });
   const showSupport = (s) => {
-    const ok = !!s?.url && /^https:\/\//.test(s.url);
+    const ok = !!Diag.trustedLink(s?.url, 'support');
     supportBtn.hidden = !ok;
     if (ok) supportBtn.innerHTML = `${icon('heart')}<span>${s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet'}</span>`;
   };
   showSupport(store.get('supportLink', null));
-  fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}`, { cache: 'no-cache' }).then((r) => r.json()).then(({ support, latest, confirmed }) => {
+  // Site injoignable : aucun message ; la dernière version est demandée à GitHub, et le site de nouveau quelques heures après
+  const SITE_RETRY_MS = 3 * 3600e3;
+  const latestFromGithub = () => fetch(`https://api.github.com/repos/${APP_INFO.repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null)).then((rel) => { const l = Diag.latestFromRelease(rel); if (l) offerUpdate(l); }).catch(() => {});
+  const contactSite = () => Diag.launchPing(store, FIRST_RUN, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}${q}`, { cache: 'no-cache' })).then((r) => r.json()).then(({ support, latest, confirmed, playTest, check }) => {
+    // Consigne de vérification de compatibilité (voir maybeCheck)
+    // Site sans consigne (ancienne version du site) : vérification complète par défaut ; « check: null » l'arrête
+    store.set('checkInstr', check === undefined ? { version: 1, ask: true, queries: [] } : Diag.checkInstruction(check));
     store.set('supportLink', support?.url ? { url: support.url, name: support.name || '' } : null);
     showSupport(store.get('supportLink', null));
     offerUpdate(latest);
+    offerPlayTest(playTest);
     // Modèles confirmés depuis la sortie de cette version : la découverte guidée ne leur est plus proposée d'office
     if (Array.isArray(confirmed)) { store.set('confirmedModels', confirmed.filter((m) => typeof m === 'string').slice(0, 300)); App.render(); }
-  }).catch(() => { /* hors ligne : on garde le dernier lien connu */ });
+  }).catch(() => { latestFromGithub(); setTimeout(contactSite, SITE_RETRY_MS); });
+  contactSite();
   return h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'À propos' }), h('span', { class: 'badge', text: `v${APP_INFO.version}` })),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
@@ -259,7 +297,11 @@ function AboutCard() {
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: "Pour aider à faire reconnaître ton modèle : teste ses fonctions en deux minutes, ou confirme d'un appui que tout marche." }),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Découverte guidée', onclick: () => guidedDialog() }),
-      h('button', { class: 'btn', type: 'button', text: 'Mon ampli fonctionne', onclick: () => worksDialog() })));
+      h('button', { class: 'btn', type: 'button', text: 'Mon ampli fonctionne', onclick: () => worksDialog() })),
+    (() => {
+      const cb = h('input', { type: 'checkbox', checked: store.get('checkConsent', null) === true, 'aria-label': 'Envoyer automatiquement les vérifications de compatibilité', onchange: () => store.set('checkConsent', cb.checked) });
+      return h('div', { class: 'param' }, h('div', {}, 'Envoyer automatiquement les vérifications de compatibilité', h('small', { text: "Après une mise à jour, l'appli vérifie les commandes de lecture de ton ampli, sans rien y modifier, et envoie le résultat à l'auteur." })), h('label', { class: 'switch' }, cb, h('i')));
+    })());
 }
 // « Mon ampli fonctionne » : envoie la fiche de l'ampli (modèle, fonctions détectées), sans trace ni adresse.
 function worksDialog() {
@@ -268,12 +310,10 @@ function worksDialog() {
   const status = h('p', { class: 'muted msg', text: ok ? '' : "Connecte-toi d'abord à ton ampli." });
   const send = h('button', { class: 'btn primary', type: 'button', text: 'Envoyer', disabled: !ok, onclick: async () => {
     send.disabled = true; status.classList.remove('err');
-    try {
-      await uploadReport(Diag.buildProfile({ ...reportInput(), works: true }));
-      status.textContent = 'Merci ! La fiche de ton ampli a été envoyée.';
-    } catch {
-      status.textContent = "Envoi impossible pour l'instant. Réessaie plus tard."; status.classList.add('err'); send.disabled = false;
-    }
+    const r = await outbox.submit(Diag.buildProfile({ ...reportInput(), works: true }));
+    if (r.id) status.textContent = 'Merci ! La fiche de ton ampli a été envoyée.';
+    else if (r.queued) status.textContent = "Merci ! Le site ne répond pas pour l'instant : la fiche sera envoyée automatiquement plus tard.";
+    else { status.textContent = 'Le site a refusé cette fiche.'; status.classList.add('err'); }
   } });
   d.append(h('h3', { text: 'Mon ampli fonctionne' }),
     h('p', { class: 'muted', style: 'font-size:13px', text: "Envoie à l'auteur le modèle, le firmware et les fonctions détectées de ton ampli, pour compléter la liste des modèles compatibles. Aucune adresse ni donnée personnelle." }),
@@ -288,3 +328,182 @@ function worksDialog() {
 }
 window.journalDialog = journalDialog;
 window.reportDialog = reportDialog;
+
+/* --- vérification de compatibilité --- */
+// Après une mise à jour, ou quand le site publie une nouvelle consigne, une fois l'ampli connecté, allumé et sa lecture
+// initiale finie : toutes les questions de lecture la première fois, ensuite seulement la différence (nouvelles questions
+// et celles restées en erreur). Rien n'est modifié sur l'ampli. Elle avance par paquets (Diag.createCheckRunner) : une
+// coupure la met en pause et elle reprend seule au retour ; « Arrêter » la met en pause jusqu'à « Reprendre ». Accord
+// donné une fois (« Vérifier et envoyer ») : les suivantes partent seules ; révocable dans « À propos ».
+const checkRunner = Diag.createCheckRunner({ store,
+  probe: (queries) => App.api('/api/probe', { queries }),
+  ready: () => (App.status === 'connected' && !App.demo && App.state?.power !== false ? App.state?.model || null : null),
+  failedOf: (part, t0) => Diag.checkFailed(Diag.summarize(App.trace.lines().filter((l) => l.t >= t0)), part),
+  onChange: () => App.emit('check'),
+  onFinish: finishCheck,
+});
+async function finishCheck(r) {
+  store.set(`check:${r.model}`, Diag.checkRecord(store.get(`check:${r.model}`, null), { instr: { version: r.version }, app: APP_INFO.version, asked: r.asked, failed: r.failed }));
+  const res = await outbox.submit(Diag.buildReport({ ...reportInput('', true), check: { version: r.version, mode: r.mode, asked: r.asked.length, failed: r.failed } }));
+  App.toast(res.id ? 'Vérification de compatibilité terminée et envoyée. Merci !' : res.queued ? 'Vérification de compatibilité terminée. Le résultat sera envoyé automatiquement plus tard.' : 'Vérification de compatibilité terminée.');
+}
+// Sans nouvelles du site : dernière consigne connue, sinon une vérification complète par défaut
+const checkInstrNow = () => Diag.checkInstruction(store.get('checkInstr', null)) || (store.get('checkInstr', undefined) === undefined ? Diag.checkInstruction({ version: 1, ask: true }) : null);
+function startCheck(model, plan, instr) {
+  const queue = plan.mode === 'full' ? [...(App.meta.fullQueries || []), ...instr.queries] : plan.queries;
+  if (queue.length) checkRunner.start({ model, version: instr.version, mode: plan.mode, queue });
+}
+// « Vérifier maintenant » (fiche de l'ampli) : la différence s'il y en a une, sinon tout
+function checkNow() {
+  const model = App.state?.model;
+  if (!model) return;
+  const instr = checkInstrNow() || Diag.checkInstruction({ version: 1, ask: true });
+  const plan = Diag.checkPlan({ ...instr, ask: true }, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [] });
+  startCheck(model, plan.mode === 'none' ? { mode: 'full', queries: [] } : plan, instr);
+}
+let checkAsked = false;
+App.on('sync', (s) => { if (s.remaining === 0) setTimeout(maybeCheck, 3000); });
+// Vérification interrompue (coupure, appli en arrière-plan) : reprise dès que l'ampli est de nouveau là et sa lecture
+// finie, sans attendre un événement qui a pu passer pendant que l'appli dormait
+function resumeCheckIfDue() {
+  const run = store.get('checkRun', null);
+  if (!run || run.stopped || checkRunner.state().running || document.hidden) return;
+  if (App.status !== 'connected' || App.demo || App.state?.power !== true || App.state?.model !== run.model || App.lastSync?.remaining > 0) return;
+  checkRunner.resume({ auto: true });
+}
+setInterval(resumeCheckIfDue, 4000);
+document.addEventListener('visibilitychange', () => setTimeout(resumeCheckIfDue, 2500));
+function maybeCheck() {
+  const model = App.state?.model;
+  if (App.demo || App.status !== 'connected' || App.state?.power !== true || !model || checkRunner.state().running) return;
+  const run = store.get('checkRun', null);
+  if (run) { if (run.model === model) checkRunner.resume({ auto: true }); return; }
+  if (checkAsked) return;
+  const instr = checkInstrNow();
+  const plan = Diag.checkPlan(instr, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [] });
+  if (plan.mode === 'none') { checkAsked = true; return; }
+  const askedKey = `checkAsked:${model}:${instr.version}:${APP_INFO.version}`;
+  const how = Diag.checkPrompt({ asked: !!store.get(askedKey, false), consent: store.get('checkConsent', null) });
+  if (!how) { checkAsked = true; return; }
+  if (how === 'auto') { checkAsked = true; startCheck(model, plan, instr); return; }
+  const dlg = $('#dlg');
+  if (dlg.open) return;   // une autre fenêtre est ouverte : proposé de nouveau à la fin de la prochaine lecture
+  checkAsked = true; store.set(askedKey, true);
+  dlg.innerHTML = ''; delete dlg.dataset.sheet;
+  dlg.append(h('h3', { text: 'Vérifier la compatibilité' }),
+    h('p', { class: 'muted', style: 'font-size:13px', text: plan.mode === 'full'
+      ? "Veux-tu vérifier toutes les commandes de lecture de ton ampli ? Cela prend environ deux minutes et ne modifie rien sur l'ampli. Le résultat est envoyé à l'auteur pour améliorer la compatibilité de ton modèle."
+      : "De nouvelles commandes sont à vérifier sur ton ampli. Cela prend quelques secondes et ne modifie rien sur l'ampli. Le résultat est envoyé à l'auteur pour améliorer la compatibilité de ton modèle." }),
+    h('div', { class: 'actions' },
+      h('button', { class: 'btn', type: 'button', text: 'Plus tard', onclick: () => dlg.close() }),
+      h('button', { class: 'btn primary', type: 'button', text: 'Vérifier et envoyer', onclick: () => {
+        store.set('checkConsent', true); dlg.close(); startCheck(model, plan, instr); ampDialog();
+      } })));
+  dlg.onclose = null; dlg.showModal();
+}
+// Avancement dans l'en-tête, quand la fiche est fermée (vérification en arrière-plan)
+const checkChip = $('#checkChip');
+function updateCheckChip() {
+  const s = checkRunner.state(), on = s.running && s.total > 0;
+  checkChip.hidden = !on;
+  if (on) checkChip.textContent = `Vérification ${Math.floor((s.done / s.total) * 100)} %`;
+}
+App.on('check', updateCheckChip);
+
+/* --- fiche de l'ampli : toucher l'en-tête --- */
+// Caractéristiques (modèle, firmware, adresse IP enregistrée, MAC si l'ampli la donne), dernière vérification, vérification
+// en cours (catégorie, avancement, arrêt, reprise, arrière-plan), et les retours : tout marche, une idée, un problème.
+$('#topInfo').onclick = () => ampDialog();
+$('#topInfo').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ampDialog(); } };
+const macText = (m) => { const x = String(m || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); return x.length === 12 ? x.match(/../g).join(':') : ''; };
+let ampRefresh = null, readUi = null;
+App.on('check', () => ampRefresh?.());
+// Avancement de la lecture mis à jour sur place (pas de nouveau rendu : la saisie d'une idée n'est pas interrompue)
+App.on('sync', (s) => {
+  if (!readUi || checkRunner.state().running) return;
+  if (!s.remaining) { readUi = null; ampRefresh?.(); return; }
+  readUi.bar.max = s.total || 1; readUi.bar.value = (s.total || 0) - s.remaining;
+  if (s.next) readUi.cat.textContent = I18N.t(Diag.checkCategory(s.next));
+  readUi.num.textContent = `${(s.total || 0) - s.remaining} / ${s.total || 0}`;
+});
+App.on('status', () => ampRefresh?.());
+function ampDialog() {
+  const d = $('#dlg'); d.innerHTML = ''; d.dataset.sheet = 'amp';
+  const body = h('div', { class: 'amp-sheet' });
+  // L'idée en cours de saisie survit aux mises à jour de l'avancement
+  const idea = h('textarea', { class: 'note', placeholder: 'Une idée, une fonction qui manque ?', 'aria-label': 'Proposer une évolution' });
+  const fill = () => { const typing = document.activeElement === idea; readUi = null; body.innerHTML = ''; body.append(...ampSheet(d, idea)); if (typing) idea.focus(); };
+  ampRefresh = () => { if (d.open && d.dataset.sheet === 'amp') fill(); };
+  fill();
+  d.append(body, h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() })));
+  d.onclose = () => { ampRefresh = null; readUi = null; delete d.dataset.sheet; };
+  if (!d.open) d.showModal();
+}
+function ampSheet(d, idea) {
+  const s = App.state || {}, on = App.status === 'connected', model = s.model || '';
+  const btn = (text, onclick, cls = '') => h('button', { class: `btn small ${cls}`.trim(), type: 'button', text, onclick });
+  const row = (k, v, extra = null) => h('div', { class: 'param' }, h('div', {}, k, extra), h('b', { text: v }));
+  const last = model ? store.get(`check:${model}`, null) : null;
+  const out = [h('h3', { text: model ? `Pioneer ${model}` : 'Récepteur' }),
+    row('Connexion', on ? 'Connecté' : 'Non connecté'),
+    row('Modèle', model || '—'),
+    row('Firmware', s.firmware || '—'),
+    row('Adresse IP', App.demo ? '—' : App.host ? `${App.host}:${App.port}` : '—', h('small', { text: "Enregistrée : l'appli la met à jour seule si ta box en donne une autre à l'ampli." })),
+    row('Adresse MAC', App.demo ? '—' : macText(s.mac) || 'Non communiquée par ce modèle'),
+    row('Dernière vérification', last?.at ? timeFmt(last.at) : 'Jamais',
+      last?.at ? h('small', { text: `${last.asked.length} commandes vérifiées, ${last.failed.length} sans réponse` }) : null)];
+
+  // Lecture des réglages en cours (barre orange de l'en-tête)
+  const sync = App.lastSync;
+  if (on && sync?.remaining > 0 && !checkRunner.state().running) {
+    const done = (sync.total || 0) - sync.remaining;
+    readUi = { bar: h('progress', { max: sync.total || 1, value: done }), cat: h('b', { text: sync.next ? Diag.checkCategory(sync.next) : '' }), num: h('span', { text: `${done} / ${sync.total || 0}` }) };
+    out.push(h('h4', { text: 'Lecture des réglages de l\'ampli' }), readUi.bar,
+      h('p', { class: 'muted', style: 'margin:4px 0;font-size:13px' }, readUi.cat, h('br'), readUi.num),
+      h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure." }));
+  }
+
+  // Vérification de compatibilité
+  out.push(h('h4', { text: 'Vérification de compatibilité' }));
+  const st = checkRunner.state(), run = st.run;
+  if (run) {
+    const bar = h('progress', { max: st.total || 1, value: st.done });
+    out.push(bar, h('p', { class: 'muted', style: 'margin:4px 0;font-size:13px' },
+      h('b', { text: Diag.checkCategory(run.queue[0]) }), h('br'), h('span', { text: `${st.done} / ${st.total}` })));
+    if (run.model !== model) out.push(h('p', { class: 'muted', style: 'font-size:13px', text: "Elle reprendra quand cet ampli sera de nouveau connecté." }));
+    if (st.running) {
+      out.push(h('div', { class: 'row', style: 'flex-wrap:wrap' },
+        btn('Arrêter', () => checkRunner.stop()),
+        btn('Continuer en arrière-plan', () => d.close(), 'primary')));
+    } else {
+      out.push(h('p', { class: 'muted', style: 'font-size:13px', text: run.stopped ? 'Vérification arrêtée.' : "Vérification interrompue : elle reprendra d'elle-même à la prochaine connexion." }),
+        h('div', { class: 'row', style: 'flex-wrap:wrap' },
+          h('button', { class: 'btn small primary', type: 'button', text: 'Reprendre', disabled: !on || run.model !== model, onclick: () => checkRunner.resume() }),
+          btn('Abandonner', () => checkRunner.cancel())));
+    }
+  } else {
+    out.push(h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: App.demo ? 'Indisponible en mode démo.' : "Vérifie les commandes de lecture de ton ampli, sans rien y modifier, et envoie le résultat à l'auteur." }),
+      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', text: 'Vérifier maintenant', disabled: !on || App.demo || s.power === false || !model, onclick: () => checkNow() })));
+  }
+  const waiting = outbox.list().length;
+  if (waiting) out.push(h('p', { class: 'muted', style: 'font-size:13px', text: `Envois en attente : ${waiting}` }));
+
+  // Retours
+  const say = (r, sent, queued) => App.toast(r.id ? sent : r.queued ? queued : 'Envoi refusé par le site.', !r.id && !r.queued);
+  out.push(h('h4', { text: 'Ton avis' }),
+    h('div', { class: 'row', style: 'flex-wrap:wrap' },
+      h('button', { class: 'btn small', type: 'button', text: 'Tout fonctionne', disabled: !on || App.demo || !model, onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        say(await outbox.submit(Diag.buildProfile({ ...reportInput(), works: true })), 'Merci ! La fiche de ton ampli a été envoyée.', "Merci ! Le site ne répond pas pour l'instant : la fiche sera envoyée automatiquement plus tard.");
+      } }),
+      btn('Signaler un problème', () => reportDialog())),
+    idea,
+    h('div', { class: 'row' }, btn('Proposer une évolution', async () => {
+      const note = idea.value.trim();
+      if (!note) { idea.focus(); return; }
+      const r = await outbox.submit(Diag.buildRequest({ ...reportInput(), note }));
+      if (r.id || r.queued) idea.value = '';
+      say(r, 'Merci ! Ta proposition a été envoyée.', "Merci ! Le site ne répond pas pour l'instant : ta proposition sera envoyée automatiquement plus tard.");
+    })));
+  return out;
+}

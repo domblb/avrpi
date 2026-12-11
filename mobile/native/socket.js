@@ -9,16 +9,23 @@ const DEMO_HOST = 'demo.local';
 class NativeSocket extends EventEmitter {
   constructor(plugin, host, port) {
     super();
-    this.plugin = plugin; this.id = null; this.closed = false; this.timer = null;
-    plugin.connect({ host, port, timeout: 5000 }).then(({ id }) => {
-      this.id = id;
-      NativeSocket.all.set(id, this);
-      if (this.closed) return this._release();
-      this.emit('connect');
-    }).catch((e) => { this.emit('error', new Error(e?.message || 'connexion impossible')); this._end(); });
+    this.plugin = plugin; this.id = null; this.closed = false; this.timer = null; this.connectMs = 5000; this.started = false;
+    // La tentative part juste après la création : l'appelant a le temps de donner son délai (setTimeout). Le balayage
+    // du réseau attend 600 ms par adresse ; sans cela chaque adresse muette gardait une tentative native pendant 5 s.
+    queueMicrotask(() => {
+      if (this.closed) return;
+      this.started = true;
+      plugin.connect({ host, port, timeout: this.connectMs }).then(({ id }) => {
+        this.id = id;
+        NativeSocket.all.set(id, this);
+        if (this.closed) return this._release();
+        this.emit('connect');
+      }).catch((e) => { this.emit('error', new Error(e?.message || 'connexion impossible')); this._end(); });
+    });
   }
   setEncoding() {}
   setTimeout(ms) {
+    if (!this.started && ms > 0) this.connectMs = Math.min(ms, 5000);
     clearTimeout(this.timer); this.timer = null;
     if (ms > 0) this.timer = setTimeout(() => this.emit('timeout'), ms);
   }

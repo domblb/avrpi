@@ -102,3 +102,55 @@ test('diagnostic complet : /api/refresh relit tout l\'état en lecture seule', a
   assert.deepEqual(sent.filter((c) => !c.startsWith('?')), []);   // aucune commande d'écriture
   await engine.handle('POST', '/api/demo', { on: false });
 });
+
+// --- Prise native : délai de connexion ---
+test('prise native : le délai de connexion est celui demandé par l\'appelant (balayage du réseau), 5 s au plus', async () => {
+  const calls = [];
+  const plugin = { addListener() {}, connect: (o) => { calls.push(o); return new Promise(() => {}); }, close: async () => {}, write: async () => {} };
+  const create = createSocketFactory(plugin);
+  const a = create('10.0.0.1', 23); a.setTimeout(600);       // balayage : inutile de garder 5 s une tentative que plus personne n'attend
+  const b = create('10.0.0.2', 23); b.setTimeout(15000);     // liaison avec l'ampli
+  const c = create('10.0.0.3', 23);
+  const d = create('10.0.0.4', 23); d.destroy();             // abandonnée aussitôt : aucune tentative
+  await wait(10);
+  assert.deepEqual(calls.map((o) => [o.host, o.timeout]), [['10.0.0.1', 600], ['10.0.0.2', 5000], ['10.0.0.3', 5000]]);
+  [a, b, c].forEach((s) => s.destroy());
+});
+
+// --- Arrière-plan : l'ampli n'accepte qu'un client à la fois ---
+const { createBackground } = require('../mobile/native/background');
+function fakeLink(over = {}) {
+  const calls = [];
+  const avr = { host: '10.0.0.5', port: 8102, proto: null, wanted: true, status: 'connected',
+    disconnect() { calls.push('disconnect'); this.wanted = false; this.status = 'disconnected'; },
+    connect(h, p, proto) { calls.push(`connect ${h}:${p}`); this.wanted = true; }, ...over };
+  return { avr, calls };
+}
+
+test('arrière-plan : la liaison est libérée après le délai, et reprise au retour', async () => {
+  const { avr, calls } = fakeLink();
+  const bg = createBackground({ avr, isDemo: () => false, delay: 20 });
+  bg.hidden(); await wait(50);
+  assert.deepEqual(calls, ['disconnect']);
+  bg.visible();
+  assert.deepEqual(calls, ['disconnect', 'connect 10.0.0.5:8102']);
+});
+
+test('arrière-plan : une liaison perdue qui se retente encore est libérée aussi (elle ne reprend pas l\'ampli, appli cachée)', async () => {
+  const { avr, calls } = fakeLink({ status: 'disconnected' });   // coupure en cours, nouvelles tentatives programmées
+  const bg = createBackground({ avr, isDemo: () => false, delay: 20 });
+  bg.hidden(); await wait(50);
+  assert.deepEqual(calls, ['disconnect']);
+  bg.visible();
+  assert.deepEqual(calls, ['disconnect', 'connect 10.0.0.5:8102']);
+});
+
+test('arrière-plan : rien si l\'appli revient avant le délai, en démo, ou si l\'utilisateur s\'était déconnecté', async () => {
+  const quick = fakeLink(), bq = createBackground({ avr: quick.avr, isDemo: () => false, delay: 40 });
+  bq.hidden(); await wait(10); bq.visible(); await wait(60);
+  const demo = fakeLink(), bd = createBackground({ avr: demo.avr, isDemo: () => true, delay: 20 });
+  bd.hidden(); await wait(50); bd.visible();
+  const off = fakeLink({ wanted: false, status: 'disconnected' }), bo = createBackground({ avr: off.avr, isDemo: () => false, delay: 20 });
+  bo.hidden(); await wait(50); bo.visible();
+  assert.deepEqual([quick.calls, demo.calls, off.calls], [[], [], []]);
+});

@@ -35,7 +35,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--wide); font-stretch: 100%; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img { max-width: 100%; height: auto; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--amber-text); outline-offset: 3px; border-radius: 4px; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--amber); color: var(--amber-ink); padding: 8px 14px; border-radius: 6px; }
 .skip:focus { left: 8px; }
 
@@ -155,6 +155,7 @@ section { scroll-margin-top: 72px; }
 .tier h3 { display: flex; align-items: center; gap: 12px; grid-row: span 2; }
 .tier-models { font-weight: 600; font-stretch: 108%; color: var(--ink); max-width: none; }
 .tier p:not(.tier-models) { color: var(--muted); font-size: .95rem; }
+.tier p.tier-call { color: var(--ink-2); margin-top: .6rem; }
 .dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
 .dot.tested { background: var(--amber); box-shadow: 0 0 10px rgba(255, 171, 46, .7); }
 .dot.partial { border: 2px solid var(--amber); background: linear-gradient(90deg, var(--amber) 50%, transparent 50%); }

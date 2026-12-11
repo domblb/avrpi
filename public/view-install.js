@@ -20,7 +20,7 @@
   /* --- tableaux de lecture : tailles d'enceintes, niveaux MCACC, distances --- */
   const SIZE = { 0: 'Petite', 1: 'Grande', 2: 'Aucune' };
   const BACK = { 0: 'Petites ×2', 1: 'Grande ×1', 2: 'Grandes ×2', 3: 'Aucune', 4: 'Petite ×1' };
-  const SUB = { 0: 'Oui', 1: 'Plus', 2: 'Non' };
+  const SUB = { 0: 'Oui', 1: 'PLUS', 2: 'Non' };   // PLUS : nom du réglage sur l'ampli, pas « davantage »
   const speakerText = (id, v) => (id === '05' ? BACK[v] : id === '06' ? SUB[v] : SIZE[v]) ?? `valeur ${v}`;
   const distText = (raw) => {
     if (!raw) return '—';
@@ -37,7 +37,7 @@
     }
     for (const [mem, chans] of Object.entries(s.mcacc || {})) {
       tables.append(h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: `NIVEAUX MCACC · mémoire M${+mem}` }),
-        h('div', { class: 'chips' }, Object.entries(chans).map(([c, v]) => h('span', { class: 'badge mono', text: `${App.meta.channelNames[c] || c} ${v > 0 ? '+' : ''}${v.toFixed(1)} dB` }))));
+        h('div', { class: 'chips' }, Object.entries(chans).map(([c, v]) => h('span', { class: 'badge mono' }, App.meta.channelNames[c] || c, ` ${v > 0 ? '+' : ''}${v.toFixed(1)} dB`))));
     }
     for (const [mem, chans] of Object.entries(s.distances || {})) {
       tables.append(h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: `DISTANCES · mémoire M${+mem}` }),
@@ -74,7 +74,7 @@
     for (const id of ids) {
       const hid = hidden.has(id);
       inputsBox.append(h('div', { class: 'param' },
-        h('div', {}, h('span', { class: hid ? 'muted' : '', text: s.names[id] }), h('small', { text: `n°${id}${legacy && s.names[id] !== App.meta.inputs[id] && App.meta.inputs[id] ? ` · d'origine : ${App.meta.inputs[id]}` : ''}` })),
+        h('div', {}, h('span', { class: hid ? 'muted' : '', text: s.names[id] }), h('small', { text: legacy && s.names[id] !== App.meta.inputs[id] && App.meta.inputs[id] ? `n°${id} · d'origine : ${App.meta.inputs[id]}` : `n°${id}` })),
         h('div', { class: 'row', style: 'gap:6px' },
           h('button', { class: 'btn small', type: 'button', text: hid ? 'Afficher' : 'Masquer', title: "Masquer l'entrée dans l'appli (l'ampli n'est pas modifié)", onclick: () => {
             const set = new Set(App.hiddenInputs()); if (set.has(id)) set.delete(id); else set.add(id); store.set('hiddenInputs', [...set]); inputsKey = ''; App.render();

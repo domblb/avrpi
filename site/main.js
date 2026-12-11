@@ -159,12 +159,15 @@ setTimeout(boot, 350);
 const tourImg = $('#tourImg');
 const steps = $$('.tour-steps li');
 const src = (name) => `assets/screens/${name}.webp`;
+const wide = matchMedia('(min-width: 901px)');   // mise en page avec le téléphone fixe à côté des étapes
 for (const li of steps) {
   // Mobile : chaque étape a sa propre capture (le téléphone fixe est masqué)
   const img = new Image(983, 2130);
   img.className = 'step-shot'; img.loading = 'lazy'; img.src = src(li.dataset.screen); img.alt = li.dataset.alt;
   li.append(img);
-  new Image().src = src(li.dataset.screen);   // préchargement pour un changement d'écran sans saut
+  // Préchargement pour un changement d'écran sans saut : utile au téléphone fixe seulement. Sur mobile il est masqué,
+  // et les captures de chaque étape se chargent à l'approche (loading=lazy).
+  if (wide.matches) new Image().src = src(li.dataset.screen);
 }
 let current = 'home';
 const io = new IntersectionObserver((entries) => {
@@ -192,7 +195,7 @@ steps.forEach((s) => io.observe(s));
     $$('[data-download]').forEach((a) => { a.href = apk.browser_download_url; });
     const mb = (apk.size / 1048576).toFixed(1);
     $('#dlInfo').textContent = `Version ${rel.tag_name.replace(/^v/, '')}, ${mb} MB, Android 7 or later. Install it straight from the file, no Play Store needed.`;
-  } catch { /* hors ligne ou limite de l'API : les liens mènent à la page des versions */ }
+  } catch { /* hors ligne ou limite de l'API : les liens de la page mènent déjà droit à l'APK annoncé (_links.json) */ }
 })();
 
 /* --- soutien : lien lu dans links.json (le même fichier que l'appli) --- */

@@ -30,9 +30,13 @@ $('#bottomnav').append(moreBtn);
 function openMore() { moreSheet.hidden = false; moreBtn.setAttribute('aria-expanded', 'true'); }
 function closeMore() { moreSheet.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
 moreSheet.addEventListener('click', (e) => { if (e.target === moreSheet) closeMore(); });
+// L'onglet « Plus » est marqué actif quand l'écran affiché est l'un des siens ; tout changement d'écran referme le panneau
+const markMore = (id) => moreBtn.classList.toggle('active', !!id && !PRIMARY.includes(id));
+App.on('view', (id) => { markMore(id); closeMore(); });
+markMore(App.current);
 
 $('#topPower').innerHTML = icon('power'); $('#topMute').innerHTML = icon('mute');
-$('#topPower').onclick = () => App.cmd(App.state?.power ? 'powerOff' : 'powerOn');
+$('#topPower').onclick = () => App.togglePower();
 $('#topMute').onclick = () => App.cmd(App.state?.mute ? 'muteOff' : 'muteOn');
 $('#standbyOn').onclick = () => App.cmd('powerOn');
 $('#shortcutsBtn').innerHTML = `${icon('keyboard')}<span>Raccourcis</span>`;
@@ -66,14 +70,21 @@ $('#limitedHide').onclick = () => { store.set('limitedHidden', [...new Set([...(
 const discoverBanner = $('#discoverBanner'), discoverKey = () => `${App.state?.model || ''}`;
 $('#discoverGo').onclick = () => guidedDialog();
 $('#discoverHide').onclick = () => { store.set('discoverHidden', [...new Set([...(store.get('discoverHidden', []) || []), discoverKey()])].slice(-20)); updateBanners(); };
+// Chaque bandeau dit s'il a quelque chose à montrer ; Diag.banners choisit : l'état toujours, un seul conseil à la fois.
+const BANNERS = { demo: demoBanner, standby: standbyBanner, netStandby: netStandbyBanner, limited: limitedBanner, discover: discoverBanner,
+  update: $('#updateBanner'), playTest: $('#playTestBanner') };
 function updateBanners() {
-  limitedBanner.hidden = !(App.status === 'connected' && App.state?.limited && !(store.get('limitedHidden', []) || []).includes(limitedKey()));
-  const model = App.state?.model;
-  discoverBanner.hidden = !(App.status === 'connected' && !App.demo && model && App.state.power !== false && limitedBanner.hidden
-    && !Guided.isConfirmed(model, store.get('confirmedModels', [])) && !App.guidedFor(model) && !(store.get('discoverHidden', []) || []).includes(model));
-  demoBanner.hidden = !App.demo;
-  standbyBanner.hidden = !(App.status === 'connected' && App.state?.power === false);
-  netStandbyBanner.hidden = !(App.status === 'connected' && App.state?.params?.STJ === 0 && !(store.get('netStandbyHidden', []) || []).includes(netStandbyKey()));
+  const on = App.status === 'connected', model = App.state?.model, hid = (k, key) => (store.get(k, []) || []).includes(key);
+  const show = Diag.banners({
+    demo: !!App.demo,
+    standby: on && App.state?.power === false,
+    limited: on && !!App.state?.limited && !hid('limitedHidden', limitedKey()),
+    netStandby: on && App.state?.params?.STJ === 0 && !hid('netStandbyHidden', netStandbyKey()),
+    discover: on && !App.demo && !!model && App.state.power !== false
+      && !Guided.isConfirmed(model, store.get('confirmedModels', [])) && !App.guidedFor(model) && !hid('discoverHidden', model),
+    ...bannerWants(),
+  });
+  for (const [k, el] of Object.entries(BANNERS)) if (el) el.hidden = !show.includes(k);
 }
 App.on('status', updateBanners);
 const _render = App.render.bind(App);
@@ -151,6 +162,7 @@ let plainTimer = null;
 App.on('status', (d) => {
   const on = d.status === 'connected';
   overlay.hidden = on;
+  $('#app').inert = !on;   // sous l'écran de connexion, plus rien n'est atteignable (clavier, lecteur d'écran)
   clearTimeout(plainTimer);
   retrying = d.retry !== false;
   if (d.host && !d.demo) lastTarget = { host: d.host, port: d.port || null };
@@ -158,6 +170,10 @@ App.on('status', (d) => {
   // Coupure involontaire : l'appli se reconnecte seule ; déconnexion demandée : texte d'accueil
   if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
   if (d.status === 'connecting') { if (connState.hidden) setMsg(`Connexion à ${d.host}…`); else $('#connSub').textContent = `Connexion à ${d.host}…`; }
+  // Ampli qui redémarre son réseau juste après l'allumage : ni alerte ni diagnostic, l'appli retente toutes les 3 s
+  if (d.status === 'disconnected' && d.error && d.host && !d.demo) {
+    if (d.rebooting) { setConnState({ title: 'Le récepteur redémarre son réseau', sub: d.host, advice: "Certains modèles coupent leur réseau une à deux minutes après l'allumage. L'appli se reconnecte seule dès qu'il revient.", raw: d.error }); lostHost = d.host; return; }
+  }
   if (d.status === 'disconnected' && d.error) {
     setMsg('');
     const p = Diag.connectionProblem(d.error), tested = diagFor === d.host && connHelp.childElementCount > 0;
@@ -180,7 +196,9 @@ let reconnectAt = 0;
 function reconnectNow() {
   if (document.hidden || App.status !== 'disconnected' || App.demo || !retrying || !wasConnected || !lastTarget || Date.now() - reconnectAt < 3000) return;
   reconnectAt = Date.now();
-  fetch('/api/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lastTarget) }).catch(() => {});
+  // Nouvelle tentative sur la liaison existante : une connexion neuve effaçait tout ce qui avait été lu et la lecture
+  // repartait du début
+  fetch('/api/reconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
 }
 document.addEventListener('visibilitychange', reconnectNow);
 window.addEventListener('online', reconnectNow);
@@ -196,9 +214,13 @@ App.on('progress', (p) => {
 });
 
 const foundEl = $('#found');
+let shown = new Set();   // récepteurs déjà listés : annoncés dès qu'ils sont trouvés, puis repris dans le résultat final
+App.on('progress', (p) => { if (p.phase === 'found' && p.device) addFound(p.device); });
 function addFound(d) {
+  if (!d?.host || shown.has(d.host)) return;
+  shown.add(d.host);
   const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.port) },
-    h('span', {}, h('b', { text: d.name || d.host }), h('div', { class: 'muted', text: `${d.host}${d.port ? ":" + d.port : ""}${d.port === 60128 ? " · eISCP" : ""} · ${d.source}` })), h('span', { class: 'badge ok', text: 'Se connecter' }));
+    h('span', {}, h('b', { text: d.name || d.host }), h('div', { class: 'muted' }, `${d.host}${d.port ? ":" + d.port : ""}${d.port === 60128 ? " · eISCP" : ""}${d.source ? " · " : ""}`, Diag.foundBy(d.source))), h('span', { class: 'badge ok', text: 'Se connecter' }));
   foundEl.append(h('li', {}, b));
 }
 async function connect(host, port) {
@@ -215,13 +237,13 @@ async function connect(host, port) {
 const scanBtns = [[$('#btnDiscover'), 'Rechercher le récepteur'], [$('#btnRescan'), 'Rechercher sur le réseau']];
 async function discover() {
   for (const [b] of scanBtns) { b.disabled = true; b.textContent = 'Recherche en cours…'; }
-  foundEl.innerHTML = ''; logEl.innerHTML = ''; $('#progressBar').style.width = '0';
+  foundEl.innerHTML = ''; shown = new Set(); logEl.innerHTML = ''; $('#progressBar').style.width = '0';
   $('#progressWrap').hidden = false; $('#progressWrap .bar').classList.add('indet');
   setMsg('');
   try {
-    const { found } = await App.api('/api/discover');
+    const { found, wifiLost } = await App.api('/api/discover');
     $('#progressWrap .bar').classList.remove('indet'); $('#progressBar').style.width = '100%';
-    if (!found.length) { setMsg("Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); plog('Terminé : aucun résultat'); }
+    if (!found.length) { setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); plog('Terminé : aucun résultat'); }
     else {
       plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
       if (found.length === 1) {
@@ -254,6 +276,8 @@ var recentKey = '';   // var : render() peut l'appeler avant cette ligne
 function rememberAvr() {
   const s = App.state;
   if (App.status !== 'connected' || App.demo || !App.host || !s?.model) return;
+  // Modèle d'ampli pour l'étude de compatibilité (une fois par jour et par modèle, voir Diag.ampQuery)
+  Diag.ampPing(store, s, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}${q}`, { cache: 'no-cache' }));
   const d = { host: App.host, port: App.port || null, model: s.model, name: s.friendlyName || '' };
   const key = JSON.stringify(d);
   if (key === recentKey) return;
@@ -298,7 +322,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp') { e.preventDefault(); App.cmd('volumeUp'); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); App.cmd('volumeDown'); }
   else if (e.key === 'm' || e.key === 'M') App.cmd(App.state?.mute ? 'muteOff' : 'muteOn');
-  else if (e.key === 'p' || e.key === 'P') App.cmd(App.state?.power ? 'powerOff' : 'powerOn');
+  else if (e.key === 'p' || e.key === 'P') App.togglePower();
   else if (e.key === '?') showShortcuts();
   else if (/^[1-9]$/.test(e.key)) {
     // Même ordre que le menu, sans les écrans que ce modèle n'a pas
@@ -319,7 +343,8 @@ window.addEventListener('pioneerVolumeKey', (e) => {
 });
 
 connectSSE();
-App.show(store.get('view', 'home') in App.views ? store.get('view', 'home') : 'home');
+// Toujours l'accueil au lancement : c'est là qu'on pilote l'ampli (l'appli rouvrait sur la dernière page vue)
+App.show('home');
 window.syncThemeIcon = syncThemeIcon;
 
 I18N.init();

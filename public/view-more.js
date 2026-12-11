@@ -23,7 +23,11 @@ async function applyPreset(p) {
   if (p.data.volume !== undefined && cur != null && p.data.volume - cur > 20) {
     if (!(await confirmDialog(`Appliquer « ${p.name} » ?`, `Le volume passera de ${App.volText(cur)} à ${App.volText(p.data.volume)} (+${((p.data.volume - cur) / 2).toFixed(0)} dB).`))) return;
   }
-  try { const r = await App.api(`/api/presets/${encodeURIComponent(p.id)}/apply`); App.toast(`« ${p.name} » appliqué (${r.sent.length} commandes)`); } catch { /* toast déjà affiché */ }
+  try {
+    const r = await App.api(`/api/presets/${encodeURIComponent(p.id)}/apply`);
+    if (r.complete === false) App.toast(`« ${p.name} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.`, true);
+    else App.toast(`« ${p.name} » appliqué · commandes envoyées : ${r.sent.length}`);
+  } catch { /* toast déjà affiché */ }
 }
 
 // Ambiance prête à l'emploi (scenes.js) : envoie seulement les réglages que l'ampli connaît et qui diffèrent.
@@ -32,7 +36,7 @@ async function applyScene(sc) {
   const todo = scenePlan(sc).filter((x) => x.from !== x.value);
   if (!todo.length) { App.toast(`« ${sc.name} » est déjà en place`); return; }
   for (const x of todo) await App.set(x.code, x.value);
-  App.toast(`« ${sc.name} » appliqué (${todo.length} commandes)`);
+  App.toast(`« ${sc.name} » appliqué · commandes envoyées : ${todo.length}`);
 }
 
 function presetDialog(existing) {
@@ -118,7 +122,7 @@ function presetDialog(existing) {
 
 (function terminal() {
   const el = h('section', { class: 'view', 'data-view': 'terminal' });
-  const log = h('pre', { id: 'log' }), input = h('input', { placeholder: 'Code brut : ?V   ·   050VL   ·   04FN   ·   ?ILV', autocomplete: 'off', spellcheck: 'false' });
+  const log = h('pre', { id: 'log' }), input = h('input', { placeholder: 'Code brut : ?V   ·   050VL   ·   04FN   ·   ?ILV', 'aria-label': 'Code brut', autocomplete: 'off', spellcheck: 'false' });
   const history = []; let hi = 0;
   const add = (dir, text) => { const d = h('div', { class: dir }, `${dir === 'tx' ? '→' : '←'} ${text}`); log.append(d); while (log.childElementCount > 400) log.firstChild.remove(); if (App.current === 'terminal') log.scrollTop = log.scrollHeight; };
   App.on('log', (l) => add(l.dir, l.text));
@@ -132,12 +136,13 @@ function presetDialog(existing) {
 (function system() {
   const el = h('section', { class: 'view', 'data-view': 'system' });
   const info = h('div', { class: 'stack' });
-  const maxIn = h('input', { type: 'range', min: 60, max: 185, value: 161 }); const maxTxt = h('b');
-  const saveMax = debounce(() => App.api('/api/config', { maxVolume: +maxIn.value }).then(() => App.toast('Limite enregistrée')).catch(() => {}), 400);
-  maxIn.addEventListener('input', () => { rangeFill(maxIn); maxTxt.textContent = App.volText(+maxIn.value); saveMax(); });
+  const maxIn = h('input', { type: 'range', min: 60, max: 185, value: 161, 'aria-label': 'Sécurité volume' }); const maxTxt = h('b');
+  const saveMax = pendingSave((v) => App.api('/api/config', { maxVolume: v }).then(() => App.toast('Limite enregistrée')));
+  const strayMax = grabThumb(maxIn);
+  maxIn.addEventListener('input', () => { if (strayMax()) { rangeFill(maxIn); return; } rangeFill(maxIn); maxTxt.textContent = App.volText(+maxIn.value); saveMax.push(+maxIn.value); });
   const delayIn = h('input', { type: 'range', min: 30, max: 500, step: 10, value: 80, 'aria-label': 'Délai entre commandes' }); const delayTxt = h('b', { class: 'mono', text: '80 ms' });
-  const saveDelay = debounce(() => App.api('/api/config', { commandDelay: +delayIn.value }).then(() => App.toast('Délai enregistré')).catch(() => {}), 400);
-  delayIn.addEventListener('input', () => { rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`; saveDelay(); });
+  const saveDelay = pendingSave((v) => App.api('/api/config', { commandDelay: v }).then(() => App.toast('Délai enregistré')));
+  delayIn.addEventListener('input', () => { rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`; saveDelay.push(+delayIn.value); });
   const mkNum = (label, v, step) => h('input', { type: 'number', value: v, step, 'aria-label': label, title: label, style: 'width:90px' });
   const scMax = mkNum('Valeur maximale', 185, 1), scZero = mkNum('Valeur de 0 dB', 161, 1), scStep = mkNum('dB par pas', 0.5, 0.1);
   const applyScale = () => App.api('/api/config', { volumeScale: { max: +scMax.value, zero: +scZero.value, step: +scStep.value } }).then(() => App.toast('Échelle de volume enregistrée')).catch(() => {});
@@ -157,7 +162,7 @@ function presetDialog(existing) {
   const refreshTheme = () => $$('button', theme).forEach((b) => b.classList.toggle('active', b.dataset.v === store.get('theme', 'dark')));
   el.append(h('div', { class: 'grid g2' },
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Récepteur' })), info,
-      h('div', { class: 'row' }, h('button', { class: 'btn', text: 'Rafraîchir l\'état', onclick: () => App.api('/api/connect', { host: App.host }).catch(() => {}) }), h('button', { class: 'btn danger', text: 'Changer de récepteur', onclick: () => App.api('/api/disconnect') }))),
+      h('div', { class: 'row' }, h('button', { class: 'btn', text: 'Rafraîchir l\'état', onclick: () => App.api('/api/refresh').catch(() => {}) }), h('button', { class: 'btn danger', text: 'Changer de récepteur', onclick: () => App.api('/api/disconnect') }))),
     h('div', { class: 'stack' },
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Sécurité volume' }), maxTxt), maxIn,
         h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.' })),
@@ -190,7 +195,7 @@ function presetDialog(existing) {
     const rows = [['Modèle', s.model || '—'], ['Version', s.firmware || '—'], ['Adresse', `${App.host || '—'}`], ['État', App.status === 'connected' ? 'Connecté' : App.status === 'connecting' ? 'Connexion…' : 'Non connecté'], ['Entrée', App.inputName(s.input)], ['Mode', `${s.mode || '—'} · ${App.modeName(s.mode)}`], ['Entrées détectées', String(App.inputIds().length)], ['Mémoires radio nommées', String(Object.values(s.tuner.names).filter(Boolean).length)]];
     const ik = JSON.stringify(rows);
     if (ik !== infoKey) { infoKey = ik; info.innerHTML = ''; info.append(...rows.map(([k, v]) => row(k, v))); }
-    delayIn.value = App.meta.commandDelay || 80; rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`;
+    if (!saveDelay.busy) { delayIn.value = App.meta.commandDelay || 80; rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`; }
     if (document.activeElement !== scMax && document.activeElement !== scZero && document.activeElement !== scStep) { const sc = App.volScale(); scMax.value = sc.max; scZero.value = sc.zero; scStep.value = sc.step; }
     const zc = App.caps(s);
     zoneScaleRow.hidden = !(zc.zone2 || zc.zone3);
@@ -199,7 +204,7 @@ function presetDialog(existing) {
     keyZoneRow.hidden = kz.length < 2;
     if (kz.join() !== keyZoneKey) { keyZoneKey = kz.join(); keyZone.innerHTML = ''; for (const z of kz) keyZone.add(new Option(z === 'main' ? 'Zone principale' : Zones.def(z).title, z)); }
     keyZone.value = Zones.keyTarget(s, store.get('volumeKeysZone', 'main'));
-    maxIn.value = App.meta.maxVolume; rangeFill(maxIn); maxTxt.textContent = App.volText(App.meta.maxVolume);
+    if (!saveMax.busy) { maxIn.value = App.meta.maxVolume; rangeFill(maxIn); maxTxt.textContent = App.volText(App.meta.maxVolume); }
     $('#learnedList', el).textContent = Object.keys(App.learned).length ? Object.entries(App.learned).map(([k, v]) => `${k} → ${v}`).join('  ·  ') : 'Aucun pour l\'instant';
     refreshTheme();
     $('#demoToggle', el).textContent = App.demo ? 'Quitter la démo' : 'Lancer la démo';
@@ -253,9 +258,7 @@ function backupDialog() {
     h('p', { class: 'muted', style: 'margin-top:0', text: 'Ce texte contient tes presets, la limite de volume et tes préférences. Copie-le pour le garder, ou colle ici une sauvegarde (du PC ou du téléphone) puis « Restaurer ».' }),
     area, file,
     h('div', { class: 'actions', style: 'flex-wrap:wrap' },
-      h('button', { class: 'btn', type: 'button', text: 'Copier', onclick: async () => {
-        try { await navigator.clipboard.writeText(area.value); App.toast('Sauvegarde copiée'); } catch { area.select(); document.execCommand?.('copy'); App.toast('Sauvegarde copiée'); }
-      } }),
+      h('button', { class: 'btn', type: 'button', text: 'Copier', onclick: () => copyText(area.value, 'Sauvegarde copiée') }),
       native ? null : h('button', { class: 'btn', type: 'button', text: 'Télécharger', onclick: () => {
         const a = h('a', { href: URL.createObjectURL(new Blob([area.value], { type: 'application/json' })), download: `avrpi-remote-${new Date().toISOString().slice(0, 10)}.json` });
         document.body.append(a); a.click(); a.remove();

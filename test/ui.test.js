@@ -61,3 +61,17 @@ test('modules sans DOM chargés avant les écrans qui s\'en servent', () => {
   assert.ok(at('scenes.js') >= 0 && at('scenes.js') < at('view-sound.js'));
   assert.ok(at('sections.js') > at('core.js') && at('sections.js') < at('boot.js'));
 });
+
+test('« Rafraîchir l\'état » relit l\'ampli sans se reconnecter (en démo, une reconnexion remplaçait le récepteur simulé par une adresse morte)', () => {
+  const line = read('view-more.js').split('\n').find((l) => l.includes("Rafraîchir l\\'état"));
+  assert.ok(line, 'bouton trouvé');
+  assert.ok(line.includes("'/api/refresh'") && !line.includes('/api/connect'), line.trim().slice(0, 200));
+});
+
+test('signaux de comptage : les écrans passent par Diag.launchPing / Diag.ampPing (noté « fait » seulement une fois reçu)', () => {
+  for (const f of scripts.filter((s) => !/^lang-/.test(s) && s !== 'journal.js')) {
+    assert.doesNotMatch(read(f), /Diag\.(launchFlags|ampQuery)\(/, f);
+  }
+  assert.match(read('diag.js'), /Diag\.launchPing\(store, FIRST_RUN,/);
+  assert.match(read('boot.js'), /Diag\.ampPing\(store, s,/);
+});

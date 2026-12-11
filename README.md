@@ -7,15 +7,18 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
-### 1.5.2 – 9 December 2026
+### 1.5.3 – 11 December 2026
 
-**[Download AVRpi-1.5.2.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.2)
+**[Download AVRpi-1.5.3.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.3)
 
-- **Reports reach the author again.** "Send to the author" and "My amp works" failed on Android; they now go through and give you a report code.
-- **Share by e-mail.** "Share another way" opens a mail already addressed to the author, in English, with the report attached.
-- **SC-LX87 confirmed** by its owner: it joins the receivers confirmed by users.
+- **Finds your receiver when its address changes.** If your router gives it a new IP address, the app looks for it on its own and reconnects.
+- **Faster, sturdier connection.** The app remembers what it read from your receiver: next time it only asks what may have changed. After a Wi-Fi drop, phone sleep or a switch to another app, it picks up where it left off instead of starting over.
+- **Receiver details.** Tap the receiver name at the top: model, firmware, IP and MAC address, last compatibility check, and buttons to say everything works, suggest an improvement or report a problem.
+- **Compatibility check.** After an update, the app can check every read command of your receiver in about a minute and a half, without changing anything on it. You can stop it, resume it or let it run in the background.
+- **No report lost.** If the website doesn't answer, reports wait on the phone and are sent automatically later.
+- **SC-LX58 and VSX-924 confirmed** by their owners. The app always opens on the Home screen.
 
-Earlier versions: **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
+Earlier versions: **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
 
@@ -26,11 +29,11 @@ The app detects each model's features as it connects. This list grows with every
 | Status | Receivers |
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
-| **Confirmed by users** | SC-LX88, SC-LX87 |
+| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924 |
 | **Basic control** (power, volume, mute, inputs, Zone 2) | VSX-828 |
 | **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-527, VSX-827, VSX-528, VSX-529, VSX-829, and the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-824, VSX-1024 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
-| **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
+| **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes. Own one? A report from the app is what unlocks the rest |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.
 
@@ -63,13 +66,17 @@ The app is free and open source. If it's useful to you, you can support its deve
 ## Privacy
 
 The app talks to your receiver on your local network and nothing else, with two exceptions: **Check for updates** asks GitHub
-for the latest release, and at launch the app reads the support link and the latest version number from the website. That request carries the app version and
-platform (Android or web) so launches can be counted per day. No identifier is sent and no IP address is stored.
+for the latest release, and at launch the app reads the support link and the latest version number from the website. That request carries the app version,
+the platform (Android or web) and whether it is the first launch ever, of the day or of the month, so launches and distinct devices can be counted per day,
+with the hour and the country the website works out from the connection. Once a day, when connected, the app also sends the receiver's model, its protocol
+family and whether it is a reduced-command model, to study which receivers are in use and improve their compatibility. No identifier is sent, no IP address
+is stored, and these totals are kept 400 days.
 
-Reports, guided-discovery results and receiver profiles leave your device only when you tap **Send to the author** or **My amp works**. They go to the
-project's website and from there to a private repository that only the author can read, are kept 180 days and carry no identifier; IP and MAC
-addresses are masked before sending, and you can read the content first. **Open a GitHub issue** only fills in a public issue with a short summary:
-nothing is posted until you submit it yourself.
+Reports, guided-discovery results and receiver profiles leave your device only when you send them yourself: **Send to the author**, **My amp works**, the
+guided check or **Open a GitHub issue**. They go to the project's website and from there to a private repository that only the author can read, are kept
+180 days and carry no identifier; IP and MAC addresses are cut short and the receiver's network name is left out before sending, and you can read the
+content first. **Open a GitHub issue** sends the report privately, so that the issue can quote its code, then fills in a public issue with a short
+summary: nothing is posted publicly until you submit it yourself.
 
 ## Run the web version
 
@@ -94,7 +101,7 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Tolerant formats**: variable number of level channels, equaliser bands and inputs; short or long `?AST` answer.
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
 - **Reduced command sets**: some entry-level models (VSX-828 and its sister models from 2012 to 2014) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), lists only the inputs the receiver reports, and sets the volume step by step without ever passing the target or the volume limit (one step is 1 dB on these models). Radio (30 numbered memories), playback keys and the remote's listening-mode keys (each press moves to the next mode) are sent without feedback. Screens that would have no effect are hidden.
-- **eISCP**: 2018+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
+- **eISCP**: 2016+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
 - **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).
 - **Caution**: installation settings (cut-off, surround position, X-curve, speaker configuration, locks) ask for confirmation, and the engine refuses them without `confirm`.

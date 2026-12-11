@@ -74,6 +74,8 @@ test('API : presets, set, levels, solo, plafond de volume', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = (p, b, method = 'POST') => fetch(base + p, { method, body: method === 'GET' ? undefined : JSON.stringify(b || {}) }).then(async (r) => ({ status: r.status, body: await r.json() }));
   try {
+    // Délai court entre commandes : au délai par défaut, la lecture initiale prenait 19 s sur les 20 s accordées
+    await call('/api/config', { commandDelay: 30 });
     await call('/api/connect', { host: '127.0.0.1' });
     await until(() => avr.status === 'connected' && avr.state.eq !== null && avr.state.names['06'] && avr.state.tuner.names.A1);
 

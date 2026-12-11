@@ -17,7 +17,7 @@
   const fmtDb = (v) => `${dbOf(v) > 0 ? '+' : ''}${dbOf(v).toFixed(1)} dB`;
 
   /* --- salle --- */
-  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, class: 'room', role: 'img', 'aria-label': 'Plan de la salle et des enceintes' });
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, class: 'room', role: 'group', 'aria-label': 'Plan de la salle et des enceintes' });
   for (const r of [90, 170, 250]) svg.append(S('circle', { class: 'ring', cx: LISTENER.x, cy: LISTENER.y, r }));
   svg.append(S('text', { x: W / 2, y: 22, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)', style: 'letter-spacing:.2em' }, 'AVANT'));
   svg.append(S('g', { transform: `translate(${LISTENER.x},${LISTENER.y})`, style: 'pointer-events:none' },
@@ -50,6 +50,8 @@
     if (!editLayout) return;
     drag = { c }; svg.setPointerCapture(e.pointerId); e.preventDefault();
   }
+  // Le plan ne retient le doigt que sur ce qui se déplace : le point d'écoute, ou une enceinte en mode disposition
+  grabOnly(svg, (p, e) => !!(e.target?.closest?.('.puck') || (editLayout && e.target?.closest?.('.spk'))));
   puckEl.addEventListener('pointerdown', (e) => { drag = { puck: true }; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
   svg.addEventListener('pointermove', (e) => {
     if (!drag) return;
@@ -190,7 +192,8 @@
     const body = h('tbody');
     for (const ch of Object.keys(DEFAULT_POS)) {
       const l = levelOf(ch);
-      body.append(h('tr', { onclick: () => { selected = ch; update(App.state); } },
+      const pick = () => { selected = ch; update(App.state); };
+      body.append(h('tr', { tabindex: 0, onclick: pick, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } } },
         h('td', {}, h('span', { class: `pill ${isActive(ch) ? 'on' : ''}` }), App.meta.channelNames[ch] || ch),
         h('td', { class: 'muted', text: !a ? '—' : isActive(ch) ? 'actif' : 'inactif' }),
         h('td', { class: 'mono', text: l == null ? '—' : fmtDb(l) })));

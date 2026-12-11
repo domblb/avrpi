@@ -24,7 +24,7 @@
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Android 7.0 or later",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-  "downloadUrl": "https://github.com/domblb/avrpi/releases/latest",
+  "downloadUrl": "https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk",
   "url": "https://avrpi.vercel.app/",
   "image": "https://avrpi.vercel.app/assets/og.png",
   "sameAs": ["https://github.com/domblb/avrpi", "https://ko-fi.com/pioneerremote"]
@@ -43,7 +43,7 @@
 <!-- Dernière version : à mettre à jour à chaque sortie, avec la section « What's new » (un test le vérifie). -->
 <a class="release-bar" href="#whatsnew">
   <span class="release-tag">New</span>
-  <span><strong>AVRpi 1.5.2</strong> Reports reach the author again, share by e-mail, SC-LX87 confirmed</span>
+  <span><strong>AVRpi 1.5.3</strong> Finds your receiver when its address changes, faster connection, receiver details, SC-LX58 and VSX-924 confirmed</span>
   <span class="release-more">What's new</span>
 </a>
 
@@ -56,7 +56,7 @@
     <a href="#specs">Specifications</a>
     <a href="#models">Models</a>
     <a href="#install">Install</a>
-    <a class="dl-link" href="https://github.com/domblb/avrpi/releases/latest" data-download>Download</a>
+    <a class="dl-link" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download</a>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button>
   </nav>
 </header>
@@ -64,7 +64,7 @@
 <main id="main">
   <!-- Façade d'ampli : l'élément marquant de la page. Le bouton tourne au défilement (ou à la main), l'afficheur suit. -->
   <section class="hero" id="top">
-    <div class="fascia" role="img" aria-label="A receiver front panel whose display reads AVRpi">
+    <div class="fascia" role="group" aria-label="A receiver front panel whose display reads AVRpi">
       <div class="fascia-left">
         <span class="led" aria-hidden="true"></span>
         <span class="legend">Network AV receiver remote</span>
@@ -87,9 +87,9 @@
     <div class="hero-body">
       <div class="hero-copy">
         <h1>A proper remote for your Pioneer receiver.</h1>
-        <p class="lede">AVRpi is the iControlAV2 and iControlAV5 alternative for current Android phones. Volume, inputs, listening modes, speaker levels and the setup menus, from your Android phone over your home Wi-Fi. Free and open source, no account, no cloud.</p>
+        <p class="lede">AVRpi is the iControlAV2 and iControlAV5 alternative for current Android phones. Volume, inputs, listening modes, speaker levels and the setup menus, from your Android phone over your home Wi-Fi. Free and open source, no account, nothing personal collected.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/latest" data-download>Download the APK</a>
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download the APK</a>
           <a class="btn" href="https://github.com/domblb/avrpi">Source on GitHub</a>
         </div>
         <p class="fine" id="dlInfo">Android 7 or later. Install it straight from the file, no Play Store needed.</p>
@@ -105,22 +105,26 @@
     <h2 id="newsTitle">What's new</h2>
     <article class="release">
       <header>
-        <h3 class="release-ver">1.5.2</h3>
-        <p class="release-date">Latest version, <time datetime="2026-12-09">9 December 2026</time></p>
+        <h3 class="release-ver">1.5.3</h3>
+        <p class="release-date">Latest version, <time datetime="2026-12-11">11 December 2026</time></p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/latest" data-download>Download</a>
-          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.2">Release notes</a>
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download</a>
+          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.3">Release notes</a>
         </div>
       </header>
       <ul class="release-list">
-        <li><strong>Reports reach the author again.</strong> "Send to the author" and "My amp works" failed on Android; they now go through and give you a report code.</li>
-        <li><strong>Share by e-mail.</strong> "Share another way" opens a mail already addressed to the author, in English, with the report attached.</li>
-        <li><strong>SC-LX87 confirmed</strong> by its owner: it joins the receivers confirmed by users. <a href="#models">See all receivers</a>.</li>
+        <li><strong>Finds your receiver when its address changes.</strong> If your router gives it a new IP address, the app looks for it on its own and reconnects.</li>
+        <li><strong>Faster, sturdier connection.</strong> The app remembers what it read from your receiver: next time it only asks what may have changed. After a Wi-Fi drop, phone sleep or a switch to another app, it picks up where it left off instead of starting over.</li>
+        <li><strong>Receiver details.</strong> Tap the receiver name at the top: model, firmware, IP and MAC address, last compatibility check, and buttons to say everything works, suggest an improvement or report a problem.</li>
+        <li><strong>Compatibility check.</strong> After an update, the app can check every read command of your receiver in about a minute and a half, without changing anything on it. Stop it, resume it or let it run in the background.</li>
+        <li><strong>No report lost.</strong> If this website doesn't answer, reports wait on the phone and are sent automatically later.</li>
+        <li><strong>SC-LX58 and VSX-924 confirmed</strong> by their owners. <a href="#models">See all receivers</a>.</li>
       </ul>
     </article>
     <div class="faq news-older">
       <details>
         <summary>Earlier versions</summary>
+        <p><strong>1.5.2</strong>, 9 December 2026. Reports reach the author again, share by e-mail, SC-LX87 confirmed.</p>
         <p><strong>1.5.1</strong>, 6 December 2026. Entry-level receivers such as the VSX-828 recognised, guided discovery, sound scenes and equaliser curves, a clearer connection screen, sections that explain themselves.</p>
         <p><strong>1.5.0</strong>, 5 December 2026. Zone 2 and Zone 3 on the home screen, phone volume keys per zone, a volume limit that also covers the zones, update notices.</p>
         <p><strong>1.4.0</strong>, 29 November 2026. When the receiver can't be reached, the app tests the control ports and says what to do about it. A banner warns when network standby is off. A port can be forced by typing it after the address.</p>
@@ -193,11 +197,11 @@
     <h2 id="specsTitle">Specifications</h2>
     <dl class="spec-sheet">
       <div><dt>Platform</dt><dd>Android 7.0 or later, phone or tablet. A web version runs on any computer with Node.js.</dd></div>
-      <div><dt>Connection</dt><dd>Local Wi-Fi only, straight to the receiver on port 23 or 8102. No account, no cloud, no tracking.</dd></div>
+      <div><dt>Connection</dt><dd>Local Wi-Fi only, straight to the receiver on port 23 or 8102. No account, no server in between, nothing personal collected.</dd></div>
       <div><dt>Discovery</dt><dd>Finds the receiver by itself (UPnP, then a network scan), or type its IP address.</dd></div>
       <div><dt>Adapts to your model</dt><dd>Reads what the receiver answers and only shows what it can do: zones, tuner, video, channel levels, equaliser.</dd></div>
       <div><dt>Languages</dt><dd>13: English, French, German, Spanish, Italian, Dutch, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean.</dd></div>
-      <div><dt>Demo mode</dt><dd>Six simulated receivers, from a 2011 VSX-521 to an SC-LX79, to try every screen without hardware.</dd></div>
+      <div><dt>Demo mode</dt><dd>Seven simulated receivers, from a 2011 VSX-521 to an SC-LX79, to try every screen without hardware.</dd></div>
       <div><dt>Safety</dt><dd>Volume ceiling, confirmation before installation changes, and the connection is released after a minute in the background so the original remote keeps working.</dd></div>
       <div><dt>Diagnostics</dt><dd>An error log and a one-tap report that reads every setting of your receiver, so support for new models can be added.</dd></div>
       <div><dt>Price</dt><dd>Free. Open-source code on GitHub.</dd></div>
@@ -215,7 +219,7 @@
       </article>
       <article class="tier">
         <h3><span class="dot tested" aria-hidden="true"></span>Confirmed by users</h3>
-        <p class="tier-models">SC-LX88, SC-LX87</p>
+        <p class="tier-models">SC-LX88, SC-LX87, SC-LX58, VSX-924</p>
         <p>Owners of these receivers have reported the app working on them.</p>
       </article>
       <article class="tier">
@@ -230,13 +234,14 @@
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Supported by the protocol</h3>
-        <p class="tier-models">VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX58, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99</p>
+        <p class="tier-models">VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99</p>
         <p>Commands and quirks come from the published protocol and are covered by the demo mode, but haven't been confirmed on each model yet.</p>
       </article>
       <article class="tier">
         <h3><span class="dot experimental" aria-hidden="true"></span>Experimental</h3>
         <p class="tier-models">VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers on the eISCP protocol</p>
         <p>Power, volume, inputs and listening modes work through a translation layer. The deeper settings are still limited.</p>
+        <p class="tier-call"><strong>Own one?</strong> Connect the app, tap <em>Send to the author</em> with <em>Full diagnostic</em> ticked: a single report from your model is what unlocks its other settings.</p>
       </article>
     </div>
     <p class="report-note">Model not listed, or something not right? Open the app, tap the warning icon, tick <em>Full diagnostic</em> and send the report. It reads every setting of your receiver (IP and MAC addresses are masked) and is usually all that's needed to add a model.</p>
@@ -245,7 +250,7 @@
   <section class="install" id="install" aria-labelledby="installTitle">
     <h2 id="installTitle">Install in a minute</h2>
     <ol class="steps">
-      <li><h3>Download</h3><p>On your phone, tap <a href="https://github.com/domblb/avrpi/releases/latest" data-download>Download the APK</a>.</p></li>
+      <li><h3>Download</h3><p>On your phone, tap <a href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download the APK</a>.</p></li>
       <li><h3>Allow the install</h3><p>Open the file. If Android asks, allow installs from this source, then go back.</p></li>
       <li><h3>Connect</h3><p>Tap Install, open the app and let it find your receiver on the Wi-Fi. Updates install over the top and keep your settings.</p></li>
     </ol>
@@ -261,6 +266,12 @@
       <details>
         <summary>Why isn't it on the Play Store?</summary>
         <p>It's a free side project. The Play Store asks new developers for a two-week closed test with a dozen testers before publishing; installing the file directly skips that.</p>
+      </details>
+      <details id="privacy">
+        <summary>Does the app collect any data?</summary>
+        <p>Nothing personal, and no account. When it starts, the app fetches a small file from this website (support link, latest version). The website counts these launches as totals per day: app version, Android or web, hour, country (worked out from the connection, whose address is not stored) and whether it is the phone's first launch ever, of the day or of the month.</p>
+        <p>When the app is connected to a receiver, it also sends the receiver's model once a day, for example "SC-LX87", with its protocol family and whether it is a reduced-command model, to study which receivers are in use and improve their compatibility. Nothing else about the receiver is sent: no address, no serial number, no name.</p>
+        <p>No IP address and no identifier are stored, and these totals are kept 400 days. A diagnostic report leaves your phone only when you send one yourself: <em>Send to the author</em>, <em>My amp works</em>, the guided check, or <em>Open a GitHub issue</em>, which sends the report privately so that the issue can quote its code. In a report, IP and MAC addresses are cut short and the receiver's network name is left out. Reports are kept 180 days.</p>
       </details>
       <details>
         <summary>Is there an iPhone version?</summary>

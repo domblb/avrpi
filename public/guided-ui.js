@@ -4,7 +4,8 @@
 
 // Avis donnés pour le modèle connecté, gardés dans l'appli : ce que le testeur a vu sans effet n'est plus proposé.
 App.guidedFor = (model = App.state?.model) => (model && !App.demo ? (store.get('guided', {}) || {})[model] : null) || null;
-App.guidedVerdict = (id) => App.guidedFor()?.verdicts?.[id] || null;
+// Un résultat sans aucun « oui » (essais faits pendant une coupure, relevé sur un VSX-828) ne masque rien
+App.guidedVerdict = (id) => { const v = App.guidedFor()?.verdicts; return Guided.usable(v) ? v[id] || null : null; };
 
 function guidedDialog() {
   const d = $('#dlg'); d.innerHTML = '';
@@ -90,8 +91,16 @@ function guidedDialog() {
     screen(where, h('p', { text: st.about }), st.optional ? small('Cet essai est facultatif.') : null, status, actions(closeBtn(), skip, go));
   }
 
+  // Essai fait sans connexion, ou resté sans aucune réponse : rien à juger, il se refait quand l'ampli est revenu
+  function offline(i, where, next, text) {
+    screen(where, h('p', { class: 'muted msg err', text }),
+      actions(closeBtn(), btn('Passer', () => next('skipped')), btn('Réessayer', () => stepScreen(i), 'primary')));
+  }
+
   function ask(i, where, r, next) {
     const st = steps[i];
+    if (r.offline || Guided.silent(st.id, r)) return offline(i, where, next, r.offline ? "Pas de connexion avec l'ampli pour l'instant. Attends qu'elle revienne, puis réessaie."
+      : "L'ampli n'a rien répondu pendant cet essai : la connexion est peut-être coupée. Vérifie qu'il est allumé, puis réessaie.");
     const echo = r.echo === true ? "L'ampli a confirmé le changement." : r.echo === false ? "L'ampli n'a rien confirmé." : 'Cet ampli ne confirme pas cette commande : seul ton avis compte.';
     const warn = r.lost ? "L'ampli ne répond plus : rallume-le à la main. Sa veille réseau est sans doute désactivée."
       : r.restored === false ? (st.id === 'volume' ? 'Le volume est resté plus bas qu\'au départ : remonte-le si besoin.' : "L'état de départ n'a pas été retrouvé : vérifie l'ampli avant de continuer.") : '';
@@ -103,7 +112,7 @@ function guidedDialog() {
   function final() {
     const model = App.state?.model, result = Guided.result(results);
     // Sur un ampli à commandes réduites, l'appli ne sait rien de la radio ni des modes : l'avis du testeur décide
-    const removed = !App.demo && !!App.state?.limited && results.some((r) => r.verdict === 'no' && (r.id === 'modes' || r.id === 'radio'));
+    const removed = !App.demo && !!App.state?.limited && Guided.usable(Guided.verdicts(results)) && results.some((r) => r.verdict === 'no' && (r.id === 'modes' || r.id === 'radio'));
     if (model && !App.demo) {
       store.set('guided', { ...(store.get('guided', {}) || {}), [model]: { at: Date.now(), verdicts: Guided.verdicts(results) } });
       App.lastGuided = { model, result };
@@ -124,15 +133,16 @@ function guidedDialog() {
     ticket.hidden = true;
     const send = btn("Envoyer à l'auteur", async () => {
       send.disabled = true; status.classList.remove('err'); status.textContent = 'Préparation du rapport…';
-      let id = null;
-      try { id = await uploadReport(report()); } catch { /* hors ligne ou site indisponible : il reste le ticket */ }
+      const r = await outbox.submit(report());
+      const id = r.id || null;
       if (closed()) return;
       if (id) {
         code.innerHTML = ''; code.hidden = false;
-        code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }), btn('Copier le code', () => navigator.clipboard?.writeText(id).catch(() => {}), 'small'));
+        code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }), btn('Copier le code', () => copyText(id, 'Code copié'), 'small'));
         status.textContent = 'Merci ! Résultat envoyé. Indique ce code si tu écris à l\'auteur.';
         store.set('lastReport', Date.now());
-      } else { status.textContent = 'Envoi direct impossible. Réessaie plus tard ou ouvre un ticket GitHub.'; status.classList.add('err'); send.disabled = false; ticket.hidden = false; }
+      } else if (r.queued) status.textContent = "Merci ! Le site ne répond pas pour l'instant : le résultat sera envoyé automatiquement plus tard.";
+      else { status.textContent = 'Le site a refusé ce résultat. Ouvre plutôt un ticket GitHub.'; status.classList.add('err'); send.disabled = false; ticket.hidden = false; }
     }, 'primary');
     send.hidden = !!App.demo;
     screen([h('span', { text: 'Résultat' }), ' · ', h('b', { text: model || 'Modèle inconnu' })],

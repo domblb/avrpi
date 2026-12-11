@@ -19,3 +19,6 @@ mobile/android/app/src/main/assets/capacitor*.json
 *.aab
 .DS_Store
 .vercel/
+
+# Variables d'environnement (jetons du stockage, clé de lecture du site)
+.env*

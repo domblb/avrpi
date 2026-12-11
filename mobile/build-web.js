@@ -24,5 +24,6 @@ const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8')
   .replace(', viewport-fit=cover', '')
   .replace('<script src="core.js"></script>', '<script src="native.js"></script>\n<script src="core.js"></script>');
 if (!html.includes('native.js')) throw new Error('index.html : balise core.js introuvable');
+if (html.includes('viewport-fit')) throw new Error('index.html : viewport-fit est resté (la balise viewport a changé ?)');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 console.log('www/ prêt :', fs.readdirSync(out).join(', '));

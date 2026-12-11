@@ -1,6 +1,8 @@
 'use strict';
 // Serves /links.json (support link read by the app and the website) and counts app launches.
-// Privacy: one counter per day, app version and platform. No IP address, no identifier, nothing per user.
+// Privacy: counters per day (app version and platform, hour, country). No IP address, no identifier, nothing per user.
+// Devices: from 1.5.3 the app adds d=1 on its first launch of the (UTC) day, m=1 on its first of the month and n=1 on its
+// very first launch. Counting those flags gives distinct devices per day and month, and new installs, still without an id.
 // Storage: Upstash Redis through its REST API (env vars set by the Vercel integration). Without them, nothing is counted.
 const LINKS = require('./_links.json');
 
@@ -23,7 +25,8 @@ const day = (d = new Date()) => d.toISOString().slice(0, 10);
 // 1.3.0 and older are recognised by their origin (the Android WebView is served from https://localhost).
 function clientOf(query, headers) {
   if (query.src === 'site') return null;
-  const v = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(query.v || '') ? query.v : 'old';
+  // A plausible version only: each distinct value becomes a counter, so their number has to stay bounded.
+  const v = /^\d\.\d{1,2}\.\d{1,2}$/.test(query.v || '') ? query.v : 'old';
   if (query.p === 'android' || query.p === 'web') return `${query.p}:${v}`;
   const origin = String(headers.origin || '');
   if (origin === 'https://localhost') return `android:${v}`;
@@ -35,11 +38,31 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'no-store');
   const query = req.query || {};
-  if (req.method === 'GET') {
+  if (req.method === 'GET' && typeof query.amp === 'string') {
+    // Receiver model in use (app 1.5.3+), to study compatibility: not a launch. d=1 / m=1 as for devices, so the counts
+    // are phones per receiver model per day and per month. Nothing else about the receiver is sent.
+    const model = query.amp.trim();
+    if (/^[\w .+\/-]{1,30}$/.test(model)) {
+      const field = `${model}${query.proto === 'eiscp' ? ' (eiscp)' : ''}${query.lim === '1' ? ' (limited)' : ''}`;
+      const d = day(), keep = 400 * 86400, cmds = [];
+      if (query.d === '1') cmds.push(['HINCRBY', `amps:${d}`, field, 1], ['EXPIRE', `amps:${d}`, keep]);
+      if (query.m === '1') cmds.push(['HINCRBY', `amps:${d.slice(0, 7)}`, field, 1], ['EXPIRE', `amps:${d.slice(0, 7)}`, keep]);
+      try { if (cmds.length) await redis(cmds); } catch { /* counting must never break the app */ }
+    }
+  } else if (req.method === 'GET') {
     const client = clientOf(query, req.headers || {});
     if (client) {
-      const key = `opens:${day()}`;
-      try { await redis([['HINCRBY', key, client, 1], ['EXPIRE', key, 400 * 86400]]); } catch { /* counting must never break the app */ }
+      const d = day(), key = `opens:${d}`, keep = 400 * 86400;
+      const cmds = [['HINCRBY', key, client, 1], ['EXPIRE', key, keep]];
+      const flag = (name, k) => { if (query[name] === '1') cmds.push(['HINCRBY', k, client, 1], ['EXPIRE', k, keep]); };
+      flag('d', `devices:${d}`); flag('m', `devices:${d.slice(0, 7)}`); flag('n', `installs:${d}`);
+      // Hour of the launch (UTC) and country Vercel derives from the IP address: two more counters per day. The address
+      // itself is never read nor stored.
+      // App launches only: a browser tab or a crawler ("direct") would blur the picture of when and where the app is used.
+      const hour = new Date().toISOString().slice(11, 13), cc = String(req.headers?.['x-vercel-ip-country'] || '');
+      if (client !== 'direct') cmds.push(['HINCRBY', `hours:${d}`, hour, 1], ['EXPIRE', `hours:${d}`, keep],
+        ['HINCRBY', `countries:${d}`, /^[A-Z]{2}$/.test(cc) ? cc : 'XX', 1], ['EXPIRE', `countries:${d}`, keep]);
+      try { await redis(cmds); } catch { /* counting must never break the app */ }
     }
   }
   res.status(200).json(LINKS);

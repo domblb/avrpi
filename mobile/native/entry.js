@@ -5,8 +5,9 @@ const { Capacitor, registerPlugin } = require('@capacitor/core');
 const { isLocalApi } = require('./route');
 const { Avr } = require('../../lib/avr');
 const { createEngine } = require('../../lib/engine');
-const { createProbes, deviceFromXml, rankPrefixes, CONTROL_PORTS } = require('../../lib/discovery-core');
+const { createProbes, deviceFromXml, rankPrefixes, discoverWith, CONTROL_PORTS } = require('../../lib/discovery-core');
 const { createSocketFactory, startDemo } = require('./socket');
+const { createBackground } = require('./background');
 const { APP_INFO } = require('../../public/version');
 
 const plugin = Capacitor.isNativePlatform() ? registerPlugin('PioneerNet') : null;
@@ -16,29 +17,32 @@ const probes = createProbes(createSocket);
 /* --- stockage : réglages et préréglages dans la WebView --- */
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+// La WebView n'écrit son stockage sur le disque qu'avec retard : si Android ferme l'appli juste après, la lecture gardée
+// était perdue et tout était relu. Elle est donc copiée aussi dans le stockage natif, écrit sur-le-champ.
+let cacheAt = 0;
 const store = {
-  getConfig: () => read('pioneer.config', {}), saveConfig: (c) => write('pioneer.config', c),
+  getConfig: () => read('pioneer.config', {}),
+  saveConfig: (c) => {
+    write('pioneer.config', c);
+    if (c?.cache?.at && c.cache.at !== cacheAt) { cacheAt = c.cache.at; plugin?.saveCache?.({ value: JSON.stringify(c.cache) }).catch(() => {}); }
+  },
   loadPresets: () => { const l = read('pioneer.presets', []); return Array.isArray(l) ? l : []; }, savePresets: (l) => write('pioneer.presets', l),
 };
 
 /* --- découverte : SSDP natif (multicast) puis balayage TCP du sous-réseau --- */
 async function discoverFn({ onProgress = () => {} } = {}) {
-  if (!plugin) return [];
-  onProgress({ phase: 'ssdp', message: 'Recherche UPnP/SSDP (3 s)…' });
-  try {
-    const { responses = [] } = await plugin.ssdp({ timeout: 3000 });
-    const devs = responses.map((r) => deviceFromXml(r.host, r.xml)).filter(Boolean);
-    if (devs.length) { devs.forEach((d) => onProgress({ phase: 'found', device: d, message: `Trouvé par SSDP : ${d.host}` })); return devs; }
-  } catch { /* SSDP indisponible : on balaie */ }
-  onProgress({ phase: 'ssdp', message: 'SSDP : aucune réponse. Balayage du réseau…' });
-  let prefixes = [];
-  try { prefixes = rankPrefixes((await plugin.localAddresses()).addresses.map((a) => a.split('.').slice(0, 3).join('.'))); } catch { /* rien */ }
-  if (!prefixes.length) { onProgress({ phase: 'scan', message: 'Aucun réseau Wi-Fi local détecté. Vérifie le Wi-Fi.' }); return []; }
-  return probes.scan({ prefixes, concurrency: 48, timeout: 800, onProgress });
+  if (!plugin) return { found: [] };
+  return discoverWith({
+    ssdp: async () => ((await plugin.ssdp({ timeout: 3000 })).responses || []).map((r) => deviceFromXml(r.host, r.xml)).filter(Boolean),
+    networks: async () => rankPrefixes((await plugin.localAddresses()).addresses.map((a) => a.split('.').slice(0, 3).join('.'))),
+    scan: (o) => probes.scan(o),
+    scanOpts: { concurrency: 48, timeout: 800, retryTimeout: 2000 },
+    onProgress,
+  });
 }
 
 const avr = new Avr({ createSocket });
-const engine = createEngine({ avr, store, discoverFn, identifyFn: (h) => probes.identify(h, CONTROL_PORTS), diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS), netProbeFn: probes.netProbe, startDemo });
+const engine = createEngine({ avr, store, discoverFn, identifyFn: (h) => probes.identify(h, CONTROL_PORTS), diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS), wakeFn: (h, p) => probes.wake(h, p), idFn: (h, p) => probes.askIdentity(h, p), upnpMacFn: (h) => probes.upnpMac(h), netProbeFn: probes.netProbe, startDemo });
 
 /* --- remplacement du transport HTTP/SSE --- */
 const realFetch = window.fetch.bind(window);
@@ -73,23 +77,19 @@ window.PIONEER_NATIVE = {
 
 /* --- arrière-plan : l'ampli n'accepte qu'un client à la fois. Après une minute en arrière-plan on libère la connexion
    (télécommande d'origine, PC…) ; au retour on se reconnecte, ce qui relit aussi tout l'état. --- */
-let bgTimer = null, released = null;
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    clearTimeout(bgTimer);
-    bgTimer = setTimeout(() => {
-      if (engine.isDemo() || !avr.host || avr.status === 'disconnected') return;
-      released = { host: avr.host, port: avr.port, proto: avr.proto };
-      avr.disconnect();
-    }, 60000);
-  } else {
-    clearTimeout(bgTimer); bgTimer = null;
-    if (released) { const r = released; released = null; avr.connect(r.host, r.port, r.proto); }
-  }
-});
+const background = createBackground({ avr, isDemo: () => engine.isDemo() });
+// Wi-Fi revenu (signalé par Android) : nouvelle tentative de connexion sans attendre
+plugin?.addListener?.('wifiAvailable', () => avr.retryNow());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { engine.flushCache(); background.hidden(); } else background.visible(); });
 
 /* --- reconnexion automatique à l'ampli mémorisé --- */
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  // Copie native plus récente que celle de la WebView (appli fermée avant l'écriture sur disque) : c'est elle qui vaut
+  const saved = await plugin?.loadCache?.().catch(() => null);
+  let k = null;
+  try { k = saved?.value ? JSON.parse(saved.value) : null; } catch { k = null; }
+  const c0 = store.getConfig();
+  if (k?.host && k.host === c0.host && (k.at || 0) > (c0.cache?.at || 0)) write('pioneer.config', { ...c0, cache: k });
   const c = store.getConfig();
   if (c.host && c.port) avr.connect(c.host, c.port, c.proto);
   // Android 16+ : accès au réseau local (permission d'exécution ; ignorée sur les versions antérieures)

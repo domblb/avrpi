@@ -1,5 +1,6 @@
 {
   "support": { "url": "https://ko-fi.com/pioneerremote", "name": "Ko-fi" },
-  "latest": { "version": "1.5.2" },
-  "confirmed": ["VSX-921", "VSX-1021", "SC-LX88", "SC-LX87"]
+  "latest": { "version": "1.5.3" },
+  "check": { "version": 1, "ask": true, "queries": [] },
+  "confirmed": ["VSX-921", "VSX-1021", "SC-LX88", "SC-LX87", "SC-LX58", "VSX-924"]
 }

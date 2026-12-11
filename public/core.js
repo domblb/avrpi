@@ -7,6 +7,22 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('pr:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('pr:' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
+// Tout premier lancement après l'installation : rien d'enregistré par l'appli, toutes versions confondues. Relevé avant que
+// le reste du code n'écrive quoi que ce soit (voir launchFlags).
+const FIRST_RUN = (() => { try { return !Object.keys(localStorage).some((k) => k.startsWith('pr:')); } catch { return false; } })();
+// Jusqu'à la 1.5.2, deux changements rapprochés d'un même réglage masquaient à tort des options valides (voir App.set).
+// Une seule fois, les options masquées sont réaffichées (pas les modes d'écoute, qui ont leur lien « Réafficher ») : une
+// option réellement absente du modèle sera de nouveau détectée à son premier essai.
+(() => {
+  try {
+    if (localStorage.getItem('pr:unsupReset')) return;
+    for (const k of Object.keys(localStorage).filter((x) => x.startsWith('pr:unsup:'))) {
+      const sr = (JSON.parse(localStorage.getItem(k)) || {}).SR;
+      localStorage.setItem(k, JSON.stringify(sr ? { SR: sr } : {}));
+    }
+    localStorage.setItem('pr:unsupReset', '1');
+  } catch { /* stockage indisponible ou entrée illisible : rien à réafficher */ }
+})();
 
 function h(tag, props, ...kids) {
   const el = tag === 'svg' || props?.ns ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
@@ -79,7 +95,15 @@ const App = {
   emit(ev, data) { for (const fn of this.handlers[ev] || []) fn(data); },
 
   toast(msg, err = false) {
-    const t = $('#toast');
+    // Fenêtre ouverte : le message y est placé, sinon il reste sous son voile, assombri et flou. L'élément est gardé :
+    // une fenêtre qui se vide l'emporte hors de la page.
+    const t = this._toast || (this._toast = $('#toast'));
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (t.parentNode !== host) {
+      host.append(t);
+      // La fenêtre se ferme pendant que le message est affiché : il retourne dans la page au lieu de disparaître avec elle
+      if (host !== document.body) host.addEventListener?.('close', () => { if (t.parentNode === host) document.body.append(t); }, { once: true });
+    }
     t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
     clearTimeout(this._tt); this._tt = setTimeout(() => (t.className = ''), err ? 4500 : 2200);
   },
@@ -95,13 +119,21 @@ const App = {
     try {
       const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { data: j });
+      if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { data: j, status: r.status });
       return j;
-    } catch (e) { this.problem({ sev: 'major', title: e.message, raw: path }); throw e; }
+    } catch (e) {
+      // Pas de connexion avec l'ampli : l'écran de connexion le dit déjà ; un message bref, pas une alerte par appui
+      if (e.data?.offline) this.toast(e.message, true); else this.problem({ sev: 'major', title: e.message, raw: path });
+      throw e;
+    }
   },
   cmd(name, arg) { return this.api('/api/cmd', { name, arg }).catch(() => {}); },
   set(code, value, confirm = false) { return this.api('/api/set', { code, value: String(value), confirm }).catch(() => {}); },
   send(cmd) { return this.api('/api/send', { cmd }).catch(() => {}); },
+
+  // La radio ne se pilote que sur l'entrée TUNER (ailleurs l'ampli refuse : « TFI → E02 », relevé sur un VSX-924).
+  // Ampli à commandes réduites ou entrée inconnue : on ne sait pas, rien n'est retiré.
+  onTuner(s = this.state) { return !s || !!s.limited || s.input == null || s.input === '02'; },
 
   // --- capacités : ce que l'ampli a réellement répondu pendant la lecture initiale
   caps(s = this.state) {
@@ -162,6 +194,14 @@ const App = {
   volDb(v) { if (v == null) return null; const sc = this.volScale(); return (v - sc.zero) * sc.step; },
   volText(v) { const d = this.volDb(v); return d == null ? '—' : `${d > 0 ? '+' : ''}${d.toFixed(1)} dB`; },
 
+  // Marche / arrêt. Veille réseau coupée : une fois éteint, l'ampli ne répond plus à l'appli (il faut aller le rallumer),
+  // donc on demande avant ; le bouton est petit et voisin de la sourdine.
+  async togglePower() {
+    if (!this.state?.power) return this.cmd('powerOn');
+    if (this.state.params?.STJ === 0 && !(await confirmDialog('Éteindre le récepteur ?', "Sa veille réseau est désactivée : une fois éteint, il ne répondra plus à l'appli et il faudra le rallumer à la main."))) return undefined;
+    return this.cmd('powerOff');
+  },
+
   // --- vues
   register(id, view) { this.views[id] = view; this.order.push(id); },
   show(id) {
@@ -169,6 +209,7 @@ const App = {
     this.current = id; store.set('view', id);
     for (const [k, v] of Object.entries(this.views)) v.el.classList.toggle('active', k === id);
     $$('.navbtn').forEach((b) => b.classList.toggle('active', b.dataset.view === id));
+    this.emit('view', id);
     this.views[id].onShow?.();
     Sections.adopt(this.views[id].el);
     this.render();
@@ -195,6 +236,9 @@ const App = {
       : s?.power === false ? ['En veille'] : [this.inputName(s?.input), ' · ', this.modeName(s?.mode)]);
     if (on && this.host) $('#deviceSub').title = `${this.host}${s?.firmware ? ' · v' + s.firmware : ''}`;
     for (const [id, v] of Object.entries(this.views)) if (v.available) { const ok = !s || v.available(s); $$(`.navbtn[data-view=${id}]`).forEach((b) => { b.hidden = !ok; }); }
+    // L'écran affiché n'existe plus pour ce récepteur (profil de démo changé, ampli à commandes réduites) : accueil
+    const cur = this.views[this.current];
+    if (s && cur?.available && !cur.available(s) && this.views.home && this.current !== 'home') this.show('home');
     const p = $('#topPower'), m = $('#topMute');
     p.classList.toggle('on', !!s?.power); m.classList.toggle('on', !!s?.mute);
     p.disabled = m.disabled = !on;
@@ -220,7 +264,7 @@ function connectSSE() {
   const es = new EventSource('/events');
   es.addEventListener('init', (e) => {
     const d = JSON.parse(e.data);
-    Object.assign(App.meta, { inputs: d.inputs, modes: d.modes, modeRules: d.modeRules, mediaSources: d.mediaSources || {}, params: d.params, channels: d.channels, inputChannels: d.inputChannels, channelNames: d.channelNames, eqBands: d.eqBands, eqRange: d.eqRange, maxVolume: d.maxVolume, zoneMaxVolume: d.zoneMaxVolume ?? 81, volumeScale: d.volumeScale, zoneScale: d.zoneScale, commandDelay: d.commandDelay, presets: d.presets, videoHelp: d.videoHelp, glossary: d.glossary });
+    Object.assign(App.meta, { inputs: d.inputs, modes: d.modes, modeRules: d.modeRules, mediaSources: d.mediaSources || {}, params: d.params, channels: d.channels, inputChannels: d.inputChannels, channelNames: d.channelNames, eqBands: d.eqBands, eqRange: d.eqRange, maxVolume: d.maxVolume, zoneMaxVolume: d.zoneMaxVolume ?? 81, volumeScale: d.volumeScale, zoneScale: d.zoneScale, commandDelay: d.commandDelay, presets: d.presets, videoHelp: d.videoHelp, glossary: d.glossary, queries: d.queries || [], fullQueries: d.fullQueries || [] });
     App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.demoProfiles = d.demoProfiles || App.demoProfiles; App.state = d.state;
     App.emit('meta'); App.emit('status', d); App.render();
   });
@@ -232,6 +276,8 @@ function connectSSE() {
   es.addEventListener('presets', (e) => { App.meta.presets = JSON.parse(e.data); App.emit('presets'); App.render(); });
   es.addEventListener('config', (e) => { Object.assign(App.meta, JSON.parse(e.data)); App.emit('config'); App.render(); });
   es.addEventListener('log', (e) => App.emit('log', JSON.parse(e.data)));
+  // Ampli retrouvé par sa MAC à une nouvelle adresse IP : l'appli s'y est reconnectée seule
+  es.addEventListener('relocated', (e) => { const d = JSON.parse(e.data); App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.to}`); });
   es.addEventListener('rejected', (e) => {
     const r = JSON.parse(e.data);
     // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 ») : retenu pour ce modèle, il disparaît de la liste
@@ -246,7 +292,8 @@ function connectSSE() {
     }
     const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
     if (def) (App.rejected ||= {})[code2] = Date.now();
-    App.problem(Diag.rejectedEntry(r, def?.label));
+    const what = Diag.rejectedWhat(r, App.meta);
+    if (!what.skip) App.problem(Diag.rejectedEntry(r, what.label));
   });
   es.onerror = () => { App.status = 'disconnected'; App.emit('status', { status: 'disconnected', error: 'serveur local injoignable' }); App.render(); };
 }
@@ -261,6 +308,67 @@ function throttle(fn, ms) {
   };
 }
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+// Curseur de réglage enregistré après un court délai : la valeur envoyée est celle du dernier geste (pas celle du curseur
+// au moment de l'envoi, qu'un rafraîchissement d'état a pu remettre à l'ancienne : la limite de volume « enregistrée »
+// était alors l'ancienne), et « busy » dit de ne pas replacer le curseur tant que l'enregistrement n'est pas fait.
+function pendingSave(save, ms = 400) {
+  let t = null, busy = false;
+  return {
+    get busy() { return busy; },
+    push(v) { busy = true; clearTimeout(t); t = setTimeout(() => Promise.resolve().then(() => save(v)).catch(() => {}).then(() => { busy = false; }), ms); },
+  };
+}
+// Zone graphique (molette de volume, plan de la salle, courbes) : elle ne retient le doigt que s'il part d'une commande ;
+// ailleurs le geste fait défiler la page, au lieu de ne rien faire sur toute la surface du dessin.
+// hit(point, événement) dit si l'appui tombe sur une commande.
+function grabOnly(el, hit) {
+  el.style.touchAction = 'pan-y';
+  el.addEventListener('touchstart', (e) => { const p = e.touches?.[0]; if (p && e.touches.length === 1 && hit(p, e)) e.preventDefault(); }, { passive: false });
+}
+// Curseur sensible (volume d'une zone, limite de sécurité) : il ne bouge que si on saisit son bouton. Un simple appui
+// ailleurs sur la piste le ferait sauter d'un coup à cet endroit, jusqu'au maximum ; le clavier reste libre.
+// Renvoie une fonction à appeler dans « input » : true si le geste est parti hors du bouton (valeur remise, rien à envoyer).
+function grabThumb(input) {
+  let before = null, off = false;
+  input.addEventListener('pointerdown', (e) => {
+    const r = input.getBoundingClientRect(), min = +input.min || 0, max = +input.max || 100;
+    const frac = max > min ? (+input.value - min) / (max - min) : 0;
+    before = input.value; off = Math.abs(e.clientX - (r.left + 10 + frac * (r.width - 20))) > 28;   // bouton de 20 px
+  });
+  const end = () => { off = false; before = null; };
+  input.addEventListener('pointerup', end); input.addEventListener('pointercancel', end);
+  return () => { if (!off) return false; input.value = before; return true; };
+}
+// Un appui = une commande ; maintenu, la commande se répète (volume, flèches de la télécommande).
+// Un lecteur d'écran (TalkBack) n'envoie qu'un « clic », sans doigt posé : il vaut un appui. Le clic qui suit un vrai
+// appui, au doigt ou au clavier, est ignoré : la commande partirait deux fois.
+function holdRepeat(btn, name) {
+  let t1, t2, handled = 0;
+  const mark = () => { handled = Date.now(); };
+  const stop = () => { clearTimeout(t1); clearInterval(t2); mark(); };
+  const isKey = (e) => e.key === 'Enter' || e.key === ' ';
+  btn.addEventListener('pointerdown', (e) => { if (e.button) return; mark(); App.cmd(name); t1 = setTimeout(() => { t2 = setInterval(() => App.cmd(name), 160); }, 450); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
+  btn.addEventListener('keydown', (e) => { if (isKey(e)) { e.preventDefault(); mark(); App.cmd(name); } });
+  btn.addEventListener('keyup', (e) => { if (isKey(e)) mark(); });
+  btn.addEventListener('click', () => { if (Date.now() - handled > 400) App.cmd(name); });
+  return btn;
+}
+// Copie un texte et le confirme par un message : sans lui, rien ne dit que le bouton a fait quelque chose. Le
+// presse-papiers moderne n'existe pas sur une adresse http du réseau local, et peut être refusé : repli sur
+// l'ancienne méthode (zone de texte sélectionnée puis « copier »).
+async function copyText(text, okMsg) {
+  let ok = false;
+  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch { ok = false; }
+  if (!ok) try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    (document.querySelector('dialog[open]') || document.body).append(ta);
+    ta.select(); ok = !!document.execCommand?.('copy'); ta.remove();
+  } catch { ok = false; }
+  if (ok) App.toast(okMsg); else App.toast('Copie impossible : sélectionne le texte et copie-le à la main', true);
+  return ok;
+}
 // Bouton « i » qui déplie une explication sous le libellé d'un réglage.
 function InfoToggle(text) {
   const box = h('div', { class: 'info-box', text, hidden: true });
@@ -390,11 +498,16 @@ function ParamRow(code, { compact = false } = {}) {
 App.markWrite = function markWrite() { this.lastWrite = Date.now(); };
 const _origSet = App.set, _origCmd = App.cmd;
 // Après une écriture, l'ampli renvoie la valeur réellement appliquée : si elle diffère, il a refusé (mode/source incompatible).
+// Seule la dernière écriture d'un réglage est jugée : une écriture plus récente du même réglage (autre option tapée
+// aussitôt, curseur qu'on déplace) rend la comparaison fausse. Elle faisait croire à un refus, masquait des options
+// valides pour le modèle et annulait le choix de l'utilisateur.
 App.set = function set(code, value, confirm) {
   this.markWrite();
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
+  const seq = (this.setSeq ||= {}), mine = seq[code] = (seq[code] || 0) + 1;
   if (def && !def.writeOnly && !def.readOnly) {
     setTimeout(() => {
+      if (seq[code] !== mine) return;
       const now = this.state?.params?.[code];
       if (now !== undefined && now !== +value && !(Date.now() - (this.rejected?.[code] || 0) < 3000)) {
         const o = def.options?.[now];
@@ -404,10 +517,11 @@ App.set = function set(code, value, confirm) {
           this.markUnsupported(code, +value);
           _origSet.call(this, code, before, confirm);   // on annule ce changement non demandé
           this.problem({ title: `« ${def.label} : ${def.options[value] ?? value} » n'existe pas sur ce modèle (l'ampli est passé à ${o ?? now})`, advice: 'Cette option est désormais masquée pour ce modèle.', raw: `${code} ${value} → ${now}` });
-        } else this.problem({ title: `« ${def.label} » refusé par l'ampli${o ? ` (reste sur ${o})` : ''} : indisponible avec la source ou le mode d'écoute actuels`, advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: `${code} ${value} → ${now}` });
+        } else this.problem({ title: o ? `« ${def.label} » refusé par l'ampli (reste sur ${o}) : indisponible avec la source ou le mode d'écoute actuels`
+          : `« ${def.label} » refusé par l'ampli : indisponible avec la source ou le mode d'écoute actuels`, advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: `${code} ${value} → ${now}` });
         this.render();
       }
-    }, 1800);
+    }, Math.max(1800, 3 * (this.meta.commandDelay || 0) + 600));   // ampli lent : la consigne puis sa relecture attendent chacune un délai
   }
   return r;
 };

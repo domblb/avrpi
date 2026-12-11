@@ -39,7 +39,7 @@
       modesBox.append(h('details', { open: open || !!q || shown.includes(cur) }, h('summary', { class: 'muted', text: `${name} (${shown.length})` }),
         h('div', { class: 'chips', style: 'margin:8px 0 12px' }, shown.map((id) => h('button', {
           class: `chip ${id === cur ? 'active' : ''} ${na(id) ? 'na' : ''}`,
-          title: `SR${id}${na(id) ? ' · non disponible avec cette source' : ''}`,
+          title: na(id) ? `SR${id} · non disponible avec cette source` : `SR${id}`,
           text: App.modeName(id), onclick: () => App.cmd('modeSet', id) })))));
     }
     const rest = all.filter((id) => !used.has(id));
@@ -98,7 +98,7 @@
   const curves = CurvesCard();
 
   /* --- tonalité --- */
-  const toneSw = h('input', { type: 'checkbox', onchange: () => App.cmd(toneSw.checked ? 'toneOn' : 'toneOff') });
+  const toneSw = h('input', { type: 'checkbox', 'aria-label': 'Tonalité', onchange: () => App.cmd(toneSw.checked ? 'toneOn' : 'toneOff') });
   const mkTone = (label, name) => {
     const r = h('input', { type: 'range', min: -6, max: 6, step: 1, value: 0, 'aria-label': label }); const v = h('b', { text: '—' });
     let drag = false; const send = throttle((n) => App.cmd(name, n), 120);

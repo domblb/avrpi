@@ -7,7 +7,7 @@ const SIGNALS = ['ANALOG', 'ANALOG', 'ANALOG', 'PCM', 'PCM', 'DOLBY DIGITAL', 'D
   'DSD', 'Dolby Atmos', 'Dolby Atmos (DD+)', 'Dolby Atmos (TrueHD)'];
 // Fichiers et services réseau (codes 64 à 72, modèles récents)
 Object.assign(SIGNALS, { 64: 'MP3', 65: 'WAV', 66: 'WMA', 67: 'MPEG-4 AAC', 68: 'FLAC', 69: 'ALAC', 70: 'AIFF', 71: 'DSD (USB-DAC)', 72: 'Spotify' });
-const FREQS = { 0: '32 kHz', 1: '44,1 kHz', 2: '48 kHz', 3: '88,2 kHz', 4: '96 kHz', 5: '176,4 kHz', 6: '192 kHz', 32: '2,8 MHz', 33: '5,6 MHz' };
+const FREQS = { 0: '32 kHz', 1: '44.1 kHz', 2: '48 kHz', 3: '88.2 kHz', 4: '96 kHz', 5: '176.4 kHz', 6: '192 kHz', 32: '2.8 MHz', 33: '5.6 MHz' };   // point décimal, comme les dB et l'afficheur de l'ampli
 const PQLS = { 1: 'PQLS 2ch', 2: 'PQLS Multi Surround', 3: 'PQLS Bitstream' };   // noms de Pioneer, comme les signaux
 const signalText = (a) => {
   if (!a) return '—';
@@ -28,15 +28,6 @@ function inputIcon(name) {
 }
 // Entrées proposées pour une zone : celles du récepteur que la zone accepte (toutes si aucune ne correspond)
 const zoneInputs = (zid) => { const all = App.inputIds(), ok = all.filter((id) => Zones.SOURCES[zid].includes(id)); return ok.length ? ok : all; };
-// Un appui = une commande ; maintenu, la commande se répète (volume).
-function holdRepeat(btn, name) {
-  let t1, t2;
-  const stop = () => { clearTimeout(t1); clearInterval(t2); };
-  btn.addEventListener('pointerdown', (e) => { if (e.button) return; App.cmd(name); t1 = setTimeout(() => { t2 = setInterval(() => App.cmd(name), 160); }, 450); });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
-  btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) App.cmd(name); else App.cmd(name); } });
-  return btn;
-}
 
 /* ---------- Cadran de volume ---------- */
 function VolumeDial(onChange) {
@@ -73,11 +64,16 @@ function VolumeDial(onChange) {
     if (a > SWEEP) a = a > SWEEP + (360 - SWEEP) / 2 ? 0 : SWEEP;
     return clamp(Math.round((a / SWEEP) * MAXf()), 0, Math.min(max, MAXf()));
   }
-  svg.addEventListener('pointerdown', (e) => {
-    // On ne démarre qu'en saisissant le bouton : évite un saut brutal de volume sur un simple clic.
+  // On ne démarre qu'en saisissant le bouton : évite un saut brutal de volume sur un simple clic. Ailleurs sur la
+  // molette, le doigt fait défiler la page (voir grabOnly).
+  const onKnob = (p) => {
+    if (!known) return false;
     const r = svg.getBoundingClientRect(), [kx, ky] = pt(ang(value));
-    const d = Math.hypot(((e.clientX - r.left) / r.width) * 200 - kx, ((e.clientY - r.top) / r.height) * 200 - ky);
-    if (d > 24 || !known) return;
+    return Math.hypot(((p.clientX - r.left) / r.width) * 200 - kx, ((p.clientY - r.top) / r.height) * 200 - ky) <= 24;
+  };
+  grabOnly(svg, onKnob);
+  svg.addEventListener('pointerdown', (e) => {
+    if (!onKnob(e)) return;
     dragging = true; svg.setPointerCapture(e.pointerId); e.preventDefault();
   });
   svg.addEventListener('pointermove', (e) => { if (!dragging) return; value = fromEvent(e); draw(); send(value); });
@@ -243,7 +239,8 @@ function ZoneQuickCard(z) {
     const sel = h('select', { 'aria-label': `Entrée ${z.title}`, onchange: (e) => App.cmd(z.input, e.target.value) });
     let dragging = false, selKey = '';
     const sendVol = throttle((v) => App.cmd(z.vol, v), 120);
-    vol.addEventListener('input', () => { dragging = true; const cap = Zones.ceiling(App.meta); if (+vol.value > cap) vol.value = cap; rangeFill(vol); volTxt.textContent = App.zoneText(+vol.value); sendVol(+vol.value); });
+    const stray = grabThumb(vol);
+    vol.addEventListener('input', () => { if (stray()) { rangeFill(vol); return; } dragging = true; const cap = Zones.ceiling(App.meta); if (+vol.value > cap) vol.value = cap; rangeFill(vol); volTxt.textContent = App.zoneText(+vol.value); sendVol(+vol.value); });
     vol.addEventListener('change', () => { dragging = false; });
     // Tonalité de la zone 2 (modèles récents seulement)
     const tone = z.id === 'z2' ? (() => {
@@ -311,23 +308,32 @@ function ZoneQuickCard(z) {
   };
   // Ampli à commandes réduites : l'écran reste proposé, mais rien ne revient de l'ampli
   const blind = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px', text: "Cet ampli n'indique ni la fréquence ni la mémoire en cours. Les commandes partent sans confirmation." });
+  // Commandes que l'ampli refuse hors de l'entrée TUNER : inactives tant qu'il n'y est pas, le bouton d'accès mis en avant
+  const toTuner = h('button', { class: 'btn small', type: 'button', text: 'Passer sur TUNER', onclick: () => App.cmd('inputSet', '02') });
+  const stepBtn = (text, name) => h('button', { class: 'btn', type: 'button', text, onclick: () => App.cmd(name) });
+  const freqDown = stepBtn('◀ Fréq', 'tunerFreqDown'), freqUp = stepBtn('Fréq ▶', 'tunerFreqUp'), presetDown = stepBtn('◀ Preset', 'tunerPresetDown'), presetUp = stepBtn('Preset ▶', 'tunerPresetUp');
+  const goBtn = h('button', { class: 'btn', text: 'Aller à' });
+  const tunerOnly = [...$$('button', band), freqDown, freqUp, direct, goBtn, presetDown, presetUp];
   const namesNote = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Les noms viennent du récepteur. Pour mémoriser une station, utilise la face avant ou la télécommande.' });
   el.append(h('div', { class: 'grid g2' },
     h('div', { class: 'card' },
-      h('header', {}, h('h2', { text: 'Tuner' }), h('button', { class: 'btn small', type: 'button', text: 'Passer sur TUNER', onclick: () => App.cmd('inputSet', '02') })),
+      h('header', {}, h('h2', { text: 'Tuner' }), toTuner),
       blind, freq,
       h('div', { class: 'row', style: 'justify-content:center' }, band),
       h('div', { class: 'row', style: 'justify-content:center' },
-        h('button', { class: 'btn', type: 'button', text: '◀ Fréq', onclick: () => App.cmd('tunerFreqDown') }), h('button', { class: 'btn', type: 'button', text: 'Fréq ▶', onclick: () => App.cmd('tunerFreqUp') })),
-      h('form', { class: 'row', onsubmit: go }, direct, h('button', { class: 'btn', text: 'Aller à' })),
+        freqDown, freqUp),
+      h('form', { class: 'row', onsubmit: go }, direct, goBtn),
       h('div', { class: 'row', style: 'justify-content:center' },
-        h('button', { class: 'btn', type: 'button', text: '◀ Preset', onclick: () => App.cmd('tunerPresetDown') }), h('span', {}, 'Preset ', presetTxt), h('button', { class: 'btn', type: 'button', text: 'Preset ▶', onclick: () => App.cmd('tunerPresetUp') }))),
+        presetDown, h('span', {}, 'Preset ', presetTxt), presetUp)),
     h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Mémoires' }), seg), grid, namesNote)));
   let gridKey = '';
   function update(s) {
     if (!s) return;
     blind.hidden = !s.limited;
     seg.hidden = namesNote.hidden = !!s.limited;
+    const away = !App.onTuner(s);
+    for (const c of tunerOnly) c.disabled = away;
+    toTuner.classList.toggle('primary', away);
     freq.textContent = s.tuner.freq == null ? '—' : s.tuner.band === 'FM' ? `${s.tuner.freq.toFixed(2)} MHz` : `${s.tuner.freq} kHz`;
     $$('button', band).forEach((b) => b.classList.toggle('active', b.dataset.b === s.tuner.band));
     presetTxt.textContent = s.tuner.preset || '—';

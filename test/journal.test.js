@@ -140,6 +140,19 @@ test('rapport : résumé de la trace (ce que l\'ampli comprend) et accès résea
   assert.deepEqual(Diag.buildReport({}).summary.writes, []);
 });
 
+test('rapport : une réponse arrivée après la question suivante revient à sa question (SC-LX87)', () => {
+  // Relevé réel : ?RGB19 à 25.058, ?RGB20 à 25.139, puis RGB19… à 25.159 et RGB20… à 25.245
+  const lines = [
+    { t: 25058, dir: 'tx', text: '?RGB19' }, { t: 25139, dir: 'tx', text: '?RGB20' },
+    { t: 25159, dir: 'rx', text: 'RGB190HDMI 1' }, { t: 25245, dir: 'rx', text: 'RGB200HDMI 2' },
+    { t: 25300, dir: 'tx', text: '?F' }, { t: 25380, dir: 'tx', text: '?FL' }, { t: 25400, dir: 'rx', text: 'FN02' },
+  ];
+  const q = Diag.summarize(lines).queries;
+  assert.deepEqual(q.unanswered, ['?F'], 'pas de code à 2 lettres reconnu dans FN02 : il va à la dernière question');
+  assert.equal(q.answered, 3);
+  assert.deepEqual(q.shared, {});
+});
+
 test('journal : « merge » regroupe avec la dernière ligne de même titre, sans limite de temps', () => {
   let t = 1000;
   const j = Diag.createJournal({ now: () => t });
@@ -189,8 +202,126 @@ test('coupure de connexion : rien au journal si elle est brève, une seule ligne
   assert.equal(j.list()[0].n, 1);
   assert.equal(j.list()[0].title, Diag.connectionProblem('timeout').title);
   assert.match(j.list()[0].raw, /192\.168\.3\.62/);
-  // La coupure suivante, si la ligne est encore en tête, s'ajoute à son compteur
-  o.ok(); t += 5000; o.fail('timeout', '192.168.3.62'); t += 40000; o.fail('timeout', '192.168.3.62');
-  assert.equal(j.list().length, 1);
-  assert.equal(j.list()[0].n, 2);
+  // La coupure se termine : la ligne reste, comme un fait passé (ni majeure, ni non lue)
+  o.ok();
+  assert.deepEqual([j.list().length, j.list()[0].sev, j.unread], [1, 'minor', 0]);
+  // La coupure suivante est signalée à son tour ; finie, elle rejoint la précédente (une ligne, un compteur)
+  t += 5000; o.fail('timeout', '192.168.3.62'); t += 40000; o.fail('timeout', '192.168.3.62');
+  assert.deepEqual([j.list().length, j.list()[0].sev, j.unread], [2, 'major', 1]);
+  o.ok();
+  assert.deepEqual([j.list().length, j.list()[0].n, j.unread], [1, 2, 0]);
+});
+
+test('comptage des appareils : premier lancement du jour, du mois, après installation, sans identifiant', () => {
+  const mem = {};
+  const st = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
+  const launch = (fresh, iso) => { const now = new Date(iso), q = Diag.launchFlags(st, fresh, now); Diag.launchDone(st, now); return q; };   // signal reçu par le site
+  assert.equal(launch(true, '2026-12-10T08:00:00Z'), '&d=1&m=1&n=1');
+  assert.equal(launch(false, '2026-12-10T21:00:00Z'), '', 'deuxième lancement du jour : rien');
+  assert.equal(launch(false, '2026-12-11T07:00:00Z'), '&d=1');
+  assert.equal(launch(false, '2027-01-02T07:00:00Z'), '&d=1&m=1');
+  // Appli déjà utilisée avant 1.5.3 : comptée dans le jour et le mois, pas comme une installation
+  assert.equal(Diag.launchFlags({ get: (k, d) => d, set() {} }, false, new Date('2026-12-10T08:00:00Z')), '&d=1&m=1');
+});
+
+test('modèle d\'ampli pour l\'étude de compatibilité : une fois par jour et par modèle, rien d\'autre sur l\'ampli', () => {
+  const mem = {};
+  const st = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
+  const amp = { model: 'SC-LX87', mac: '74:5E:1C:00:11:22', friendlyName: 'Salon', protocol: 'pioneer' };
+  const q = Diag.ampQuery(st, amp, new Date('2026-12-10T08:00:00Z'));
+  assert.equal(q, '&amp=SC-LX87&proto=pioneer&d=1&m=1');
+  Diag.ampDone(st, amp, new Date('2026-12-10T08:00:00Z'));   // signal reçu par le site
+  assert.ok(!/74|Salon/.test(q), 'ni MAC ni nom');
+  assert.equal(Diag.ampQuery(st, amp, new Date('2026-12-10T20:00:00Z')), null, 'déjà signalé aujourd\'hui');
+  assert.equal(Diag.ampQuery(st, amp, new Date('2026-12-11T08:00:00Z')), '&amp=SC-LX87&proto=pioneer&d=1');
+  assert.equal(Diag.ampQuery(st, { model: 'VSX-LX303', protocol: 'eiscp' }, new Date('2026-12-11T09:00:00Z')), '&amp=VSX-LX303&proto=eiscp&d=1&m=1');
+  assert.equal(Diag.ampQuery(st, { model: 'VSX-828', limited: true }, new Date('2026-12-11T09:00:00Z')), '&amp=VSX-828&proto=pioneer&lim=1&d=1&m=1');
+  assert.equal(Diag.ampQuery(st, { model: null }), null);
+});
+
+test('rapport : aucune adresse complète, aucun nom réseau ni modèle de téléphone, où que ce soit', () => {
+  const ua = 'Mozilla/5.0 (Linux; Android 14; SM-G991B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36';
+  const r = Diag.buildReport({
+    app: { version: '1.5.3' }, platform: 'android', host: '192.168.1.20',
+    state: { model: 'VSX-921', firmware: '1-234', mac: '0005CD123456', friendlyName: 'Salon de Dom', params: {} },
+    config: { commandDelay: 80, userAgent: ua },
+    trace: [
+      { t: 1, dir: 'info', text: 'connected 192.168.1.20:8102' },
+      { t: 2, dir: 'tx', text: '?SVB' }, { t: 3, dir: 'rx', text: 'SVB0005CD123456' },
+      { t: 4, dir: 'tx', text: '?SSO' }, { t: 5, dir: 'rx', text: 'SSOSalon de Dom' },
+      { t: 6, dir: 'tx', text: '?V' }, { t: 7, dir: 'rx', text: 'VOL091' },
+    ],
+    journal: [{ t: 8, sev: 'major', title: 'Récepteur injoignable (192.168.1.20)', raw: '192.168.1.20 · failed to connect to /192.168.1.20 (port 8102) from /192.168.1.57 (port 41234)', n: 2 }],
+    network: { ports: { 80: true }, http: { status: { code: 200, server: 'x', body: 'MAC 00:05:CD:12:34:56 IP 192.168.1.20 name Salon de Dom' }, home: { code: 200, title: 'Salon de Dom' } } },
+  });
+  const all = JSON.stringify(r);
+  for (const secret of ['123456', '12:34:56', '192.168.1.20', '192.168.1.57', 'Salon de Dom', 'SM-G991B', 'Build/']) assert.ok(!all.includes(secret), `« ${secret} » présent dans le rapport`);
+  // Ce qui sert au diagnostic reste lisible
+  assert.equal(r.receiver.name, null);
+  assert.equal(r.receiver.mac, '00:05:CD:xx:xx:xx');
+  assert.deepEqual(r.trace.map((l) => l.replace(/^\S+ /, '')), ['· connected 192.168.1.x:8102', '→ ?SVB', '← SVB00:05:CD:xx:xx:xx', '→ ?SSO', '← SSO(masked)', '→ ?V', '← VOL091']);
+  assert.equal(r.journal[0].raw, '192.168.1.x · failed to connect to /192.168.1.x (port 8102) from /192.168.1.x (port 41234)');
+  assert.equal(r.journal[0].title, 'Récepteur injoignable (192.168.1.x)');
+  assert.equal(r.config.userAgent, 'Android 14 · Chrome 131');
+  assert.equal(r.config.commandDelay, 80);
+  assert.ok(r.summary.queries.answered >= 2, 'le résumé compte toujours les réponses, masquées ou non');
+});
+
+test('rapport : identifiant du navigateur réduit au système et au moteur', () => {
+  const ua = (u) => Diag.buildReport({ config: { userAgent: u } }).config.userAgent;
+  assert.equal(ua('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'), 'Windows · Chrome 131');
+  assert.equal(ua('Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'), 'Linux · Firefox 133');
+  assert.equal(ua('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), 'iOS 18 · Safari 18');
+  assert.equal(ua(''), null);
+  assert.equal(Diag.buildReport({}).config.userAgent, undefined, 'pas de champ ajouté quand il n\'y en avait pas');
+});
+
+test('modèle d\'ampli : une seule requête par jour même si le stockage local ne retient rien', () => {
+  const dead = { get: (k, d) => d, set() {} }, day = new Date('2026-12-10T10:00:00Z');
+  const s = { model: 'VSX-DEAD1', protocol: 'pioneer' };
+  assert.ok(Diag.ampQuery(dead, s, day), 'première fois : signalé');
+  assert.equal(Diag.ampQuery(dead, s, day), null, 'même jour, même modèle : plus rien (le rendu l\'appelle à chaque état)');
+  assert.ok(Diag.ampQuery(dead, s, new Date('2026-12-11T10:00:00Z')), 'le lendemain : de nouveau');
+});
+
+// Un signal de comptage n'est noté « fait » qu'une fois reçu par le site : hors ligne ou site indisponible, il repart au
+// lancement suivant, sinon le téléphone manquerait dans le compte du jour, du mois, ou des installations.
+const memStore = () => { const mem = {}; return { mem, get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } }; };
+const relaunch = () => { delete require.cache[require.resolve('../public/journal')]; return require('../public/journal'); };   // l'appli redémarre
+
+test('comptage des appareils : un signal non reçu (hors ligne, site en panne) repart au lancement suivant, installation comprise', async () => {
+  const st = memStore(), asked = [];
+  const offline = (q) => { asked.push(q); return Promise.reject(new Error('offline')); };
+  const down = (q) => { asked.push(q); return Promise.resolve({ ok: false }); };
+  const up = (q) => { asked.push(q); return Promise.resolve({ ok: true }); };
+  await Diag.launchPing(st, true, offline, new Date('2026-12-10T08:00:00Z')).catch(() => {});
+  // Au lancement suivant l'appli a déjà écrit ses réglages : ce n'est plus un « premier lancement » pour elle
+  await Diag.launchPing(st, false, down, new Date('2026-12-10T21:00:00Z'));
+  await Diag.launchPing(st, false, up, new Date('2026-12-12T07:00:00Z'));
+  await Diag.launchPing(st, false, up, new Date('2026-12-12T09:00:00Z'));
+  await Diag.launchPing(st, false, up, new Date('2026-12-13T09:00:00Z'));
+  assert.deepEqual(asked, ['&d=1&m=1&n=1', '&d=1&m=1&n=1', '&d=1&m=1&n=1', '', '&d=1']);
+});
+
+test('comptage des appareils : la réponse du site est rendue telle quelle à l\'appelant, l\'échec aussi', async () => {
+  const res = { ok: true, json: async () => ({ latest: { version: '1.5.3' } }) };
+  assert.equal(await Diag.launchPing(memStore(), false, () => Promise.resolve(res)), res);
+  await assert.rejects(Diag.launchPing(memStore(), false, () => Promise.reject(new Error('offline'))), /offline/);
+});
+
+test('modèle d\'ampli : un signal non reçu repart au lancement suivant, avec le drapeau du mois ; jamais une requête par rendu', async () => {
+  const st = memStore(), asked = [], amp = { model: 'VSX-RETRY', protocol: 'pioneer' };
+  const offline = (q) => { asked.push(q); return Promise.reject(new Error('offline')); };
+  const up = (q) => { asked.push(q); return Promise.resolve({ ok: true }); };
+  let D = relaunch();
+  await D.ampPing(st, amp, offline, new Date('2026-12-10T08:00:00Z'));
+  await D.ampPing(st, amp, up, new Date('2026-12-10T08:00:05Z'));          // rendu suivant, même lancement : rien
+  D = relaunch();
+  await D.ampPing(st, amp, up, new Date('2026-12-10T20:00:00Z'));
+  D = relaunch();
+  await D.ampPing(st, amp, up, new Date('2026-12-10T22:00:00Z'));          // déjà reçu aujourd'hui : rien
+  await D.ampPing(st, amp, up, new Date('2026-12-11T08:00:00Z'));
+  assert.deepEqual(asked, ['&amp=VSX-RETRY&proto=pioneer&d=1&m=1', '&amp=VSX-RETRY&proto=pioneer&d=1&m=1', '&amp=VSX-RETRY&proto=pioneer&d=1']);
+  assert.equal(await D.ampPing(st, { model: null }, up), undefined, 'pas de modèle : aucune requête');
+  assert.equal(asked.length, 3);
 });

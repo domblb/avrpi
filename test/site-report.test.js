@@ -24,6 +24,7 @@ function withRedis(fn, { down = false } = {}) {
     if (cmd === 'GET') return { result: db.keys[a[0]] ?? null };
     if (cmd === 'LPUSH') { db.list.unshift(a[1]); return { result: db.list.length }; }
     if (cmd === 'LRANGE') return { result: db.list.slice(a[1], a[2] + 1) };
+    if (cmd === 'LTRIM') { db.list = db.list.slice(a[1], a[2] + 1); return { result: 'OK' }; }
     return { result: 1 };
   };
   global.fetch = async (url, opt) => (down ? { ok: false } : { ok: true, json: async () => JSON.parse(opt.body).map(run) });
@@ -85,3 +86,42 @@ test('profile: what the app detected, without trace, note, name or address', () 
   assert.strictEqual(p.summary.queries.answered, 1);
   assert.strictEqual(Diag.buildProfile({}).works, true);
 });
+
+test('report: a deeply nested body is refused, the function does not crash', () => withRedis(async () => {
+  const deep = '['.repeat(20000) + ']'.repeat(20000);
+  const res = await post('{"app":"pioneer-remote","kind":"profile","x":' + deep + '}');
+  assert.strictEqual(res.code, 400);
+}));
+
+test('report: the list line cannot be forged from inside a report (no line break, no control character, plain model name)', () => withRedis(async (db) => {
+  const sent = await post(sample({ version: '1.5.3\n9', platform: 'and\u001b[2Jroid', note: 'ok\nFAKE-CODE  2026-01-01  report  SC-LX99',
+    receiver: { model: 'VSX-921\nZZZZ-ZZZZ  2026-01-01 00:00  works   SC-FAKE <a href=x>', firmware: '1-250\r\n\u0007' } }));
+  assert.strictEqual(sent.code, 200);
+  const m = JSON.parse(db.list[0]);
+  for (const v of [m.version, m.platform, m.model, m.firmware, m.note]) assert.doesNotMatch(v, /[\u0000-\u001f\u007f]/, JSON.stringify(v));
+  assert.doesNotMatch(m.model, /[<>=]/);
+  assert.ok(m.model.startsWith('VSX-921 '));
+  const text = await get({ key: 'secret', format: 'text' });
+  assert.strictEqual(String(text.body).trim().split('\n').length, 1, 'one report, one line');
+}));
+
+test('report: a list entry older than 180 days is neither shown nor kept (same lifetime as the report itself)', () => withRedis(async (db) => {
+  await post(sample());
+  const old = (days, id) => JSON.stringify({ id, at: new Date(Date.now() - days * 86400000).toISOString(), kind: 'diagnostic', model: 'VSX-OLD', note: '' });
+  db.list.push(old(100, 'AAAA-AAAA'), old(181, 'BBBB-BBBB'), old(300, 'CCCC-CCCC'));
+  const list = await get({ key: 'secret' });
+  assert.deepStrictEqual(list.body.reports.map((r) => r.id).slice(1), ['AAAA-AAAA']);
+  assert.strictEqual(db.list.length, 2, 'expired entries are removed from the storage');
+}));
+
+test('report: the author key also works in the Authorization header, which keeps it out of URLs and request logs', () => withRedis(async () => {
+  await post(sample());
+  const read = async (req) => { const res = fakeRes(); await report({ method: 'GET', query: {}, ...req }, res); return res.code; };
+  assert.strictEqual(await read({ headers: { authorization: 'Bearer secret' } }), 200);
+  assert.strictEqual(await read({ headers: { authorization: 'Bearer wrong' } }), 404);
+  assert.strictEqual(await read({ headers: { authorization: 'secret' } }), 404, 'not a bearer token');
+  assert.strictEqual(await read({ headers: {} }), 404);
+  assert.strictEqual(await read({ query: { key: ['secret', 'secret'] } }), 404, 'a repeated parameter is not a key, and does not crash');
+  assert.strictEqual(await read({ query: { key: 'secre' } }), 404);
+  assert.strictEqual(await read({ query: { key: 'secret' } }), 200, 'the link form keeps working (hourly import)');
+}));

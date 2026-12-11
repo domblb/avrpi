@@ -7,7 +7,7 @@
 // inputs() → entrées proposées, inputName(id), connected() → bool, speed (1 dans l'appli, plus petit dans les tests).
 const Guided = (() => {
   // Modèles déjà confirmés (matériel de l'auteur, propriétaires). La liste lue sur le site la complète sans nouvelle version.
-  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88', 'SC-LX87'];
+  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88', 'SC-LX87', 'SC-LX58', 'VSX-924'];
   const norm = (m) => String(m || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const isConfirmed = (model, extra = []) => {
     const m = norm(model);
@@ -174,7 +174,21 @@ const Guided = (() => {
       return { id: st.id, title: st.title, optional: !!st.optional, about: s.limited && st.aboutLimited ? st.aboutLimited : st.about, question: st.question(ctx), ctx };
     });
   }
-  const run = (id, io, ctx = {}) => STEPS.find((st) => st.id === id).run(io, ctx);
+  // Un essai fait sans connexion ne dit rien de l'ampli (relevé : sept « non » enregistrés pendant que le réseau d'un
+  // VSX-828 redémarrait après l'allumage). { offline: true } : à refaire, jamais à juger. L'essai d'extinction garde
+  // sa propre issue (« lost ») : perdre la connexion en éteignant est justement ce qu'il mesure.
+  async function run(id, io, ctx = {}) {
+    if (!io.connected()) return { offline: true, echo: null, restored: null };
+    let down = false;
+    const watched = { ...io, cmd: async (...a) => { const ok = await io.cmd(...a); if (!ok && !io.connected()) down = true; return ok; } };
+    const r = await STEPS.find((st) => st.id === id).run(watched, ctx);
+    return id !== 'power' && (down || !io.connected()) ? { ...r, offline: true } : r;
+  }
+  // Des commandes sont parties et rien n'est revenu, pas même un refus : la liaison ne passait pas (elle peut rester
+  // « connectée » de longues secondes après la disparition de l'ampli). Rien à juger non plus.
+  const silent = (id, r = {}) => id !== 'power' && !!r.sent?.length && !r.answers?.length;
+  // Un résultat sans un seul « oui » ne dit rien de l'ampli (l'appli ne le pilotait pas) : il ne masque aucun écran.
+  const usable = (verdicts) => Object.values(verdicts || {}).includes('yes');
 
   // Ce qui a été échangé avec l'ampli depuis l'instant t0 (lignes de la trace : { t, dir, text })
   function exchange(lines = [], t0 = 0) {
@@ -204,6 +218,6 @@ const Guided = (() => {
   }
   const verdicts = (steps = []) => Object.fromEntries(steps.filter((s) => s.verdict && s.verdict !== 'skipped').map((s) => [s.id, s.verdict]));
 
-  return { CONFIRMED, STEPS, isConfirmed, plan, run, exchange, autoVerdict, result, verdicts };
+  return { CONFIRMED, STEPS, isConfirmed, plan, run, silent, usable, exchange, autoVerdict, result, verdicts };
 })();
 if (typeof module !== 'undefined') module.exports = Guided;

@@ -5,7 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Avr } = require('./lib/avr');
-const { discover, identify, diagnose, netProbe } = require('./lib/discovery');
+const { discover, identify, diagnose, wake, askIdentity, upnpMac, netProbe } = require('./lib/discovery');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
 const { startFake } = require('./fake-avr');
@@ -26,9 +26,9 @@ async function nodeDemo(profile) {
   return { host: '127.0.0.1', port: fake.tcpPort(), proto: fake.eiscp ? 'eiscp' : null, close: () => fake.close() };
 }
 
-function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
+function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose, wakeFn = wake, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
   const engine = createEngine({
-    avr, discoverFn, identifyFn, diagnoseFn, netProbeFn, startDemo: nodeDemo,
+    avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
     store: {
       getConfig: () => loadConfig(configFile), saveConfig: (c) => saveConfig(c, configFile),
       loadPresets: () => presets.load(presetsFile), savePresets: (l) => presets.save(l, presetsFile),
@@ -46,9 +46,18 @@ function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = ide
     req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
   });
 
+  // Requête venue d'une page d'un autre site ouverte sur le même ordinateur : refusée. L'interface servie ici a la même
+  // origine que le serveur ; curl et les tests n'en envoient pas.
+  const foreign = (req) => { const o = req.headers.origin; if (!o) return false; try { return new URL(o).host !== req.headers.host; } catch { return true; } };
+
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x');
+    let url;
+    try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end('Bad request'); }
     try {
+      if ((url.pathname.startsWith('/api/') || url.pathname === '/events') && foreign(req)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Origine refusée' }));
+      }
       if (req.method === 'GET' && url.pathname === '/events') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
         res.write(`event: init\ndata: ${JSON.stringify(engine.snapshot())}\n\n`);

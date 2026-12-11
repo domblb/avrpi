@@ -1,6 +1,11 @@
 'use strict';
 // Carte « Courbes 3D » : réponse en fréquence de l'égaliseur, de la tonalité et de la courbe X, en couches superposées
 // (perspective), plus la courbe totale. On modifie la couche active en glissant le doigt/la souris sur le graphe.
+// Un geste ne commence une modification que s'il part d'un point de la courbe active, à portée de doigt : ailleurs sur
+// le graphique il fait défiler la page (un simple passage du doigt réglait une bande de l'égaliseur et l'envoyait).
+function curveHit(px, py, points, radius = 28) {
+  return points.some(([x, y]) => Math.hypot(px - x, py - y) <= radius);
+}
 function CurvesCard() {
   const FMIN = 20, FMAX = 20000, DB = 9;          // axes : 20 Hz–20 kHz (log), ±9 dB
   const BANDS = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -11,7 +16,7 @@ function CurvesCard() {
     { id: 'sum', label: 'Total', z: 0, color: '#ffffff' },
   ];
   const DX = 26, DY = 14;                          // décalage de perspective par couche
-  let active = 'eq', vals = null, drag = false, state = null;
+  let active = 'eq', vals = null, drag = false, state = null, hot = [];   // hot : points saisissables de la couche active
 
   const lg = (f) => Math.log(f / FMIN) / Math.log(FMAX / FMIN);
   const smooth = (x) => 1 / (1 + Math.exp(-x));
@@ -40,7 +45,7 @@ function CurvesCard() {
   }
   const fns = { x: gX, tone: gTone, eq: gEq, sum: (f) => gX(f) + gTone(f) + gEq(f) };
 
-  const cv = h('canvas', { style: 'width:100%;height:270px;touch-action:none;border-radius:12px;background:var(--panel2)' });
+  const cv = h('canvas', { style: 'width:100%;height:270px;border-radius:12px;background:var(--panel2)' });
   const info = h('div', { class: 'muted', style: 'font-size:12px;min-height:18px' });
   const chips = h('div', { class: 'chips' }, LAYERS.filter((l) => l.id !== 'sum').map((l) =>
     h('button', { class: 'chip', 'data-l': l.id, text: l.label, onclick: () => { active = l.id; paint(); } })));
@@ -85,8 +90,10 @@ function CurvesCard() {
       c.strokeStyle = L.id === 'sum' ? fg : L.color; c.lineWidth = isActive || L.id === 'sum' ? 2.5 : 1.5; c.stroke();
       c.fillStyle = L.id === 'sum' ? fg : L.color; c.textAlign = 'left';
       c.fillText(I18N.t(L.label), g.x1 + ox + 6, pts[N][1]);   // texte dessiné : hors de portée du traducteur du DOM
+      if (isActive) hot = L.id === 'eq' ? [] : pts;
       if (isActive && L.id === 'eq') for (let i = 0; i < BANDS.length; i++) {   // poignées des bandes
         const f = BANDS[i], x = toX(g, f) + ox, y = toY(g, Math.max(-DB, Math.min(DB, ((vals?.[i + 1] ?? 50) - 50) / 2))) + oy;
+        if (vals) hot.push([x, y]);
         c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = L.color; c.fill(); c.strokeStyle = '#0008'; c.lineWidth = 1; c.stroke();
       }
     }
@@ -123,7 +130,9 @@ function CurvesCard() {
     paint();
   }
   let pendingX = null;
-  cv.addEventListener('pointerdown', (e) => { if (active === 'eq' && !state?.eq) return; drag = true; cv.setPointerCapture(e.pointerId); edit(e); });
+  const onCurve = (p) => { const r = cv.getBoundingClientRect(); return curveHit(p.clientX - r.left, p.clientY - r.top, hot); };
+  grabOnly(cv, onCurve);
+  cv.addEventListener('pointerdown', (e) => { if (active === 'eq' && !state?.eq) return; if (!onCurve(e)) return; drag = true; cv.setPointerCapture(e.pointerId); edit(e); });
   cv.addEventListener('pointermove', (e) => { if (drag) edit(e); });
   const end = async () => {
     if (!drag) return; drag = false;

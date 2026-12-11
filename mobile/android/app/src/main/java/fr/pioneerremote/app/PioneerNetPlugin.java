@@ -6,8 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 
@@ -58,18 +61,53 @@ public class PioneerNetPlugin extends Plugin {
     // Les écritures restent dans l'ordre : un seul thread.
     private final ExecutorService writer = Executors.newSingleThreadExecutor();
 
+    private ConnectivityManager cm;
+    // Réseaux Wi-Fi présents, et celui auquel le processus est lié (null : réseau par défaut du téléphone)
+    private final Set<Network> wifis = Collections.newSetFromMap(new ConcurrentHashMap<Network, Boolean>());
+    private volatile Network bound = null;
+
+    private synchronized void bindTo(Network n) {
+        try { if (cm.bindProcessToNetwork(n)) bound = n; } catch (Exception ignored) { /* on garde le réseau par défaut */ }
+    }
+
     @Override
     public void load() {
         // Sans Internet sur le Wi-Fi, Android peut router le trafic vers le mobile : on force le Wi-Fi pour ce processus.
+        // Le lien est refait à chaque retour du Wi-Fi : lié à un réseau disparu (Wi-Fi coupé puis rallumé, box redémarrée),
+        // le processus n'ouvre plus aucune connexion tant que l'appli n'est pas fermée.
         try {
-            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
             for (Network n : cm.getAllNetworks()) {
                 NetworkCapabilities caps = cm.getNetworkCapabilities(n);
                 if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                    cm.bindProcessToNetwork(n);
+                    wifis.add(n);
+                    bindTo(n);
                     break;
                 }
             }
+            NetworkRequest wifi = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)   // un Wi-Fi sans accès à Internet convient aussi
+                .build();
+            cm.registerNetworkCallback(wifi, new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network n) {
+                    wifis.add(n);
+                    bindTo(n);
+                    // L'appli retente sa connexion tout de suite au lieu d'attendre sa prochaine tentative (jusqu'à 30 s)
+                    notifyListeners("wifiAvailable", new JSObject());
+                }
+
+                @Override
+                public void onLost(Network n) {
+                    wifis.remove(n);
+                    if (!n.equals(bound)) return;
+                    // Le réseau lié a disparu : on se lie à un autre Wi-Fi s'il y en a un, sinon on rend le réseau par défaut
+                    Network other = null;
+                    for (Network w : wifis) { other = w; break; }
+                    bindTo(other);
+                }
+            });
         } catch (Exception ignored) { /* pas de Wi-Fi : on garde le réseau par défaut */ }
     }
 
@@ -82,6 +120,21 @@ public class PioneerNetPlugin extends Plugin {
             return;
         }
         super.requestPermissions(call);
+    }
+
+    /** Lecture de l'ampli gardée : écrite tout de suite (commit), contrairement au stockage de la WebView. */
+    @PluginMethod
+    public void saveCache(PluginCall call) {
+        String value = call.getString("value");
+        getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).edit().putString("cache", value).commit();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void loadCache(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("value", getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).getString("cache", null));
+        call.resolve(ret);
     }
 
     /** Boutons de volume du téléphone : interceptés par MainActivity et renvoyés à la WebView quand c'est activé. */
@@ -116,16 +169,9 @@ public class PioneerNetPlugin extends Plugin {
             send.putExtra(Intent.EXTRA_TEXT, body);
             send.setClipData(ClipData.newRawUri(fileName, uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            if (!email.isEmpty()) {
-                send.putExtra(Intent.EXTRA_EMAIL, new String[] { email });
-                Intent mailOnly = new Intent(send);
-                mailOnly.setSelector(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")));
-                try {
-                    getActivity().startActivity(mailOnly);
-                    call.resolve();
-                    return;
-                } catch (ActivityNotFoundException ignored) { /* aucune appli de mail : menu de partage */ }
-            }
+            // « Partager autrement » : le menu de partage complet (mail, messagerie, Drive…) ; une appli de mail choisie
+            // y trouve l'adresse de l'auteur déjà remplie
+            if (!email.isEmpty()) send.putExtra(Intent.EXTRA_EMAIL, new String[] { email });
             getActivity().startActivity(Intent.createChooser(send, title));
             call.resolve();
         } catch (Exception e) {
@@ -237,15 +283,38 @@ public class PioneerNetPlugin extends Plugin {
 
     @PluginMethod
     public void localAddresses(PluginCall call) {
+        // Adresses du Wi-Fi (ou de l'Ethernet) seulement : celles des données mobiles ou d'un VPN feraient balayer un
+        // réseau qui n'est pas celui de la maison.
         JSArray list = new JSArray();
+        Set<String> seen = new HashSet<>();
         try {
-            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback()) continue;
-                for (InetAddress a : Collections.list(ni.getInetAddresses())) {
-                    if (a instanceof java.net.Inet4Address) list.put(a.getHostAddress());
+            ConnectivityManager c = cm != null ? cm : (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            for (Network n : c.getAllNetworks()) {
+                NetworkCapabilities caps = c.getNetworkCapabilities(n);
+                if (caps == null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
+                if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) continue;
+                LinkProperties lp = c.getLinkProperties(n);
+                if (lp == null) continue;
+                for (LinkAddress la : lp.getLinkAddresses()) {
+                    InetAddress a = la.getAddress();
+                    if (a instanceof java.net.Inet4Address && !a.isLoopbackAddress() && seen.add(a.getHostAddress())) list.put(a.getHostAddress());
                 }
             }
         } catch (Exception ignored) { }
+        // Rien ainsi (téléphone en partage de connexion : son point d'accès n'est pas un « réseau » pour Android) :
+        // interfaces Wi-Fi ou Ethernet reconnues à leur nom.
+        if (list.length() == 0) {
+            try {
+                for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                    String name = ni.getName();
+                    if (!ni.isUp() || ni.isLoopback() || name == null) continue;
+                    if (!(name.startsWith("wlan") || name.startsWith("swlan") || name.startsWith("softap") || name.startsWith("ap") || name.startsWith("eth"))) continue;
+                    for (InetAddress a : Collections.list(ni.getInetAddresses())) {
+                        if (a instanceof java.net.Inet4Address && seen.add(a.getHostAddress())) list.put(a.getHostAddress());
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
         JSObject r = new JSObject();
         r.put("addresses", list);
         call.resolve(r);

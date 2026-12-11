@@ -50,3 +50,109 @@ test('preset créé depuis des données (ambiance copiée, courbe) : filtré com
   }
   assert.equal(presets().length, 1);
 });
+
+// Un preset vient parfois d'un fichier (sauvegarde restaurée, preset partagé) : il ne doit pouvoir régler que le son.
+const { buildCommands } = require('../lib/presets-core');
+function engineSending() {
+  const sent = [];
+  const avr = Object.assign(new EventEmitter(), { state: newState(), status: 'connected', send(c) { sent.push(c); } });
+  let presets = [], config = {};
+  const store = { getConfig: () => config, saveConfig: (c) => { config = c; }, loadPresets: () => presets, savePresets: (l) => { presets = l; } };
+  return { engine: createEngine({ avr, store, discoverFn: async () => [], identifyFn: async () => null }), sent, avr, presets: () => presets };
+}
+
+test('preset importé : verrous, réglages d\'installation et réglages en lecture seule sont écartés, le reste est gardé', () => {
+  const d = sanitizeData({ input: '19', params: { PKL: 2, RML: 1, SSF: 3, SSU: 1, STX: 1, ATH: 2 } });
+  assert.deepEqual(d, { input: '19', params: { ATH: 2 } });
+  assert.equal(sanitizeData({ params: { ATH: 999 } }), null, 'valeur plus large que le format du réglage : mal formé');
+});
+
+test('preset appliqué : un réglage hors son déjà enregistré n\'est pas envoyé', () => {
+  const cmds = buildCommands({ params: { PKL: 2, RML: 1, SSF: 3, ATH: 2 } });
+  assert.deepEqual(cmds, ['2ATH']);
+});
+
+test('preset appliqué : niveaux bornés à ±12 dB et toujours sur deux chiffres (un « 100 » décalait tous les canaux suivants)', () => {
+  const [ilv] = buildCommands({ levels: [50, 100, 50, 10, 50, 50, 50] });
+  assert.equal(ilv, '50745026505050ILV');
+  // Une valeur hors plage que l'ampli a lui-même donnée (canal absent) repart telle quelle
+  const [same] = buildCommands({ levels: [50, 0, 50, 50, 50, 50, 50] }, { currentLevels: [50, 0, 50, 50, 50, 50, 50] });
+  assert.equal(same, '50005050505050ILV');
+});
+
+test('preset appliqué : égaliseur borné à ±6 dB, la première valeur (mode) gardée', () => {
+  const [atb] = buildCommands({ eq: [0, 99, 50, 10, 50, 50, 50, 50, 50, 50, 50] });
+  assert.equal(atb, '0062503850505050505050ATB');
+});
+
+test('niveaux et égaliseur envoyés par l\'appli : mêmes bornes, deux chiffres par valeur', async () => {
+  const { engine, sent } = engineSending();
+  const lv = Array(17).fill(50); lv[1] = 100; lv[3] = 5;
+  assert.equal((await engine.handle('POST', '/api/levels', { values: lv })).status, 200);
+  assert.equal(sent.pop(), '5074502650505050505050505050505050ILV');
+  const eq = Array(11).fill(50); eq[0] = 0; eq[1] = 100; eq[2] = 0;
+  assert.equal((await engine.handle('POST', '/api/eq', { values: eq })).status, 200);
+  assert.equal(sent.pop(), '0062385050505050505050ATB');
+});
+
+// Écoute isolée (bouton maintenu) : les autres enceintes sont à -12 dB tant qu'il est tenu. Si l'appli s'arrête à ce
+// moment-là, les niveaux d'origine doivent revenir à la connexion suivante au même ampli.
+function soloRig(shared, host = '10.0.0.5') {
+  const sent = [];
+  const avr = Object.assign(new EventEmitter(), { state: newState(), status: 'connected', host, send(c) { sent.push(c); } });
+  const store = { getConfig: () => shared.config, saveConfig: (c) => { shared.config = c; }, loadPresets: () => [], savePresets() {} };
+  return { engine: createEngine({ avr, store, discoverFn: async () => [], identifyFn: async () => null }), sent, avr };
+}
+const ORIGINAL = [54, 50, 52, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50];
+const ilv = (v) => v.map((x) => String(x).padStart(2, '0')).join('') + 'ILV';
+
+test('écoute isolée : appli arrêtée pendant l\'isolement, les niveaux d\'origine reviennent à la connexion suivante, une seule fois', async () => {
+  const shared = { config: {} };
+  const a = soloRig(shared);
+  a.avr.state.levels = [...ORIGINAL];
+  assert.equal((await a.engine.handle('POST', '/api/solo', { index: 2 })).status, 200);
+  const isolated = ORIGINAL.map((v, i) => (i === 2 ? 52 : 26));
+  assert.equal(a.sent.at(-1), ilv(isolated));
+  // Nouveau lancement, même stockage : l'ampli annonce ses niveaux, encore isolés
+  const b = soloRig(shared);
+  b.avr.state.levels = [...isolated];
+  b.avr.emit('state', b.avr.state);
+  assert.equal(b.sent.at(-1), ilv(ORIGINAL));
+  const n = b.sent.length;
+  b.avr.emit('state', b.avr.state);
+  assert.equal(b.sent.length, n, 'une seule fois');
+  // Et plus rien à remettre au lancement d'après
+  const c = soloRig(shared);
+  c.avr.state.levels = [...ORIGINAL];
+  c.avr.emit('state', c.avr.state);
+  assert.equal(c.sent.length, 0);
+});
+
+test('écoute isolée : relâchement normal, rien n\'est gardé pour plus tard', async () => {
+  const shared = { config: { maxVolume: 121 } };
+  const a = soloRig(shared);
+  a.avr.state.levels = [...ORIGINAL];
+  await a.engine.handle('POST', '/api/solo', { index: 0 });
+  await a.engine.handle('POST', '/api/solo', { restore: true });
+  assert.equal(a.sent.at(-1), ilv(ORIGINAL));
+  const b = soloRig(shared);
+  b.avr.state.levels = [...ORIGINAL];
+  b.avr.emit('state', b.avr.state);
+  assert.equal(b.sent.length, 0);
+  assert.equal(shared.config.maxVolume, 121, 'les autres réglages ne sont pas touchés');
+});
+
+test('écoute isolée : les niveaux gardés ne sont jamais envoyés à un autre ampli', async () => {
+  const shared = { config: {} };
+  const a = soloRig(shared, '10.0.0.5');
+  a.avr.state.levels = [...ORIGINAL];
+  await a.engine.handle('POST', '/api/solo', { index: 2 });
+  const other = soloRig(shared, '10.0.0.9');
+  other.avr.state.levels = Array(17).fill(50);
+  other.avr.emit('state', other.avr.state);
+  assert.equal(other.sent.length, 0);
+  const back = soloRig(shared, '10.0.0.5');
+  back.avr.state.levels = ORIGINAL.map((v, i) => (i === 2 ? 52 : 26));
+  back.avr.emit('state', back.avr.state);
+  assert.equal(back.sent.at(-1), ilv(ORIGINAL), 'le bon ampli retrouve ses niveaux');
+});

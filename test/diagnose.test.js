@@ -13,14 +13,14 @@ const { Avr } = require('../lib/avr');
 function fakeNet(ports) {
   return (host, port) => {
     const s = new EventEmitter();
-    const kind = ports[port];
-    let timer = null;
+    const slow = ports[port]?.slow || 0, kind = slow ? 'pioneer' : ports[port];   // { slow: ms } : muet ce temps-là après la connexion
+    let timer = null, since = 0;
     s.setEncoding = () => {}; s.destroy = () => { clearTimeout(timer); };
     s.setTimeout = (ms) => { if (!kind) timer = setTimeout(() => s.emit('timeout'), Math.min(ms, 20)); };
-    s.write = (d) => { if ((kind === 'pioneer' || kind === 'standby') && /\?P/.test(d)) setImmediate(() => s.emit('data', kind === 'standby' ? 'PWR2\r\n' : 'PWR0\r\n')); };
+    s.write = (d) => { (s.written ||= []).push(d); if (Date.now() - since < slow) return; if ((kind === 'pioneer' || kind === 'standby') && /\?P/.test(d)) setImmediate(() => s.emit('data', kind === 'standby' ? 'PWR2\r\n' : 'PWR0\r\n')); };
     setImmediate(() => {
       if (kind === 'refused') s.emit('error', Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }));
-      else if (kind) s.emit('connect');
+      else if (kind) { since = Date.now(); s.emit('connect'); }
     });
     return s;
   };
@@ -149,4 +149,22 @@ test('moteur : port imposé à la connexion, port invalide refusé', async () =>
   assert.equal(r.status, 200);
   assert.equal(config().port, 8102);
   avr.disconnect();
+});
+
+test('récepteur muet un moment après la connexion (VSX-921 qui sort de veille) : reconnu quand même, la question est reposée', async () => {
+  const probes = createProbes(fakeNet({ 8102: { slow: 180 } }));
+  assert.deepEqual(await probes.identify('10.0.0.9', [23, 8102], 100), { host: '10.0.0.9', port: 8102, source: 'verified', name: '10.0.0.9' });
+  assert.equal((await probes.diagnose('10.0.0.9', [23, 8102], 100)).verdict, 'ok');
+});
+
+test('port ouvert qui ne répond jamais : la reconnaissance abandonne dans un délai borné', async () => {
+  const t0 = Date.now();
+  assert.equal(await createProbes(fakeNet({ 8102: 'mute' })).identify('10.0.0.9', [8102], 100), null);
+  assert.ok(Date.now() - t0 < 700, `${Date.now() - t0} ms`);
+});
+
+test('balayage : seuls les réseaux privés sont parcourus, jamais une plage publique ni celle d\'un opérateur mobile', () => {
+  const { rankPrefixes } = require('../lib/discovery-core');
+  assert.deepEqual(rankPrefixes(['100.72.14', '10.0.0', '192.168.1', '82.64.12', '172.20.3', '172.40.1', '169.254.7', '192.168.1', '8.8.8']),
+    ['192.168.1', '10.0.0', '172.20.3', '169.254.7']);
 });
