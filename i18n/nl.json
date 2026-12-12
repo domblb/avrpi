@@ -69,7 +69,7 @@
  "Arrière D": "Achter R",
  "Arrière G": "Achter L",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Tip: „Detecteren” grijst de modi uit die de huidige bron niet toelaat.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos middenklasse (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos middenklasse (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Ingangsverzwakker: verlaagt de analoge ingang met 6 dB als het geluid bij hoog volume oversturt of vervormt.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE-verzwakker: verlaagt het lagefrequentie-effectenkanaal (LFE) van Dolby Digital/DTS-films wanneer explosies te luid zijn. Hoe sterker de verzwakking, hoe minder de subwoofer dreunt.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Verzwakking van de hoge tonen, bedoeld voor films in een kleine ruimte.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Virtuele luidsprekers (recente modellen)",
  "Entrée": "Ingang",
  "Entrée {}": "Ingang {}",
- "Entrée de gamme (VSX-521, 2011)": "Instapmodel (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Instapmodel (VSX-1020, 2010)",
  "Entrée renommée": "Ingang hernoemd",
  "Entrées": "Ingangen",
  "Entrées détectées": "Gedetecteerde ingangen",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Weggooien",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Instellingen van de versterker lezen",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Het gaat door als je dit venster sluit en gaat na een onderbreking verder waar het gebleven was."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Het gaat door als je dit venster sluit en gaat na een onderbreking verder waar het gebleven was.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "De luidsprekerniveaus worden nog gelezen: probeer het zo opnieuw",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Equalizer nog niet gelezen: probeer het zo opnieuw"
 }

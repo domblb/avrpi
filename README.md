@@ -7,18 +7,16 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
-### 1.5.3 – 11 December 2026
+### 1.5.4 – 12 December 2026
 
-**[Download AVRpi-1.5.3.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.3)
+**[Download AVRpi-1.5.4.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.4)
 
-- **Finds your receiver when its address changes.** If your router gives it a new IP address, the app looks for it on its own and reconnects.
-- **Faster, sturdier connection.** The app remembers what it read from your receiver: next time it only asks what may have changed. After a Wi-Fi drop, phone sleep or a switch to another app, it picks up where it left off instead of starting over.
-- **Receiver details.** Tap the receiver name at the top: model, firmware, IP and MAC address, last compatibility check, and buttons to say everything works, suggest an improvement or report a problem.
-- **Compatibility check.** After an update, the app can check every read command of your receiver in about a minute and a half, without changing anything on it. You can stop it, resume it or let it run in the background.
-- **No report lost.** If the website doesn't answer, reports wait on the phone and are sent automatically later.
-- **SC-LX58 and VSX-924 confirmed** by their owners. The app always opens on the Home screen.
+- **Nothing left unread after a Wi-Fi drop.** When the connection died while the app was reading your receiver, some settings could stay missing for a day (speaker levels, for instance). The app now asks again for everything that got no answer, and only keeps a reading once it is complete.
+- **Balance and speaker levels.** The app never changes levels it has not read yet: it reads them on the spot and tells you.
+- **Zone 2 bass and treble** now work on 2012 and later receivers such as the SC-LX87, over ±10 dB.
+- **Receiver list checked against Pioneer's own.** More models listed (US and Elite versions, the 2019 SC-LX704 and SC-LX904), and a few that have no network port removed.
 
-Earlier versions: **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
+Earlier versions: **1.5.3** (11 December 2026) finds your receiver when its address changes, resumes reading after a Wi-Fi drop, receiver details, compatibility check · **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
 
@@ -31,9 +29,9 @@ The app detects each model's features as it connects. This list grows with every
 | **Tested on real hardware** | VSX-921, VSX-1021 |
 | **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924 |
 | **Basic control** (power, volume, mute, inputs, Zone 2) | VSX-828 |
-| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-527, VSX-827, VSX-528, VSX-529, VSX-829, and the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-824, VSX-1024 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99 |
-| **Experimental** (eISCP translation layer) | VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers: power, volume, inputs and listening modes. Own one? A report from the app is what unlocks the rest |
+| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-527, VSX-827, VSX-528, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-830, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-2023, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
+| **Experimental** (eISCP translation layer) | The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805 (the Bluetooth-only VSX-534 has no network): power, volume, inputs and listening modes. The 2016 models (VSX-831, VSX-1131, VSX-S520, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901) speak eISCP and were also supported by Pioneer's own app for the classic protocol, which AVRpi uses when the receiver answers it. Own one? A report from the app is what unlocks the rest |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.
 
@@ -101,7 +99,7 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Tolerant formats**: variable number of level channels, equaliser bands and inputs; short or long `?AST` answer.
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
 - **Reduced command sets**: some entry-level models (VSX-828 and its sister models from 2012 to 2014) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), lists only the inputs the receiver reports, and sets the volume step by step without ever passing the target or the volume limit (one step is 1 dB on these models). Radio (30 numbered memories), playback keys and the remote's listening-mode keys (each press moves to the next mode) are sent without feedback. Screens that would have no effect are hidden.
-- **eISCP**: 2016+ Pioneer receivers (port 60128) go through a translation layer (`lib/eiscp.js`).
+- **eISCP**: Pioneer receivers from 2016 on (port 60128) go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
 - **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).
 - **Caution**: installation settings (cut-off, surround position, X-curve, speaker configuration, locks) ask for confirmation, and the engine refuses them without `confirm`.

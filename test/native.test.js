@@ -63,7 +63,7 @@ test('profils de démo : chaque génération expose ses propres fonctions, chang
     return avr.state;
   };
   let s = await run('basic');
-  assert.equal(s.model, 'VSX-521');
+  assert.equal(s.model, 'VSX-1020');
   assert.equal(s.z2.power, null); assert.equal(s.eq, null); assert.equal(s.video.B, undefined);
   assert.equal(s.levelsMode, 'ILV'); assert.equal(s.params.ATW, undefined);
   assert.equal(engine.snapshot().demoProfile, 'basic');

@@ -24,7 +24,7 @@
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Android 7.0 or later",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-  "downloadUrl": "https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk",
+  "downloadUrl": "https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk",
   "url": "https://avrpi.vercel.app/",
   "image": "https://avrpi.vercel.app/assets/og.png",
   "sameAs": ["https://github.com/domblb/avrpi", "https://ko-fi.com/pioneerremote"]
@@ -43,7 +43,7 @@
 <!-- Dernière version : à mettre à jour à chaque sortie, avec la section « What's new » (un test le vérifie). -->
 <a class="release-bar" href="#whatsnew">
   <span class="release-tag">New</span>
-  <span><strong>AVRpi 1.5.3</strong> Finds your receiver when its address changes, faster connection, receiver details, SC-LX58 and VSX-924 confirmed</span>
+  <span><strong>AVRpi 1.5.4</strong> Nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, more receivers listed</span>
   <span class="release-more">What's new</span>
 </a>
 
@@ -56,7 +56,7 @@
     <a href="#specs">Specifications</a>
     <a href="#models">Models</a>
     <a href="#install">Install</a>
-    <a class="dl-link" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download</a>
+    <a class="dl-link" href="https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk" data-download>Download</a>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button>
   </nav>
 </header>
@@ -89,7 +89,7 @@
         <h1>A proper remote for your Pioneer receiver.</h1>
         <p class="lede">AVRpi is the iControlAV2 and iControlAV5 alternative for current Android phones. Volume, inputs, listening modes, speaker levels and the setup menus, from your Android phone over your home Wi-Fi. Free and open source, no account, nothing personal collected.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download the APK</a>
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk" data-download>Download the APK</a>
           <a class="btn" href="https://github.com/domblb/avrpi">Source on GitHub</a>
         </div>
         <p class="fine" id="dlInfo">Android 7 or later. Install it straight from the file, no Play Store needed.</p>
@@ -105,25 +105,24 @@
     <h2 id="newsTitle">What's new</h2>
     <article class="release">
       <header>
-        <h3 class="release-ver">1.5.3</h3>
-        <p class="release-date">Latest version, <time datetime="2026-12-11">11 December 2026</time></p>
+        <h3 class="release-ver">1.5.4</h3>
+        <p class="release-date">Latest version, <time datetime="2026-12-12">12 December 2026</time></p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download</a>
-          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.3">Release notes</a>
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk" data-download>Download</a>
+          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.4">Release notes</a>
         </div>
       </header>
       <ul class="release-list">
-        <li><strong>Finds your receiver when its address changes.</strong> If your router gives it a new IP address, the app looks for it on its own and reconnects.</li>
-        <li><strong>Faster, sturdier connection.</strong> The app remembers what it read from your receiver: next time it only asks what may have changed. After a Wi-Fi drop, phone sleep or a switch to another app, it picks up where it left off instead of starting over.</li>
-        <li><strong>Receiver details.</strong> Tap the receiver name at the top: model, firmware, IP and MAC address, last compatibility check, and buttons to say everything works, suggest an improvement or report a problem.</li>
-        <li><strong>Compatibility check.</strong> After an update, the app can check every read command of your receiver in about a minute and a half, without changing anything on it. Stop it, resume it or let it run in the background.</li>
-        <li><strong>No report lost.</strong> If this website doesn't answer, reports wait on the phone and are sent automatically later.</li>
-        <li><strong>SC-LX58 and VSX-924 confirmed</strong> by their owners. <a href="#models">See all receivers</a>.</li>
+        <li><strong>Nothing left unread after a Wi-Fi drop.</strong> When the connection died while the app was reading your receiver, some settings could stay missing for a day (speaker levels, for instance). The app now asks again for everything that got no answer, and only keeps a reading once it is complete.</li>
+        <li><strong>Balance and speaker levels.</strong> The app never changes levels it has not read yet: it reads them on the spot and tells you.</li>
+        <li><strong>Zone 2 bass and treble</strong> now work on 2012 and later receivers such as the SC-LX87, over ±10 dB.</li>
+        <li><strong>Receiver list checked against Pioneer's own.</strong> More models listed (US and Elite versions, the 2019 SC-LX704 and SC-LX904), and a few that have no network port removed. <a href="#models">See all receivers</a>.</li>
       </ul>
     </article>
     <div class="faq news-older">
       <details>
         <summary>Earlier versions</summary>
+        <p><strong>1.5.3</strong>, 11 December 2026. Finds your receiver when its address changes, remembers what it read and resumes after a Wi-Fi drop, receiver details, compatibility check, reports kept until sent, SC-LX58 and VSX-924 confirmed.</p>
         <p><strong>1.5.2</strong>, 9 December 2026. Reports reach the author again, share by e-mail, SC-LX87 confirmed.</p>
         <p><strong>1.5.1</strong>, 6 December 2026. Entry-level receivers such as the VSX-828 recognised, guided discovery, sound scenes and equaliser curves, a clearer connection screen, sections that explain themselves.</p>
         <p><strong>1.5.0</strong>, 5 December 2026. Zone 2 and Zone 3 on the home screen, phone volume keys per zone, a volume limit that also covers the zones, update notices.</p>
@@ -201,7 +200,7 @@
       <div><dt>Discovery</dt><dd>Finds the receiver by itself (UPnP, then a network scan), or type its IP address.</dd></div>
       <div><dt>Adapts to your model</dt><dd>Reads what the receiver answers and only shows what it can do: zones, tuner, video, channel levels, equaliser.</dd></div>
       <div><dt>Languages</dt><dd>13: English, French, German, Spanish, Italian, Dutch, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean.</dd></div>
-      <div><dt>Demo mode</dt><dd>Seven simulated receivers, from a 2011 VSX-521 to an SC-LX79, to try every screen without hardware.</dd></div>
+      <div><dt>Demo mode</dt><dd>Seven simulated receivers, from a 2010 VSX-1020 to an SC-LX79, to try every screen without hardware.</dd></div>
       <div><dt>Safety</dt><dd>Volume ceiling, confirmation before installation changes, and the connection is released after a minute in the background so the original remote keeps working.</dd></div>
       <div><dt>Diagnostics</dt><dd>An error log and a one-tap report that reads every setting of your receiver, so support for new models can be added.</dd></div>
       <div><dt>Price</dt><dd>Free. Open-source code on GitHub.</dd></div>
@@ -229,17 +228,17 @@
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Basic control, to be confirmed</h3>
-        <p class="tier-models">VSX-527, VSX-827, VSX-528, VSX-529, VSX-829, and the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-824, VSX-1024</p>
+        <p class="tier-models">VSX-527, VSX-827, VSX-528, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44</p>
         <p>Sister models of the VSX-828, expected to expose the same short command set. A report from the app is what confirms one.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Supported by the protocol</h3>
-        <p class="tier-models">VSX-521, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-830, VSX-930, VSX-S510, SC-1223, SC-1228, SC-2023, SC-1323, SC-1523, SC-1328, SC-1528, SC-LX73, SC-LX83, SC-LX55, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, and the Elite VSX-45, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-92, SC-95, SC-97, SC-99</p>
+        <p class="tier-models">VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-830, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-2023, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99</p>
         <p>Commands and quirks come from the published protocol and are covered by the demo mode, but haven't been confirmed on each model yet.</p>
       </article>
       <article class="tier">
         <h3><span class="dot experimental" aria-hidden="true"></span>Experimental</h3>
-        <p class="tier-models">VSX-LX303, SC-LX501, SC-LX701, SC-LX801, SC-LX901 and other 2016+ Pioneer receivers on the eISCP protocol</p>
+        <p class="tier-models">The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805, and the 2016 VSX-831, VSX-1131, VSX-S520, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901, which Pioneer's own classic-protocol app also supported</p>
         <p>Power, volume, inputs and listening modes work through a translation layer. The deeper settings are still limited.</p>
         <p class="tier-call"><strong>Own one?</strong> Connect the app, tap <em>Send to the author</em> with <em>Full diagnostic</em> ticked: a single report from your model is what unlocks its other settings.</p>
       </article>
@@ -250,7 +249,7 @@
   <section class="install" id="install" aria-labelledby="installTitle">
     <h2 id="installTitle">Install in a minute</h2>
     <ol class="steps">
-      <li><h3>Download</h3><p>On your phone, tap <a href="https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk" data-download>Download the APK</a>.</p></li>
+      <li><h3>Download</h3><p>On your phone, tap <a href="https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk" data-download>Download the APK</a>.</p></li>
       <li><h3>Allow the install</h3><p>Open the file. If Android asks, allow installs from this source, then go back.</p></li>
       <li><h3>Connect</h3><p>Tap Install, open the app and let it find your receiver on the Wi-Fi. Updates install over the top and keep your settings.</p></li>
     </ol>

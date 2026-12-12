@@ -69,7 +69,7 @@
  "Arrière D": "Тыловой П",
  "Arrière G": "Тыловой Л",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Совет: «Определить» затеняет режимы, которые текущий источник не поддерживает.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos среднего класса (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos среднего класса (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Входной аттенюатор: снижает аналоговый вход на 6 дБ, если звук перегружается или искажается на большой громкости.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "Аттенюатор LFE: понижает канал низкочастотных эффектов (LFE) в фильмах Dolby Digital/DTS, когда взрывы слишком громкие. Чем сильнее ослабление, тем меньше гудит сабвуфер.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Ослабление высоких частот, рассчитанное на фильмы в небольшой комнате.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Виртуальные колонки (новые модели)",
  "Entrée": "Вход",
  "Entrée {}": "Вход {}",
- "Entrée de gamme (VSX-521, 2011)": "Начальный уровень (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Начальный уровень (VSX-1020, 2010)",
  "Entrée renommée": "Вход переименован",
  "Entrées": "Входы",
  "Entrées détectées": "Обнаруженные входы",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Отменить",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Чтение настроек ресивера",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Она продолжится, если закрыть это окно, а после обрыва связи возобновится с того же места."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Она продолжится, если закрыть это окно, а после обрыва связи возобновится с того же места.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "Уровни колонок ещё считываются: попробуй снова через мгновение",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Эквалайзер ещё не считан: попробуй снова через мгновение"
 }

@@ -69,7 +69,7 @@
  "Arrière D": "Hinten R",
  "Arrière G": "Hinten L",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Tipp: „Erkennen“ graut die Modi aus, die die aktuelle Quelle nicht zulässt.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos-Mittelklasse (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos-Mittelklasse (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Eingangsabschwächer: senkt den analogen Eingang um 6 dB ab, wenn der Ton bei hoher Lautstärke übersteuert oder verzerrt.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE-Abschwächer: senkt den Effektkanal für tiefe Frequenzen (LFE) von Dolby-Digital-/DTS-Filmen ab, wenn Explosionen zu laut sind. Je stärker die Abschwächung, desto weniger dröhnt der Subwoofer.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Höhenabsenkung für Filme in einem kleinen Raum.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Virtuelle Lautsprecher (neuere Modelle)",
  "Entrée": "Eingang",
  "Entrée {}": "Eingang {}",
- "Entrée de gamme (VSX-521, 2011)": "Einstiegsklasse (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Einstiegsklasse (VSX-1020, 2010)",
  "Entrée renommée": "Eingang umbenannt",
  "Entrées": "Eingänge",
  "Entrées détectées": "Erkannte Eingänge",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Verwerfen",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Einstellungen des Verstärkers werden gelesen",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Sie läuft weiter, wenn du dieses Fenster schließt, und macht nach einer Unterbrechung dort weiter, wo sie aufgehört hat."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Sie läuft weiter, wenn du dieses Fenster schließt, und macht nach einer Unterbrechung dort weiter, wo sie aufgehört hat.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "Die Lautsprecherpegel werden noch gelesen: versuche es gleich noch einmal",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Equalizer noch nicht gelesen: versuche es gleich noch einmal"
 }

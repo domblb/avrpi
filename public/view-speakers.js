@@ -95,7 +95,8 @@
   const dSlider = h('input', { type: 'range', min: 26, max: 74, step: 1, value: 50, 'aria-label': 'Niveau de l\'enceinte' });
   const dVal = h('b', { text: '—' });
   const sendOne = throttle((c, v) => {
-    const l = [...(App.state.levels || flatLevels())]; l[idxOf(c)] = v;
+    if (!App.levelsReady()) return;
+    const l = [...App.state.levels]; l[idxOf(c)] = v;
     App.state.levels = l; App.api('/api/levels', { values: l }).catch(() => {});
   }, 120);
   dSlider.addEventListener('input', () => { draggingLevel = true; rangeFill(dSlider); dVal.textContent = fmtDb(+dSlider.value); sendOne(selected, +dSlider.value); });
@@ -116,15 +117,16 @@
   /* --- commandes de la vue --- */
   const emphToggle = h('input', { type: 'checkbox', onchange: () => {
     // Sans savoir quelles enceintes jouent, le point d'écoute n'aurait aucun effet : on le dit au lieu de ne rien faire
+    if (emphToggle.checked && !App.levelsReady()) { emphToggle.checked = false; return; }
     if (emphToggle.checked && !hasAudio()) { emphToggle.checked = false; App.toast("L'ampli n'a pas encore indiqué quelles enceintes jouent : réessaie dans un instant", true); return; }
     emphasis = emphToggle.checked;
-    if (emphasis) { base = [...(App.state.levels || flatLevels())]; puck = { ...LISTENER }; placePuck(); puckEl.style.display = ''; App.toast('Balance dirigée : glisse le point bleu, les niveaux changent en direct'); }
+    if (emphasis) { base = [...App.state.levels]; puck = { ...LISTENER }; placePuck(); puckEl.style.display = ''; App.toast('Balance dirigée : glisse le point bleu, les niveaux changent en direct'); }
     else { puckEl.style.display = 'none'; if (base) { App.api('/api/levels', { values: base }).catch(() => {}); base = null; App.toast('Niveaux d\'origine rétablis'); } }
   } });
   const editToggle = h('input', { type: 'checkbox', onchange: () => { editLayout = editToggle.checked; svg.style.cursor = editLayout ? 'move' : ''; App.toast(editLayout ? 'Glisse les enceintes pour les placer' : 'Disposition enregistrée'); } });
   const resetLayout = h('button', { class: 'btn small', text: 'Disposition par défaut', onclick: () => { pos = { ...DEFAULT_POS }; store.set('layout', {}); for (const c of Object.keys(nodes)) placeNode(c); } });
   const resetLevels = h('button', { class: 'btn small danger', text: 'Tous à 0 dB', onclick: async () => {
-    if (await confirmDialog('Remettre tous les niveaux à 0 dB ?', 'Tous les niveaux de canaux seront remis à zéro sur le récepteur.')) { base = null; emphToggle.checked = false; emphasis = false; puckEl.style.display = 'none'; App.api('/api/levels', { values: flatLevels() }); }
+    if (App.levelsReady() && await confirmDialog('Remettre tous les niveaux à 0 dB ?', 'Tous les niveaux de canaux seront remis à zéro sur le récepteur.')) { base = null; emphToggle.checked = false; emphasis = false; puckEl.style.display = 'none'; App.api('/api/levels', { values: flatLevels() }); }
   } });
   const spkSeg = h('div', { class: 'seg' });
   const spkHint = h('small', { class: 'muted' });

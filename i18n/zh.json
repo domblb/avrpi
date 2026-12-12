@@ -69,7 +69,7 @@
  "Arrière D": "后右",
  "Arrière G": "后左",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "提示：“检测”会将当前输入源不支持的模式置灰。",
- "Atmos milieu de gamme (VSX-930, 2016)": "中端 Atmos（VSX-930，2016）",
+ "Atmos milieu de gamme (VSX-930, 2015)": "中端 Atmos（VSX-930，2015）",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "输入衰减器：当大音量下声音削波或失真时，将模拟输入降低 6 dB。",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE 衰减器：当 Dolby Digital/DTS 影片的爆炸声过大时，降低低频效果（LFE）声道。衰减越大，低音炮的轰鸣越小。",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "为小型房间观影设计的高音衰减。",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "虚拟音箱（新款机型）",
  "Entrée": "输入",
  "Entrée {}": "输入 {}",
- "Entrée de gamme (VSX-521, 2011)": "入门级（VSX-521，2011）",
+ "Entrée de gamme (VSX-1020, 2010)": "入门级（VSX-1020，2010）",
  "Entrée renommée": "输入已重命名",
  "Entrées": "输入",
  "Entrées détectées": "已检测到的输入",
@@ -1077,5 +1077,7 @@
  "Abandonner": "放弃",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "正在读取功放设置",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "关闭此窗口后仍会继续，断线后也会从中断处接着读取。"
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "关闭此窗口后仍会继续，断线后也会从中断处接着读取。",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "仍在读取音箱电平，请稍后再试",
+ "Égaliseur pas encore lu : réessaie dans un instant": "均衡器尚未读取，请稍后再试"
 }

@@ -4,11 +4,12 @@
 //   Graves   : niveau du caisson (ILV) + graves de la tonalité (BA) + atténuateur LFE (ATM)
 function EmphasisCard() {
   const chIdx = (c) => App.meta.channels.indexOf(c);
-  const levelsNow = () => [...(App.state?.levels || Array(17).fill(50))];
+  const levelsNow = () => [...App.state.levels];
   const dbText = (v) => `${(v - 50) / 2 > 0 ? '+' : ''}${((v - 50) / 2).toFixed(1)} dB`;
 
   // Écrit les niveaux (ILV) en ne touchant qu'aux canaux demandés.
   function setLevels(changes) {
+    if (!App.levelsReady()) return Promise.resolve();
     const l = levelsNow();
     for (const [c, v] of Object.entries(changes)) l[chIdx(c)] = clamp(Math.round(v), 26, 74);
     App.state.levels = l; App.markWrite();

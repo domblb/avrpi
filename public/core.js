@@ -94,6 +94,14 @@ const App = {
   on(ev, fn) { (this.handlers[ev] ||= []).push(fn); },
   emit(ev, data) { for (const fn of this.handlers[ev] || []) fn(data); },
 
+  // Niveaux des enceintes connus ? Sinon : lecture demandée tout de suite, et l'utilisateur le sait (rien n'est écrit)
+  levelsReady() {
+    if (this.state?.levels) return true;
+    this.toast('Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant', true);
+    this.api('/api/levels/read').catch(() => {});
+    return false;
+  },
+
   toast(msg, err = false) {
     // Fenêtre ouverte : le message y est placé, sinon il reste sous son voile, assombri et flou. L'élément est gardé :
     // une fenêtre qui se vide l'emporte hors de la page.

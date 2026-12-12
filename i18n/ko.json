@@ -69,7 +69,7 @@
  "Arrière D": "후방 우",
  "Arrière G": "후방 좌",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "팁: “감지”를 누르면 현재 입력 소스에서 쓸 수 없는 모드가 회색으로 표시됩니다.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos 중급형 (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos 중급형 (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "입력 감쇠기: 큰 볼륨에서 소리가 찌그러지거나 왜곡되면 아날로그 입력을 6 dB 낮춥니다.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE 감쇠기: 폭발음 등이 너무 클 때 Dolby Digital/DTS 영화의 저음 효과 채널(LFE)을 낮춥니다. 감쇠가 클수록 서브우퍼의 울림이 줄어듭니다.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "작은 방에서 영화를 볼 때를 위해 설계된 고음 감쇠입니다.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "가상 스피커 (최신 모델)",
  "Entrée": "입력",
  "Entrée {}": "입력 {}",
- "Entrée de gamme (VSX-521, 2011)": "보급형 (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "보급형 (VSX-1020, 2010)",
  "Entrée renommée": "입력 이름이 변경되었습니다",
  "Entrées": "입력",
  "Entrées détectées": "감지된 입력",
@@ -1077,5 +1077,7 @@
  "Abandonner": "취소",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "앰프 설정 읽는 중",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "이 창을 닫아도 계속되며, 연결이 끊겨도 멈춘 곳부터 이어집니다."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "이 창을 닫아도 계속되며, 연결이 끊겨도 멈춘 곳부터 이어집니다.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "스피커 레벨을 아직 읽는 중입니다. 잠시 후 다시 시도하세요",
+ "Égaliseur pas encore lu : réessaie dans un instant": "이퀄라이저를 아직 읽지 못했습니다. 잠시 후 다시 시도하세요"
 }

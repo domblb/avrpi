@@ -69,7 +69,7 @@
  "Arrière D": "Traseira D",
  "Arrière G": "Traseira E",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Dica: “Detectar” desativa os modos que a fonte atual não permite.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos gama média (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos gama média (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Atenuador de entrada: reduz em 6 dB a entrada analógica se o som saturar ou distorcer em volume alto.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "Atenuador LFE: reduz o canal de efeitos de graves (LFE) dos filmes Dolby Digital/DTS quando as explosões estão fortes demais. Quanto maior a atenuação, menos o subwoofer ressoa.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Atenuação dos agudos pensada para filmes em uma sala pequena.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Caixas virtuais (modelos recentes)",
  "Entrée": "Entrada",
  "Entrée {}": "Entrada {}",
- "Entrée de gamme (VSX-521, 2011)": "Gama de entrada (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Gama de entrada (VSX-1020, 2010)",
  "Entrée renommée": "Entrada renomeada",
  "Entrées": "Entradas",
  "Entrées détectées": "Entradas detectadas",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Descartar",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Leitura das definições do amplificador",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Continua se fechares esta janela e retoma onde parou depois de uma falha."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Continua se fechares esta janela e retoma onde parou depois de uma falha.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "Os níveis das colunas ainda estão a ser lidos: tenta de novo daqui a pouco",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Equalizador ainda não lido: tenta de novo daqui a pouco"
 }

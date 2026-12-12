@@ -69,7 +69,7 @@
  "Arrière D": "Surr. Back R",
  "Arrière G": "Surr. Back L",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Tip: “Detect” greys out the modes the current source does not allow.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Mid-range Atmos (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Mid-range Atmos (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Input attenuator: reduces the analog input by 6 dB if the sound clips or distorts at high volume.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE Attenuator: lowers the low-frequency effects (LFE) channel of Dolby Digital/DTS movies when explosions are too loud. The stronger the attenuation, the less the subwoofer booms.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Treble roll-off designed for movies in a small room.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Virtual speakers (recent models)",
  "Entrée": "Input",
  "Entrée {}": "Input {}",
- "Entrée de gamme (VSX-521, 2011)": "Entry level (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Entry level (VSX-1020, 2010)",
  "Entrée renommée": "Input renamed",
  "Entrées": "Inputs",
  "Entrées détectées": "Detected inputs",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Discard",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Reading the amp's settings",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "It keeps going if you close this window, and picks up where it left off after a dropout."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "It keeps going if you close this window, and picks up where it left off after a dropout.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "The speaker levels are still being read: try again in a moment",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Equalizer not read yet: try again in a moment"
 }

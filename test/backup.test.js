@@ -86,7 +86,8 @@ test('preset appliqué : égaliseur borné à ±6 dB, la première valeur (mode)
 });
 
 test('niveaux et égaliseur envoyés par l\'appli : mêmes bornes, deux chiffres par valeur', async () => {
-  const { engine, sent } = engineSending();
+  const { engine, sent, avr } = engineSending();
+  avr.state.levels = Array(17).fill(50); avr.state.levelsMode = 'ILV'; avr.state.eq = Array(11).fill(50);   // valeurs déjà lues
   const lv = Array(17).fill(50); lv[1] = 100; lv[3] = 5;
   assert.equal((await engine.handle('POST', '/api/levels', { values: lv })).status, 200);
   assert.equal(sent.pop(), '5074502650505050505050505050505050ILV');

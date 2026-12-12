@@ -69,7 +69,7 @@
  "Arrière D": "Arka Sağ",
  "Arrière G": "Arka Sol",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "İpucu: “Algıla”, mevcut kaynağın desteklemediği modları gri yapar.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Orta seviye Atmos (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Orta seviye Atmos (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Giriş attenüatörü: yüksek ses seviyesinde ses bozuluyor veya patlıyorsa analog girişi 6 dB düşürür.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFE attenüatörü: patlamalar çok güçlü olduğunda Dolby Digital/DTS filmlerinin bas efekt kanalını (LFE) kısar. Attenüasyon ne kadar yüksekse subwoofer o kadar az gürler.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Küçük bir odada film izlemek için tasarlanmış tiz azaltma.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Sanal hoparlörler (yeni modeller)",
  "Entrée": "Giriş",
  "Entrée {}": "Giriş {}",
- "Entrée de gamme (VSX-521, 2011)": "Giriş seviyesi (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Giriş seviyesi (VSX-1020, 2010)",
  "Entrée renommée": "Giriş yeniden adlandırıldı",
  "Entrées": "Girişler",
  "Entrées détectées": "Algılanan girişler",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Vazgeç",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Amfi ayarları okunuyor",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Bu pencereyi kapatsan da sürer, bağlantı kopsa da kaldığı yerden devam eder."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Bu pencereyi kapatsan da sürer, bağlantı kopsa da kaldığı yerden devam eder.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "Hoparlör seviyeleri hâlâ okunuyor: birazdan tekrar dene",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Ekolayzer henüz okunmadı: birazdan tekrar dene"
 }

@@ -69,7 +69,7 @@
  "Arrière D": "",
  "Arrière G": "",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "",
- "Atmos milieu de gamme (VSX-930, 2016)": "",
+ "Atmos milieu de gamme (VSX-930, 2015)": "",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "",
  "Entrée": "",
  "Entrée {}": "",
- "Entrée de gamme (VSX-521, 2011)": "",
+ "Entrée de gamme (VSX-1020, 2010)": "",
  "Entrée renommée": "",
  "Entrées": "",
  "Entrées détectées": "",
@@ -1077,5 +1077,7 @@
  "Abandonner": "",
  "HDMI": "",
  "Lecture des réglages de l'ampli": "",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": ""
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "",
+ "Égaliseur pas encore lu : réessaie dans un instant": ""
 }

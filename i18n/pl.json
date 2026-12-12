@@ -69,7 +69,7 @@
  "Arrière D": "Tylny P",
  "Arrière G": "Tylny L",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Wskazówka: „Wykryj” wyszarza tryby, których bieżące źródło nie obsługuje.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos ze średniej półki (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos ze średniej półki (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Tłumik wejściowy: obniża wejście analogowe o 6 dB, jeśli dźwięk przesterowuje się lub zniekształca przy dużej głośności.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "Tłumik LFE: obniża kanał efektów niskotonowych (LFE) w filmach Dolby Digital/DTS, gdy eksplozje są zbyt głośne. Im większe tłumienie, tym mniej dudni subwoofer.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Tłumienie tonów wysokich zaprojektowane dla filmów w małym pomieszczeniu.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Wirtualne głośniki (nowsze modele)",
  "Entrée": "Wejście",
  "Entrée {}": "Wejście {}",
- "Entrée de gamme (VSX-521, 2011)": "Podstawowy (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Podstawowy (VSX-1020, 2010)",
  "Entrée renommée": "Zmieniono nazwę wejścia",
  "Entrées": "Wejścia",
  "Entrées détectées": "Wykryte wejścia",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Porzuć",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Odczyt ustawień amplitunera",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Trwa dalej po zamknięciu tego okna, a po przerwie wznawia się od miejsca, w którym się zatrzymał."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Trwa dalej po zamknięciu tego okna, a po przerwie wznawia się od miejsca, w którym się zatrzymał.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "Poziomy głośników są jeszcze odczytywane: spróbuj ponownie za chwilę",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Korektor jeszcze nieodczytany: spróbuj ponownie za chwilę"
 }

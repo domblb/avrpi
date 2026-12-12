@@ -69,7 +69,7 @@
  "Arrière D": "サラウンドバック R",
  "Arrière G": "サラウンドバック L",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "ヒント：「検出」を押すと、現在の入力ソースで使えないモードがグレー表示になります。",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos 対応ミドルクラス（VSX-930、2016）",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos 対応ミドルクラス（VSX-930、2015）",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "入力アッテネーター：大音量で音が歪む場合に、アナログ入力を6 dB下げます。",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "LFEアッテネーター：Dolby Digital/DTSの映画で爆発音などが大きすぎるときに、低音効果チャンネル（LFE）を下げます。減衰が大きいほど、サブウーファーの響きが抑えられます。",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "小さな部屋で映画を観るために設計された高音の減衰です。",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "仮想スピーカー（新しいモデル）",
  "Entrée": "入力",
  "Entrée {}": "入力 {}",
- "Entrée de gamme (VSX-521, 2011)": "エントリーモデル（VSX-521、2011）",
+ "Entrée de gamme (VSX-1020, 2010)": "エントリーモデル（VSX-1020、2010）",
  "Entrée renommée": "入力名を変更しました",
  "Entrées": "入力",
  "Entrées détectées": "検出された入力",
@@ -1077,5 +1077,7 @@
  "Abandonner": "破棄",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "アンプの設定を読み込み中",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "このウィンドウを閉じても続行し、接続が切れても中断したところから再開します。"
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "このウィンドウを閉じても続行し、接続が切れても中断したところから再開します。",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "スピーカーレベルをまだ読み込み中です。少ししてからもう一度お試しください",
+ "Égaliseur pas encore lu : réessaie dans un instant": "イコライザーはまだ読み込まれていません。少ししてからもう一度お試しください"
 }

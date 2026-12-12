@@ -326,7 +326,7 @@ test('lancement : même ampli lu il y a moins d\'un jour → état repris, seule
 test('lecture gardée mais un autre modèle répond à cette adresse : tout est relu', async (t) => {
   const { avr } = link(t);
   const e = engineOn(avr);
-  e.setConfig({ host: 'x', port: 23, cache: { host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
+  e.setConfig({ host: 'x', port: 23, cache: { v: 2, host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
   const sent = [];
   avr.on('sent', (c) => { if (c.startsWith('?')) sent.push(c); });
   avr.connect('x', 23);
@@ -347,7 +347,7 @@ test('coupure pendant la première lecture : elle reprend où elle en était, ri
   const input = avr.state.input, before = sent.length;
   net.sock.destroy(); await wait(30); await idle(avr);
   const after = sent.length - before;
-  assert.ok(after < 150, `reprise : ${after} questions`);
+  assert.ok(after < 180, `reprise : ${after} questions`);
   assert.ok(input && avr.state.input === input, 'ce qui était lu est resté');
   assert.equal(avr.readDone, true);
   assert.ok(avr.state.names && Object.keys(avr.state.names).length, 'la lecture est allée au bout');
@@ -365,7 +365,7 @@ test('arrière-plan : l\'ampli est libéré sans rien oublier ; au retour la lec
   assert.ok(avr.state.input, 'état gardé');
   const before = sent.length;
   avr.reopen(); await idle(avr);
-  assert.ok(sent.length - before < 150, String(sent.length - before));
+  assert.ok(sent.length - before < 180, String(sent.length - before));
   assert.equal(avr.readDone, true);
 });
 

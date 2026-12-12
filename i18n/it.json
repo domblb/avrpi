@@ -69,7 +69,7 @@
  "Arrière D": "Post. D",
  "Arrière G": "Post. S",
  "Astuce : « Détecter » grise les modes que la source actuelle ne permet pas.": "Suggerimento: «Rileva» disattiva le modalità che la sorgente attuale non consente.",
- "Atmos milieu de gamme (VSX-930, 2016)": "Atmos fascia media (VSX-930, 2016)",
+ "Atmos milieu de gamme (VSX-930, 2015)": "Atmos fascia media (VSX-930, 2015)",
  "Atténuateur d'entrée : réduit de 6 dB l'entrée analogique si le son sature ou déforme à fort volume.": "Attenuatore d'ingresso: riduce di 6 dB l'ingresso analogico se il suono satura o distorce a volume elevato.",
  "Atténuateur LFE : baisse le canal d'effets graves (LFE) des films Dolby Digital/DTS quand les explosions sont trop fortes. Plus l'atténuation est forte, moins le caisson résonne.": "Attenuatore LFE: abbassa il canale degli effetti a bassa frequenza (LFE) dei film Dolby Digital/DTS quando le esplosioni sono troppo forti. Più l'attenuazione è forte, meno il subwoofer rimbomba.",
  "Atténuation des aigus pensée pour les films dans une petite salle.": "Attenuazione degli alti pensata per i film in una sala piccola.",
@@ -277,7 +277,7 @@
  "Enceintes virtuelles (modèles récents)": "Diffusori virtuali (modelli recenti)",
  "Entrée": "Ingresso",
  "Entrée {}": "Ingresso {}",
- "Entrée de gamme (VSX-521, 2011)": "Entry level (VSX-521, 2011)",
+ "Entrée de gamme (VSX-1020, 2010)": "Entry level (VSX-1020, 2010)",
  "Entrée renommée": "Ingresso rinominato",
  "Entrées": "Ingressi",
  "Entrées détectées": "Ingressi rilevati",
@@ -1077,5 +1077,7 @@
  "Abandonner": "Annulla",
  "HDMI": "HDMI",
  "Lecture des réglages de l'ampli": "Lettura delle impostazioni dell'ampli",
- "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Continua se chiudi questa finestra e riprende da dove si era fermata dopo un'interruzione."
+ "Elle continue si tu fermes cette fenêtre, et reprend où elle en était après une coupure.": "Continua se chiudi questa finestra e riprende da dove si era fermata dopo un'interruzione.",
+ "Les niveaux des enceintes sont encore en cours de lecture : réessaie dans un instant": "I livelli dei diffusori sono ancora in lettura: riprova tra un istante",
+ "Égaliseur pas encore lu : réessaie dans un instant": "Equalizzatore non ancora letto: riprova tra un istante"
 }

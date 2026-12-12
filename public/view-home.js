@@ -251,6 +251,8 @@ function ZoneQuickCard(z) {
       const b = mk('Graves', 'z2BassSet'), t = mk('Aigus', 'z2TrebleSet');
       const box = h('div', { class: 'stack', hidden: true }, h('div', { class: 'row between' }, h('b', { text: 'Tonalité' }), h('label', { class: 'switch' }, sw, h('i'))), b.row, t.row);
       return { box, update(s) { const has = s.z2.tone !== null; box.hidden = !has; if (!has) return; sw.checked = !!s.z2.tone;
+        const lim = s.z2.toneScale === 'old' ? 6 : 10;
+        for (const x of [b, t]) if (+x.r.max !== lim) { x.r.min = -lim; x.r.max = lim; }
         if (s.z2.bass != null) { b.r.value = s.z2.bass; rangeFill(b.r); b.v.textContent = `${s.z2.bass > 0 ? '+' : ''}${s.z2.bass} dB`; }
         if (s.z2.treble != null) { t.r.value = s.z2.treble; rangeFill(t.r); t.v.textContent = `${s.z2.treble > 0 ? '+' : ''}${s.z2.treble} dB`; } } };
     })() : null;
