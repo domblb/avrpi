@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "전체 진단을 하면 앰프에서 다시 읽은 설정이 추가됩니다.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}” 적용됨, 하지만 음소거가 유지됩니다: 볼륨이 프리셋 수준까지 내려가지 않았습니다.",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” 적용됨, 하지만 음소거가 유지됩니다: 앰프가 볼륨을 알려 주지 않았습니다.",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” 적용됨, 스피커 레벨은 제외: 앰프가 모든 레벨을 알려주지 않았습니다."
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” 적용됨, 스피커 레벨은 제외: 앰프가 모든 레벨을 알려주지 않았습니다.",
+ "En savoir plus": "자세히 보기",
+ "Compris": "확인",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi는 이미 많은 것을 할 수 있지만 더 많은 것이 준비되어 있습니다. 새로운 기능, 다른 리시버(Onkyo와 Integra 준비 중), 그리고 더 쉬운 업데이트를 위한 Google Play 출시가 곧 이어지며, 여러분의 도움이 중요한 베타 프로그램도 열립니다.",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi는 이미 많은 것을 할 수 있지만 더 많은 것이 준비되어 있습니다. 새로운 기능과 다른 리시버(Onkyo와 Integra 준비 중), 그리고 여러분의 도움이 중요한 베타 프로그램이 이어집니다.",
+ "Où en est AVRpi": "AVRpi 현황",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi는 이미 많은 것을 할 수 있습니다. 네트워크에 연결된 Pioneer 리시버를 볼륨부터 설치 설정까지 제어하며, 보내 주신 보고서 하나하나가 앱을 개선합니다.",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "다음 단계: 새로운 기능과 다른 리시버. Onkyo와 Integra(eISCP 프로토콜)는 베타 단계입니다. 전원, 볼륨, 음소거, 입력, 청취 모드, 라디오, 존은 이미 작동하며, 스피커 레벨은 아직 지원되지 않습니다.",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "베타 프로그램에서 특히 Onkyo와 Integra 리시버 사용자를 테스터로 찾고 있습니다. 어떤 도움도 환영합니다.",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "더 쉬운 업데이트를 위해 앱이 곧 Google Play에 출시됩니다. 그 전에 베타 프로그램이 열리며, 등록할 수 있게 되면 앱에서 알려 드립니다. 테스트에 대한 어떤 도움도 환영합니다.",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "지금 바로 돕기: 설정 → 정보 → 보고서 보내기 또는 가이드 테스트."
 }

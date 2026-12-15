@@ -411,7 +411,7 @@ const Diag = (() => {
 
   // Bandeaux : l'état (démo, veille) s'affiche toujours ; parmi les conseils, un seul à la fois, le plus utile d'abord.
   // Empilés, ils repoussaient le volume hors de l'écran ; le suivant vient quand le premier est traité ou ignoré.
-  const BANNER_STATE = ['demo', 'standby'], BANNER_HINTS = ['update', 'limited', 'netStandby', 'discover', 'playTest'];
+  const BANNER_STATE = ['demo', 'standby'], BANNER_HINTS = ['update', 'news', 'limited', 'netStandby', 'discover', 'playTest'];
   function banners(want) {
     const hint = BANNER_HINTS.find((k) => want[k]);
     return [...BANNER_STATE.filter((k) => want[k]), ...(hint ? [hint] : [])];

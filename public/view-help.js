@@ -42,7 +42,17 @@
   search.addEventListener('input', () => { built = ''; build(); });
   el.append(h('div', { class: 'card', style: 'margin-bottom:16px' },
     h('header', {}, h('h2', { text: 'Aide' })),
-    h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:13px', text: "Explications des fonctions de l'ampli. Dans l'appli, le petit « i » à côté d'un réglage affiche aussi son aide." }), search), out);
+    h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:13px', text: "Explications des fonctions de l'ampli. Dans l'appli, le petit « i » à côté d'un réglage affiche aussi son aide." }), search),
+  // Où en est l'appli (le bandeau du premier lancement mène ici). La version Google Play (sans APK) ne parle pas d'y arriver.
+  h('div', { class: 'card', style: 'margin-bottom:16px' }, h('header', {}, h('h2', { text: 'Où en est AVRpi' })),
+    ...[
+      "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.",
+      "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.",
+      typeof APK !== 'undefined' && !APK && window.PIONEER_NATIVE?.native
+        ? 'Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.'
+        : "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.",
+      'Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.',
+    ].map((t) => h('p', { class: 'muted', style: 'margin:0 0 8px;font-size:13px', text: t }))), out);
 
   function update() {
     const key = `${Object.keys(App.meta.params || {}).length}|${(App.meta.glossary || []).length}`;

@@ -72,7 +72,7 @@ $('#discoverGo').onclick = () => guidedDialog();
 $('#discoverHide').onclick = () => { store.set('discoverHidden', [...new Set([...(store.get('discoverHidden', []) || []), discoverKey()])].slice(-20)); updateBanners(); };
 // Chaque bandeau dit s'il a quelque chose à montrer ; Diag.banners choisit : l'état toujours, un seul conseil à la fois.
 const BANNERS = { demo: demoBanner, standby: standbyBanner, netStandby: netStandbyBanner, limited: limitedBanner, discover: discoverBanner,
-  update: $('#updateBanner'), playTest: $('#playTestBanner') };
+  update: $('#updateBanner'), playTest: $('#playTestBanner'), news: $('#newsBanner') };
 function updateBanners() {
   const on = App.status === 'connected', model = App.state?.model, hid = (k, key) => (store.get(k, []) || []).includes(key);
   const show = Diag.banners({

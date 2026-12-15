@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "Tam tanılama, amfiden yeniden okunan ayarları ekleyecek.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}” uygulandı, ancak amfi sessizde kaldı: ses seviyesi ön ayarın seviyesine inmedi.",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” uygulandı, ancak amfi sessizde kaldı: amfi ses seviyesini bildirmedi.",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” uygulandı, hoparlör seviyeleri hariç: amfi seviyelerin hepsini bildirmedi."
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” uygulandı, hoparlör seviyeleri hariç: amfi seviyelerin hepsini bildirmedi.",
+ "En savoir plus": "Daha fazla bilgi",
+ "Compris": "Anladım",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi şimdiden çok şey yapıyor ve devamı geliyor: yeni özellikler, başka alıcılar (Onkyo ve Integra hazırlanıyor) ve daha kolay güncellemeler için yakında Google Play; yardımının önemli olacağı bir beta programıyla.",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi şimdiden çok şey yapıyor ve devamı geliyor: yeni özellikler ve başka alıcılar (Onkyo ve Integra hazırlanıyor); yardımının önemli olacağı bir beta programıyla.",
+ "Où en est AVRpi": "AVRpi ne durumda",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi şimdiden çok şey yapıyor: ağdaki Pioneer alıcılarını sesten kurulum ayarlarına kadar kontrol ediyor ve gönderilen her rapor onu geliştiriyor.",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Sırada: yeni özellikler ve başka alıcılar. Onkyo ve Integra (eISCP protokolü) beta aşamasında: açma/kapama, ses, sessiz, girişler, dinleme modları, radyo ve bölgeler zaten çalışıyor, hoparlör seviyeleri henüz değil.",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Bir beta programı, özellikle Onkyo ve Integra alıcıları için test eden arıyor: her türlü yardım memnuniyetle karşılanır.",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Uygulama, daha kolay güncellemeler için yakında Google Play'e geliyor. Önce bir beta programı açılacak: kaydolabileceğin zaman uygulama sana haber verecek; test için her türlü yardım memnuniyetle karşılanır.",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Hemen yardım etmek için: Ayarlar → Hakkında → Rapor gönder veya Rehberli keşif."
 }

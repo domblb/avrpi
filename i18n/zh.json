@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "完整诊断会加入从功放重新读取的设置。",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}”已应用，但仍保持静音：音量未降到预设的音量。",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}”已应用，但仍保持静音：功放没有报告它的音量。",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "已应用“{}”，但扬声器电平除外：功放没有报告全部电平。"
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "已应用“{}”，但扬声器电平除外：功放没有报告全部电平。",
+ "En savoir plus": "了解更多",
+ "Compris": "知道了",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi 已经相当完善，更多内容即将到来：新功能、更多功放（Onkyo 和 Integra 正在准备中），以及即将上架 Google Play，让更新更简单，还有一个需要你帮助的测试计划。",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi 已经相当完善，更多内容即将到来：新功能和更多功放（Onkyo 和 Integra 正在准备中），还有一个需要你帮助的测试计划。",
+ "Où en est AVRpi": "AVRpi 的进展",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi 已经相当完善：它可以控制联网的 Pioneer 功放，从音量到安装设置，每一份发送的报告都会让它更好。",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "接下来：新功能和更多功放。Onkyo 和 Integra（eISCP 协议）处于测试阶段：开关机、音量、静音、输入、聆听模式、收音机和分区已经可用，扬声器电平尚不支持。",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "测试计划正在招募测试者，尤其是使用 Onkyo 和 Integra 功放的用户：欢迎任何帮助。",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "应用即将上架 Google Play，让更新更简单。在此之前会先开放测试计划：可以报名时应用会通知你，欢迎任何测试方面的帮助。",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "现在就想帮忙：设置 → 关于 → 发送报告，或引导检测。"
 }

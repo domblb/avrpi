@@ -37,6 +37,10 @@ test('bandeaux : l\'état (démo, veille) toujours, et un seul conseil à la foi
   assert.deepEqual(Diag.banners({ discover: true, playTest: true }), ['discover']);
   assert.deepEqual(Diag.banners({ playTest: true }), ['playTest']);
   assert.deepEqual(Diag.banners({ limited: true, netStandby: true }), ['limited']);
+  // Message « où en est l'appli » : montré une fois, après une mise à jour éventuelle, avant les conseils liés à l'ampli
+  assert.deepEqual(Diag.banners({ news: true, limited: true, discover: true, playTest: true }), ['news']);
+  assert.deepEqual(Diag.banners({ update: true, news: true }), ['update']);
+  assert.deepEqual(Diag.banners({ demo: true, news: true }), ['demo', 'news']);
 });
 
 test('mise à jour proposée : lien direct sur Android seulement, page de la version sur ordinateur, rien si déjà à jour ou ignorée', () => {

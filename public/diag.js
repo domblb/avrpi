@@ -248,7 +248,24 @@ const bannerWants = () => ({
   update: !!updateOffered,
   // Pas au tout premier lancement : on laisse d'abord découvrir l'appli. Jamais dans la version Google Play : elle en vient
   playTest: !!playTestUrl && !!NATIVE() && !!APK && !App.demo && !FIRST_RUN && store.get('playTestHidden', null) !== playTestUrl,
+  news: store.get('newsSeen', null) !== NEWS_ID,
 });
+// Message « où en est l'appli » (déjà avancée, la suite : fonctions, Onkyo/Integra, Google Play, bêta) : montré une seule
+// fois, aux nouveaux comme à ceux qui mettent à jour. Changer NEWS_ID le remontre à tous. Le détail est dans l'Aide.
+const NEWS_ID = 'roadmap-1';
+// Choisi à l'affichage : le pont natif (NATIVE) peut arriver après le chargement de ce fichier
+const newsText = () => APK || !NATIVE()
+  ? "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera."
+  : "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.";
+function offerNews() {
+  // Appelé à la construction de la carte À propos : sans vrai document (tests), rien à brancher
+  if (typeof document.getElementById !== 'function' || !document.getElementById('newsBanner')) return;
+  document.getElementById('newsText').textContent = newsText();
+  const seen = () => { store.set('newsSeen', NEWS_ID); refreshBanners(); };
+  document.getElementById('newsHide').onclick = seen;
+  document.getElementById('newsMore').onclick = () => { seen(); App.show('help'); };
+  refreshBanners();
+}
 function offerUpdate(latest) {
   if (!document.getElementById('updateBanner')) return;
   const o = updateOffered = Diag.updateOffer(latest, { current: APP_INFO.version, native: !!NATIVE(), repo: APP_INFO.repo, hidden: store.get('updateHidden', null), apk: APK });
@@ -302,6 +319,7 @@ function AboutCard() {
     if (Array.isArray(confirmed)) { store.set('confirmedModels', confirmed.filter((m) => typeof m === 'string').slice(0, 300)); App.render(); }
   }).catch(() => { latestFromGithub(); setTimeout(contactSite, SITE_RETRY_MS); });
   contactSite();
+  offerNews();
   return h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'À propos' }), h('span', { class: 'badge', text: `v${APP_INFO.version}` })),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },

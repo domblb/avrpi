@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "La diagnostica completa aggiungerà le impostazioni rilette dall'ampli.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "«{}» applicato, ma l'audio resta in mute: il volume non è sceso al livello del preset.",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» applicato, ma l'audio resta in mute: l'ampli non ha comunicato il suo volume.",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» applicato, tranne i livelli dei diffusori: l'amplificatore non li ha comunicati tutti."
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» applicato, tranne i livelli dei diffusori: l'amplificatore non li ha comunicati tutti.",
+ "En savoir plus": "Scopri di più",
+ "Compris": "Ho capito",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi fa già molto, e il seguito è in arrivo: nuove funzioni, altri ricevitori (Onkyo e Integra in preparazione) e presto Google Play per aggiornamenti più semplici, con un programma beta in cui il tuo aiuto conterà.",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi fa già molto, e il seguito è in arrivo: nuove funzioni e altri ricevitori (Onkyo e Integra in preparazione), con un programma beta in cui il tuo aiuto conterà.",
+ "Où en est AVRpi": "A che punto è AVRpi",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi fa già molto: controlla i ricevitori Pioneer in rete, dal volume alle impostazioni di installazione, e ogni rapporto inviato la migliora.",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Il seguito: nuove funzioni e altri ricevitori. Onkyo e Integra (protocollo eISCP) sono in beta: accensione, volume, muto, ingressi, modalità di ascolto, radio e zone funzionano già, i livelli dei diffusori non ancora.",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Un programma beta cerca tester, soprattutto con ricevitori Onkyo e Integra: ogni aiuto è benvenuto.",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "L'app arriverà presto su Google Play, per aggiornamenti più semplici. Prima si aprirà un programma beta: l'app ti avviserà quando potrai iscriverti, e ogni aiuto nei test è benvenuto.",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Per aiutare subito: Impostazioni → Informazioni → Invia un rapporto, oppure Scoperta guidata."
 }

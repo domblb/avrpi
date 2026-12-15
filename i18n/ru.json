@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "Полная диагностика добавит заново считанные настройки ресивера.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "«{}» применён, но звук остаётся выключенным: громкость не опустилась до уровня пресета.",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» применён, но звук остаётся выключенным: ресивер не сообщил свою громкость.",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» применён, кроме уровней колонок: усилитель сообщил не все уровни."
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» применён, кроме уровней колонок: усилитель сообщил не все уровни.",
+ "En savoir plus": "Подробнее",
+ "Compris": "Понятно",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi уже умеет многое, и впереди ещё больше: новые функции, другие ресиверы (Onkyo и Integra в работе) и скоро Google Play для более простых обновлений, с бета-программой, где твоя помощь будет важна.",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi уже умеет многое, и впереди ещё больше: новые функции и другие ресиверы (Onkyo и Integra в работе), с бета-программой, где твоя помощь будет важна.",
+ "Où en est AVRpi": "Как развивается AVRpi",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi уже умеет многое: управляет сетевыми ресиверами Pioneer, от громкости до настроек установки, и каждый отправленный отчёт делает приложение лучше.",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Дальше: новые функции и другие ресиверы. Onkyo и Integra (протокол eISCP) в бета-версии: питание, громкость, отключение звука, входы, режимы прослушивания, радио и зоны уже работают, уровни колонок пока нет.",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Бета-программа ищет тестировщиков, особенно с ресиверами Onkyo и Integra: любая помощь приветствуется.",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Скоро приложение появится в Google Play, чтобы обновления стали проще. Сначала откроется бета-программа: приложение сообщит, когда можно будет записаться, и любая помощь в тестировании приветствуется.",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Помочь уже сейчас: Настройки → О приложении → Отправить отчёт или Пошаговая проверка."
 }

@@ -1098,5 +1098,15 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "完全診断を行うと、アンプから読み直した設定が追加されます。",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "「{}」を適用しましたが、ミュートのままです：音量がプリセットの値まで下がりませんでした。",
  "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "「{}」を適用しましたが、ミュートのままです：アンプが音量を知らせてきませんでした。",
- "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "「{}」を適用しました（スピーカーレベルを除く）：アンプがすべてのレベルを知らせてきませんでした。"
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "「{}」を適用しました（スピーカーレベルを除く）：アンプがすべてのレベルを知らせてきませんでした。",
+ "En savoir plus": "詳しく見る",
+ "Compris": "了解",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions, d'autres amplis (Onkyo et Integra en préparation) et bientôt Google Play pour des mises à jour plus simples, avec un programme bêta où ton aide comptera.": "AVRpi はすでに多くのことができますが、まだまだ続きます。新機能、ほかのアンプ（Onkyo と Integra を準備中）、そしてアップデートを簡単にする Google Play 版がまもなく登場し、あなたの協力が力になるベータプログラムも始まります。",
+ "AVRpi est déjà bien avancée, et la suite arrive : de nouvelles fonctions et d'autres amplis (Onkyo et Integra en préparation), avec un programme bêta où ton aide comptera.": "AVRpi はすでに多くのことができますが、まだまだ続きます。新機能とほかのアンプ（Onkyo と Integra を準備中）、そしてあなたの協力が力になるベータプログラムが始まります。",
+ "Où en est AVRpi": "AVRpi の現状",
+ "AVRpi est déjà bien avancée : elle pilote les amplis Pioneer en réseau, du volume aux réglages d'installation, et chaque rapport envoyé l'améliore.": "AVRpi はすでに多くのことができます。ネットワーク接続の Pioneer アンプを、音量から設置設定まで操作でき、送られたレポートのひとつひとつがアプリを改善します。",
+ "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "今後：新機能とほかのアンプ。Onkyo と Integra（eISCP プロトコル）はベータ版です。電源、音量、ミュート、入力、リスニングモード、ラジオ、ゾーンはすでに使えますが、スピーカーレベルはまだです。",
+ "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "ベータプログラムでは、特に Onkyo と Integra のアンプをお持ちのテスターを募集しています。どんな協力も歓迎です。",
+ "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "アップデートを簡単にするため、アプリはまもなく Google Play に登場します。その前にベータプログラムが始まります。登録できるようになったらアプリでお知らせします。テストへの協力を歓迎します。",
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "今すぐ協力するには：設定 → このアプリについて → レポートを送信、またはガイド付きテスト。"
 }
