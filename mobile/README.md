@@ -36,6 +36,16 @@ Share the latest release link: https://github.com/domblb/avrpi/releases/latest. 
 "install unknown apps" for the app used to open it, then install. Play Protect may show a warning for an app from outside
 the Play Store: "Install anyway".
 
+## Google Play build
+
+`npm run play` builds the Android App Bundle for Google Play (`android/app/build/outputs/bundle/release/app-release.aab`), signed with
+the same key as the APK. It is the same app without `../public/update-apk.js`: an app installed from Google Play is updated by
+Google Play only, so this build never offers an APK and never asks GitHub for a release, and `build-web.js --play` fails if
+anything in `www/` still leads to one. It reports itself to the website as `play` instead of `android`.
+
+In CI the bundle is the artifact `avrpi-play-bundle` of the workflow: it is uploaded to Play Console by hand and never attached
+to the GitHub release. The listing texts and the answers to the Play Console forms are in `play/`.
+
 ## Test without a phone
 
 `node build-web.js && node serve-www.js`, then http://127.0.0.1:3002: the local engine runs in the browser, demo only.

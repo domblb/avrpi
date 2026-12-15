@@ -79,7 +79,7 @@ const Sections = (() => {
     "speakers:Salle d'écoute": {
       intro: "Le plan de ta pièce. Touche une enceinte pour régler son niveau ; déplace le point d'écoute pour que l'appli rééquilibre les niveaux vers l'endroit où tu es assis.",
       examples: [
-        "Tu t'assieds plus près des enceintes de gauche : glisse le point d'écoute vers la gauche, les enceintes de droite montent pour compenser.",
+        "Pour entendre davantage les enceintes de gauche, glisse le point d'écoute vers la gauche. Elles montent et celles de droite baissent.",
         '« Déplacer les enceintes » reproduit ta vraie disposition sur le plan ; avec la balance dirigée, les niveaux sont recalculés.',
       ],
     },

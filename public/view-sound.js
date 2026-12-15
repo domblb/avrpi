@@ -24,11 +24,14 @@
   function buildModes(s) {
     const q = search.value.trim().toLowerCase(), cur = s.mode, avail = availFor();
     const all = App.modeIds(s), used = new Set();
-    // Grisé : non détecté avec cette source, ou à défaut réservé à l'autre type de signal (stéréo / multicanal)
-    const na = (id) => id !== cur && (avail ? !avail.includes(id) : App.modeFitsSignal(id, s) === false);
+    // Grisé : essayé par « Détecter » et refusé avec cette source, ou à défaut réservé à l'autre type de signal (stéréo /
+    // multicanal). Un mode que la détection n'essaie pas (THX, ECO…) n'est pas jugé sur son résultat : il était masqué.
+    const na = (id) => id !== cur && (avail && DETECT_IDS.includes(id) ? !avail.includes(id) : App.modeFitsSignal(id, s) === false);
     // Les modes que la source actuelle n'accepte pas sont masqués (sauf pendant une recherche, ou sur demande)
     const showNa = !!store.get('showNaModes', false);
     let hiddenNa = 0;
+    // Téléphone : familles repliées sauf celle du mode en cours (quatre familles ouvertes faisaient une carte de 1 570 px)
+    const narrow = matchMedia('(max-width:900px)').matches;
     modesBox.innerHTML = '';
     for (const [name, fn, open] of GROUPS) {
       const list = all.filter((id) => !used.has(id) && fn(+id)); list.forEach((id) => used.add(id));
@@ -36,7 +39,7 @@
       const shown = found.filter((id) => showNa || q || !na(id));
       hiddenNa += found.length - shown.length;
       if (!shown.length) continue;
-      modesBox.append(h('details', { open: open || !!q || shown.includes(cur) }, h('summary', { class: 'muted', text: `${name} (${shown.length})` }),
+      modesBox.append(h('details', { open: (open && !narrow) || !!q || shown.includes(cur) }, h('summary', { class: 'muted', text: `${name} (${shown.length})` }),
         h('div', { class: 'chips', style: 'margin:8px 0 12px' }, shown.map((id) => h('button', {
           class: `chip ${id === cur ? 'active' : ''} ${na(id) ? 'na' : ''}`,
           title: na(id) ? `SR${id} · non disponible avec cette source` : `SR${id}`,
@@ -114,7 +117,8 @@
   const ilaTxt = (u) => { const d = (u - 50) / 2; return `${d > 0 ? '+' : ''}${d.toFixed(1)} dB`; };
   let ilaDrag = false;
   const ilaSend = throttle((u) => App.cmd('inputLevelSet', [App.state.input, u]), 150);
-  ilaR.addEventListener('input', () => { ilaDrag = true; rangeFill(ilaR); ilaV.textContent = ilaTxt(+ilaR.value); ilaSend(+ilaR.value); });
+  const ilaStray = grabThumb(ilaR);   // ±12 dB : un appui sur la piste ne doit pas le faire sauter
+  ilaR.addEventListener('input', () => { if (ilaStray()) { rangeFill(ilaR); return; } ilaDrag = true; rangeFill(ilaR); ilaV.textContent = ilaTxt(+ilaR.value); ilaSend(+ilaR.value); });
   ilaR.addEventListener('change', () => { ilaDrag = false; });
   const ilaCard = h('div', { class: 'card', hidden: true }, h('header', {}, h('h2', { text: "Niveau d'entrée" }), ilaName),
     h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('span', { text: 'Gain de la source' }), ilaV), ilaR),
@@ -207,7 +211,7 @@
 
   let modeKey = '';
   function update(s) {
-    const mk = `${s.mode}|${search.value}|${sigKey()}|${Object.keys(App.meta.modes).length}|${s.model}|${(s.audio?.input || []).slice(0, 3).join()}|${store.get('showNaModes', false)}|${App.unsupported('SR').join()}`;
+    const mk = `${s.mode}|${search.value}|${sigKey()}|${Object.keys(App.meta.modes).length}|${s.model}|${(s.audio?.input || []).slice(0, 3).join()}|${store.get('showNaModes', false)}|${App.unsupported('SR').join()}|${matchMedia('(max-width:900px)').matches}`;   // téléphone ↔ ordinateur : familles refaites
     if (mk !== modeKey) { modeKey = mk; buildModes(s); }
     emphasis.update(s); advanced.update(s); curves.update(s);
     const ila = s.inputLevels?.[s.input];

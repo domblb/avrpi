@@ -105,7 +105,7 @@ test('commande pendant une coupure : un message bref, pas une alerte de plus (l\
   const dummy = new Proxy(function () {}, { get: (t, k) => (k === 'childNodes' ? [] : dummy), set: () => true, apply: () => dummy });
   let reply = { ok: false, status: 409, statusText: 'Conflict', json: async () => ({ error: 'Non connecté', offline: true }) };
   const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, Date, JSON, Math, Object, Promise, String, Number, Array, RegExp, WeakMap, Set, Error,
-    document: { body: dummy, querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
+    document: { addEventListener() {}, body: dummy, querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
     localStorage: { getItem: () => null, setItem() {} }, window: { addEventListener() {}, scrollTo() {} }, requestAnimationFrame: (f) => setTimeout(f, 16), Sections: { adopt() {} },
     Diag, Zones: require('../public/zones.js'), I18N: { LANGS: {}, lang: 'fr' }, fetch: async () => reply };
   vm.createContext(ctx);

@@ -36,7 +36,7 @@ async function rig({ rewrite = (c) => c, commandDelay = 30 } = {}) {
   const engine = createEngine({ avr, store: { getConfig: () => cfg, saveConfig: (c) => { cfg = c; }, loadPresets: () => [], savePresets() {} }, discoverFn: async () => [], identifyFn: async () => null });
   const mem = {}, dummy = new Proxy(function () {}, { get: (t, k) => (k === 'childNodes' ? [] : dummy), set: () => true, apply: () => dummy });
   const ctx = { console, setTimeout, clearTimeout, Date, JSON, Math, Object, Promise, String, Number, Array, RegExp, WeakMap, Set, Error,
-    document: { querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
+    document: { addEventListener() {}, querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
     localStorage: { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, window: { addEventListener() {} }, requestAnimationFrame: (f) => setTimeout(f, 16),
     Diag: require('../public/journal.js'), Zones: require('../public/zones.js'), I18N: { LANGS: {}, lang: 'fr' },
     fetch: async (url, opts) => { const r = await engine.handle(opts.method, url, opts.body ? JSON.parse(opts.body) : {}); return { ok: r.status === 200, statusText: String(r.status), json: async () => r.body }; },
@@ -127,7 +127,7 @@ function loadCore(mem) {
   const ls = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); } };
   const localStorage = new Proxy(ls, { ownKeys: () => Object.keys(mem), getOwnPropertyDescriptor: (t, k) => (k in mem ? { enumerable: true, configurable: true, value: mem[k] } : undefined) });
   const ctx = { console, setTimeout, clearTimeout, Date, JSON, Math, Object, Promise, String, Number, Array, RegExp, WeakMap, Set, Error,
-    document: { querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
+    document: { addEventListener() {}, querySelector: () => dummy, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy },
     localStorage, window: { addEventListener() {}, scrollTo() {} }, requestAnimationFrame: (f) => setTimeout(f, 16), Sections: { adopt() {} },
     Diag: require('../public/journal.js'), Zones: require('../public/zones.js'), I18N: { LANGS: {}, lang: 'fr' }, fetch: async () => ({ ok: true, json: async () => ({}) }) };
   vm.createContext(ctx);

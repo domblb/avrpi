@@ -11,22 +11,34 @@ function EmphasisCard() {
   function setLevels(changes) {
     if (!App.levelsReady()) return Promise.resolve();
     const l = levelsNow();
-    for (const [c, v] of Object.entries(changes)) l[chIdx(c)] = clamp(Math.round(v), 26, 74);
+    // Jamais d'écriture sur un niveau inconnu, ni pour une enceinte que l'ampli n'a pas
+    for (const [c, v] of Object.entries(changes)) { const i = chIdx(c); if (i >= 0 && l[i] != null && v != null) l[i] = clamp(Math.round(v), 26, 74); }
+    // Scène en cours : on retient ce que l'appli a écrit (scène ou curseur de cette carte), pour reconnaître plus tard un
+    // niveau changé ailleurs.
+    const base = store.get(baseKey(), null);
+    if (base) {
+      base.set = { ...base.set };
+      for (const c of Object.keys(changes)) if (c in base) base.set[c] = l[chIdx(c)];
+      store.set(baseKey(), base);
+    }
     App.state.levels = l; App.markWrite();
     return App.api('/api/levels', { values: l }).catch(() => {});
   }
 
-  // Curseur de niveau d'un canal (±12 dB, pas de 0,5 dB).
+  // Curseur de niveau d'un canal (±12 dB, pas de 0,5 dB). Sa ligne demande 320 px : faute de place à côté du libellé,
+  // elle passe dessous sur toute la largeur (sur ordinateur, le curseur ne faisait que 110 px dans une carte de 540).
   function LevelSlider(chan, label, hint) {
     const r = h('input', { type: 'range', min: 26, max: 74, step: 1, value: 50, 'aria-label': label, style: 'flex:1;min-width:110px' });
     const val = h('b', { class: 'mono', style: 'min-width:64px;text-align:right' });
     let drag = false;
     const send = throttle((v) => setLevels({ [chan]: v }), 140);
-    r.addEventListener('input', () => { drag = true; rangeFill(r); val.textContent = dbText(+r.value); send(+r.value); });
+    // Seul le bouton se saisit : un appui sur la piste envoyait d'un coup jusqu'à ±12 dB (le clavier reste libre)
+    const stray = grabThumb(r);
+    r.addEventListener('input', () => { if (stray()) { rangeFill(r); return; } drag = true; rangeFill(r); val.textContent = dbText(+r.value); send(+r.value); });
     r.addEventListener('change', () => { drag = false; });
     const el = h('div', { class: 'param' }, h('div', {}, label, hint ? h('small', { text: hint }) : null),
-      h('div', { class: 'row', style: 'flex:1;justify-content:flex-end;flex-wrap:nowrap' }, r, val));
-    return { el, update(s) { const v = s.levels?.[chIdx(chan)]; el.hidden = v === undefined; if (v !== undefined && !drag) { r.value = v; rangeFill(r); val.textContent = dbText(v); } } };
+      h('div', { class: 'row', style: 'flex:1 1 320px;justify-content:flex-end;flex-wrap:nowrap' }, r, val));
+    return { el, update(s) { const v = s.levels?.[chIdx(chan)]; el.hidden = v == null; if (v != null && !drag) { r.value = v; rangeFill(r); val.textContent = dbText(v); } } };
   }
 
   // Graves de la tonalité (±6 dB), avec l'interrupteur de tonalité.
@@ -39,7 +51,7 @@ function EmphasisCard() {
     r.addEventListener('input', () => { drag = true; rangeFill(r); val.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
     r.addEventListener('change', () => { drag = false; });
     const el = h('div', { class: 'param' }, h('div', {}, 'Graves (tonalité)', h('small', { text: 'Nécessite la tonalité activée (indisponible en mode Direct)' })),
-      h('div', { class: 'row', style: 'flex:1;justify-content:flex-end;flex-wrap:nowrap' }, h('label', { class: 'switch' }, sw, h('i')), r, val));
+      h('div', { class: 'row', style: 'flex:1 1 320px;justify-content:flex-end;flex-wrap:nowrap' }, h('label', { class: 'switch' }, sw, h('i')), r, val));
     return { el, update(s) { el.hidden = s.bass == null; sw.checked = !!s.tone; if (!drag && s.bass != null) { r.value = s.bass; rangeFill(r); val.textContent = `${s.bass > 0 ? '+' : ''}${s.bass} dB`; } } };
   }
 
@@ -63,7 +75,18 @@ function EmphasisCard() {
   async function apply(sc) {
     if (!App.state?.levels) { App.toast('Niveaux inconnus (interrogation en cours)', true); return; }
     const s = App.state;
+    // Une scène ne part jamais d'un niveau inconnu : elle écrirait −12 dB à la place de « niveau d'origine + 3 dB »
+    if (Object.keys(sc.up || {}).some((c) => s.levels[chIdx(c)] == null)) { App.toast('Niveaux inconnus (interrogation en cours)', true); return; }
     let base = store.get(baseKey(), null);
+    // Niveau changé ailleurs depuis la dernière scène (calibrage MCACC refait, onglet Enceintes, façade de l'ampli) : il
+    // devient le réglage d'origine de ce canal. Sans cela, la scène suivante et « Neutre » réécrivaient l'ancien niveau.
+    if (base?.set) {
+      for (const c of ['C', 'SW']) {
+        const now = s.levels[chIdx(c)];
+        if (now != null && (base[c] == null || (c in base.set && now !== base.set[c]))) { base[c] = now; base.set[c] = now; }
+      }
+      store.set(baseKey(), base);
+    }
     if (sc.id === 'neutre') {
       if (!base) { App.toast(`Emphase : ${sc.label}`); return; }
       await setLevels({ C: base.C, SW: base.SW });
@@ -76,12 +99,12 @@ function EmphasisCard() {
       return;
     }
     if (!base) {
-      base = { C: s.levels[chIdx('C')], SW: s.levels[chIdx('SW')], ath: s.params?.ATH, bass: s.bass, tone: !!s.tone };
+      base = { C: s.levels[chIdx('C')] ?? null, SW: s.levels[chIdx('SW')] ?? null, ath: s.params?.ATH, bass: s.bass, tone: !!s.tone };
       store.set(baseKey(), base);
     }
-    sc = { ...sc, levels: Object.fromEntries(Object.entries(sc.up || {}).map(([c, d]) => [c, base[c] + d])) };
+    sc = { ...sc, levels: Object.fromEntries(Object.entries(sc.up || {}).filter(([c]) => base[c] != null).map(([c, d]) => [c, base[c] + d])) };
     // Le canal non concerné revient à son réglage d'origine (passage de « Graves » à « Dialogue »…)
-    for (const c of ['C', 'SW']) if (!(c in sc.levels)) sc.levels[c] = base[c];
+    for (const c of ['C', 'SW']) if (!(c in sc.levels) && base[c] != null) sc.levels[c] = base[c];
     if (sc.ath === undefined && base.ath !== undefined) sc.ath = base.ath;
     if (sc.bass === undefined && base.bass != null) sc.bass = base.bass;
     // Niveaux d'abord : après Dialog Enhancement, l'ampli ignore un moment les niveaux de canal

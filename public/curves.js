@@ -6,17 +6,26 @@
 function curveHit(px, py, points, radius = 28) {
   return points.some(([x, y]) => Math.hypot(px - x, py - y) <= radius);
 }
+// Géométrie du graphe pour une toile de w × hgt px ; dx, dy : décalage de perspective par couche. Sur un téléphone
+// (moins de 520 px) la perspective se resserre et les noms des couches passent en légende au-dessus : ils réservaient
+// 150 px à droite et laissaient 110 px pour dix bandes à 360 px. Au-delà, la géométrie d'avant.
+function curveGeo(w, hgt) {
+  const narrow = w < 520, dx = narrow ? 8 : 26, dy = narrow ? 8 : 14;
+  const padL = 34, padR = narrow ? 3 * dx + 8 : 72 + 3 * dx, padT = (narrow ? 22 : 12) + 3 * dy, padB = 26;
+  return { w, h: hgt, narrow, dx, dy, x0: padL, x1: w - padR, y0: padT, y1: hgt - padB, yc: padT + (hgt - padB - padT) / 2 };
+}
 function CurvesCard() {
   const FMIN = 20, FMAX = 20000, DB = 9;          // axes : 20 Hz–20 kHz (log), ±9 dB
   const BANDS = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
   const LAYERS = [
-    { id: 'x', label: 'Courbe X', z: 3, color: '#7aa2ff' },
-    { id: 'tone', label: 'Tonalité', z: 2, color: '#4cd4a0' },
-    { id: 'eq', label: 'Égaliseur', z: 1, color: '#ff9f1c' },
-    { id: 'sum', label: 'Total', z: 0, color: '#ffffff' },
+    { id: 'x', label: 'Courbe X', z: 3, tok: '--curve-x', color: '#7aa2ff' },   // couleur lue dans le thème (repli : celle-ci)
+    { id: 'tone', label: 'Tonalité', z: 2, tok: '--curve-tone', color: '#4cd4a0' },
+    { id: 'eq', label: 'Égaliseur', z: 1, tok: '--curve-eq', color: '#ff9f1c' },
+    { id: 'sum', label: 'Total', z: 0, tok: '--fg', color: '#ffffff' },
   ];
-  const DX = 26, DY = 14;                          // décalage de perspective par couche
   let active = 'eq', vals = null, drag = false, state = null, hot = [];   // hot : points saisissables de la couche active
+  let pendingX = null;                             // courbe X glissée, pas encore confirmée (dB)
+  let sentX = null;                                // courbe X confirmée, en attente de la réponse de l'ampli : { v, was, until }
 
   const lg = (f) => Math.log(f / FMIN) / Math.log(FMAX / FMIN);
   const smooth = (x) => 1 / (1 + Math.exp(-x));
@@ -39,8 +48,13 @@ function CurvesCard() {
     const slope = xSlope();
     return f > 2000 ? slope * Math.log2(f / 2000) : 0;
   };
+  // Valeur confirmée : elle reste affichée tant que l'ampli n'a rien dit de nouveau, au plus le temps qu'App.set lui
+  // laisse. L'état, lui, n'est pas touché : c'est en le relisant qu'App.set voit un refus.
+  const sentNow = () => { if (sentX && (state?.params?.SST !== sentX.was || Date.now() > sentX.until)) sentX = null; return sentX; };
   function xSlope() {
+    if (pendingX !== null) return pendingX;           // aperçu en attente de confirmation
     const def = App.meta.params?.SST, raw = state?.params?.SST;
+    if (sentNow()) return sentX.v;
     return def && raw !== undefined ? paramFromCode(def, raw) : 0;
   }
   const fns = { x: gX, tone: gTone, eq: gEq, sum: (f) => gX(f) + gTone(f) + gEq(f) };
@@ -50,10 +64,7 @@ function CurvesCard() {
   const chips = h('div', { class: 'chips' }, LAYERS.filter((l) => l.id !== 'sum').map((l) =>
     h('button', { class: 'chip', 'data-l': l.id, text: l.label, onclick: () => { active = l.id; paint(); } })));
 
-  const geo = () => {
-    const w = cv.clientWidth, hgt = cv.clientHeight, padL = 34, padR = 72 + 3 * DX, padT = 12 + 3 * DY, padB = 26;
-    return { w, h: hgt, x0: padL, x1: w - padR, y0: padT, y1: hgt - padB, yc: padT + (hgt - padB - padT) / 2 };
-  };
+  const geo = () => curveGeo(cv.clientWidth, cv.clientHeight);   // la même pour le dessin et pour les appuis
   const toX = (g, f) => g.x0 + lg(f) * (g.x1 - g.x0);
   const toY = (g, db) => g.yc - (db / DB) * ((g.y1 - g.y0) / 2);
 
@@ -63,9 +74,10 @@ function CurvesCard() {
     if (cv.width !== Math.round(g.w * dpr) || cv.height !== Math.round(g.h * dpr)) { cv.width = Math.round(g.w * dpr); cv.height = Math.round(g.h * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, g.w, g.h);
     const css = getComputedStyle(document.body), fg = css.getPropertyValue('--fg').trim() || '#eee', muted = css.getPropertyValue('--muted').trim() || '#888', line = css.getPropertyValue('--line').trim() || '#333';
+    const col = (L) => (L.id === 'sum' ? fg : css.getPropertyValue(L.tok).trim() || L.color);   // thème clair : couleurs plus foncées
     c.font = '10px system-ui,sans-serif'; c.textBaseline = 'middle';
     // Grille du plan arrière (z = 3) : décibels et fréquences
-    const off = (z) => [z * DX, -z * DY];
+    const off = (z) => [z * g.dx, -z * g.dy];
     const [bx, by] = off(3);
     c.strokeStyle = line; c.lineWidth = 1; c.fillStyle = muted;
     for (const db of [-6, 0, 6]) { c.beginPath(); c.moveTo(g.x0 + bx, toY(g, db) + by); c.lineTo(g.x1 + bx, toY(g, db) + by); c.globalAlpha = db ? 0.5 : 1; c.stroke(); c.globalAlpha = 1; }
@@ -85,16 +97,26 @@ function CurvesCard() {
       for (let i = 0; i <= N; i++) { const f = FMIN * Math.pow(FMAX / FMIN, i / N); pts.push([toX(g, f) + ox, toY(g, Math.max(-DB, Math.min(DB, fn(f)))) + oy]); }
       const base = toY(g, 0) + oy;
       c.beginPath(); c.moveTo(pts[0][0], base); for (const p of pts) c.lineTo(p[0], p[1]); c.lineTo(pts[N][0], base); c.closePath();
-      c.fillStyle = L.color; c.globalAlpha = L.id === 'sum' ? 0.10 : isActive ? 0.28 : 0.13; c.fill(); c.globalAlpha = 1;
+      c.fillStyle = L.id === 'sum' ? L.color : col(L); c.globalAlpha = L.id === 'sum' ? 0.10 : isActive ? 0.28 : 0.13; c.fill(); c.globalAlpha = 1;
       c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
-      c.strokeStyle = L.id === 'sum' ? fg : L.color; c.lineWidth = isActive || L.id === 'sum' ? 2.5 : 1.5; c.stroke();
-      c.fillStyle = L.id === 'sum' ? fg : L.color; c.textAlign = 'left';
-      c.fillText(I18N.t(L.label), g.x1 + ox + 6, pts[N][1]);   // texte dessiné : hors de portée du traducteur du DOM
+      c.strokeStyle = col(L); c.lineWidth = isActive || L.id === 'sum' ? 2.5 : 1.5; c.stroke();
+      c.fillStyle = col(L); c.textAlign = 'left';
+      if (!g.narrow) c.fillText(I18N.t(L.label), g.x1 + ox + 6, pts[N][1]);   // texte dessiné : hors de portée du traducteur du DOM
       if (isActive) hot = L.id === 'eq' ? [] : pts;
       if (isActive && L.id === 'eq') for (let i = 0; i < BANDS.length; i++) {   // poignées des bandes
         const f = BANDS[i], x = toX(g, f) + ox, y = toY(g, Math.max(-DB, Math.min(DB, ((vals?.[i + 1] ?? 50) - 50) / 2))) + oy;
         if (vals) hot.push([x, y]);
-        c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = L.color; c.fill(); c.strokeStyle = '#0008'; c.lineWidth = 1; c.stroke();
+        c.beginPath(); c.arc(x, y, 5, 0, 7); c.fillStyle = col(L); c.fill(); c.strokeStyle = '#0008'; c.lineWidth = 1; c.stroke();
+      }
+    }
+    // Téléphone : les noms des couches en légende sur une ligne au-dessus du graphe (à la ligne si elle déborde)
+    if (g.narrow) {
+      c.font = '11px system-ui,sans-serif'; c.textAlign = 'left';
+      let x = 4, y = 9;
+      for (const L of LAYERS) {
+        const t = I18N.t(L.label), tw = c.measureText(t).width;
+        if (x > 4 && x + tw > g.w - 4) { x = 4; y += 13; }
+        c.fillStyle = col(L); c.fillText(t, x, y); x += tw + 12;
       }
     }
     chips.querySelectorAll('.chip').forEach((b) => b.classList.toggle('active',b.dataset.l === active));
@@ -111,7 +133,7 @@ function CurvesCard() {
   const sendBass = throttle((n) => App.cmd('bassSet', n), 140), sendTreble = throttle((n) => App.cmd('trebleSet', n), 140);
   function edit(ev) {
     const g = geo(), r = cv.getBoundingClientRect(), L = LAYERS.find((l) => l.id === active);
-    const px = ev.clientX - r.left - L.z * DX, py = ev.clientY - r.top + L.z * DY;
+    const px = ev.clientX - r.left - L.z * g.dx, py = ev.clientY - r.top + L.z * g.dy;
     const frac = Math.max(0, Math.min(1, (px - g.x0) / (g.x1 - g.x0))), f = FMIN * Math.pow(FMAX / FMIN, frac);
     const db = (g.yc - py) / ((g.y1 - g.y0) / 2) * DB;
     if (active === 'eq' && vals) {
@@ -124,12 +146,12 @@ function CurvesCard() {
       if (f < 1000) { state.bass = n; sendBass(n); } else { state.treble = n; sendTreble(n); }
       App.markWrite();
     } else if (active === 'x') {
-      pendingX = Math.max(-3, Math.min(0, Math.round((db / Math.max(0.1, Math.log2(Math.max(f, 2001) / 2000))) * 2) / 2));
-      const def = App.meta.params?.SST; if (def) { state.params.SST = paramToCode(def, pendingX); }
+      // L'aperçu reste ici, hors de l'état : écrit dans l'état, il restait affiché (graphe, ligne Installation) après
+      // « Annuler » jusqu'au prochain message de l'ampli
+      if (App.meta.params?.SST) pendingX = Math.max(-3, Math.min(0, Math.round((db / Math.max(0.1, Math.log2(Math.max(f, 2001) / 2000))) * 2) / 2));
     }
     paint();
   }
-  let pendingX = null;
   const onCurve = (p) => { const r = cv.getBoundingClientRect(); return curveHit(p.clientX - r.left, p.clientY - r.top, hot); };
   grabOnly(cv, onCurve);
   cv.addEventListener('pointerdown', (e) => { if (active === 'eq' && !state?.eq) return; if (!onCurve(e)) return; drag = true; cv.setPointerCapture(e.pointerId); edit(e); });
@@ -137,14 +159,28 @@ function CurvesCard() {
   const end = async () => {
     if (!drag) return; drag = false;
     if (active === 'x' && pendingX !== null) {                 // réglage d'installation : confirmation avant écriture
-      const def = App.meta.params?.SST, v = pendingX; pendingX = null;
-      if (def && await confirmDialog('Modifier la courbe X ?', "Ce réglage touche à la configuration de la salle. Tu pourras le remettre à sa valeur d'origine.")) App.set('SST', paramToCode(def, v), true);
-      else App.render();
+      const def = App.meta.params?.SST, v = pendingX;
+      // Relâché sur la valeur déjà en place : rien à confirmer. « En place » : celle qu'on vient d'envoyer tant que
+      // l'ampli ne l'a pas redite (y revenir à l'ancienne est alors un vrai changement), sinon la sienne.
+      const inPlace = def && (sentNow() ? paramToCode(def, sentX.v) : state?.params?.SST);
+      const ok = def && paramToCode(def, v) !== inPlace && await confirmDialog('Modifier la courbe X ?', "Ce réglage touche à la configuration de la salle. Tu pourras le remettre à sa valeur d'origine.");
+      pendingX = null;                                        // refus : le graphe remontre la valeur de l'ampli
+      // Accord : la valeur choisie reste affichée en attendant que l'ampli la redise, comme pour les autres réglages
+      if (ok) {
+        const wait = App.echoWait() + 150;
+        sentX = { v, was: state?.params?.SST, until: Date.now() + wait };   // relu ici : l'ampli a pu parler pendant la question
+        App.set('SST', paramToCode(def, v), true);
+        setTimeout(paint, wait + 50);                         // ampli muet : sa valeur revient à l'écran
+      }
+      paint();
     }
   };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerup', end);
+  // Geste repris par le système (défilement, appel entrant) : ce n'est pas un choix, rien n'est demandé
+  cv.addEventListener('pointercancel', () => { if (!drag) return; drag = false; pendingX = null; paint(); });
   new ResizeObserver(paint).observe(cv);
   window.addEventListener('langchange', paint);
+  window.addEventListener('themechange', paint);   // les couleurs sont lues dans le thème au moment du dessin
 
   const el = h('div', { class: 'card' },
     h('header', {}, h('h2', { text: 'Courbes 3D' }), h('span', { class: 'badge', text: 'réponse en fréquence' })),

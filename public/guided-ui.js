@@ -99,6 +99,7 @@ function guidedDialog() {
 
   function ask(i, where, r, next) {
     const st = steps[i];
+    if (r.muted) return offline(i, where, next, "L'ampli est en sourdine. Remets le son, puis réessaie.");
     if (r.offline || Guided.silent(st.id, r)) return offline(i, where, next, r.offline ? "Pas de connexion avec l'ampli pour l'instant. Attends qu'elle revienne, puis réessaie."
       : "L'ampli n'a rien répondu pendant cet essai : la connexion est peut-être coupée. Vérifie qu'il est allumé, puis réessaie.");
     const echo = r.echo === true ? "L'ampli a confirmé le changement." : r.echo === false ? "L'ampli n'a rien confirmé." : 'Cet ampli ne confirme pas cette commande : seul ton avis compte.';

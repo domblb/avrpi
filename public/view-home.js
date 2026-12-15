@@ -46,8 +46,10 @@ function VolumeDial(onChange) {
   const svg = S('svg', { viewBox: '0 0 200 200', class: 'dial' }, track, val, zero, cap, knob, lab, big, sub);
   // `known` : l'ampli a annoncé son volume. Tant que ce n'est pas le cas, le bouton ne se saisit pas : il serait à une
   // position sans rapport avec le volume réel, et le déplacer enverrait ce niveau-là à l'ampli.
-  let value = 0, dragging = false, max = 161, muted = false, known = false;
-  const send = throttle((v) => onChange(v), 110);
+  let value = 0, dragging = false, max = 161, muted = false, known = false, epoch = 0;
+  // Cadence d'envoi : une consigne retenue (110 ms) ne part que si le volume est resté connu depuis. Liaison reprise
+  // entre-temps : le geste est abandonné (`epoch` change), sa dernière consigne partait quand même vers l'ampli.
+  const send = throttle((v, at) => { if (at === epoch) onChange(v); }, 110);
   const ang = (v) => START + (v / MAXf()) * SWEEP;
   const tick = (el, v, r0, r1) => { const [x0, y0] = pt(ang(v), r0), [x1, y1] = pt(ang(v), r1); el.setAttribute('x1', x0); el.setAttribute('y1', y0); el.setAttribute('x2', x1); el.setAttribute('y2', y1); };
   function draw() {
@@ -58,11 +60,25 @@ function VolumeDial(onChange) {
     tick(zero, ZEROf(), R - 11, R + 11); tick(cap, Math.min(max, MAXf()), R - 11, R + 11);
     big.textContent = known ? App.volText(value).replace(' dB', '') : '—'; sub.textContent = !known ? '' : muted ? 'MUTE' : `dB · réf ${value}`;
   }
-  function fromEvent(e) {
+  // Le bouton tourne de ce dont le doigt tourne, depuis l'endroit où il a été saisi : `turn` est sa position en degrés
+  // sur la graduation, sans butée (négative avant le minimum, au-delà de SWEEP après le maximum). Passé une butée, le
+  // bouton y reste et ne repart que lorsque le doigt est revenu. Avant, le volume suivait la position du doigt : passer
+  // par le bas, où il n'y a pas de graduation, le faisait sauter du minimum à la limite de sécurité, et saisir le
+  // bouton par son bord le déplaçait de 5 dB au premier tremblement.
+  // Près du centre l'angle ne veut plus rien dire (quelques pixels y valent un demi-tour : du minimum, le volume sautait
+  // de 60 dB), et un saut d'un coup non plus (doigt passé d'un côté à l'autre entre deux événements). Ces mouvements ne
+  // comptent pas : le bouton reste où il est et reprend la rotation du doigt une fois celui-ci revenu vers la graduation.
+  const NEAR = 40, JUMP = 60;       // rayon sans effet (la graduation est à 78), écart maximal d'un seul événement en degrés
+  let turn = 0, lastA = 0, lastFar = true, owner;   // owner : le doigt qui tient le bouton ; un autre, posé ailleurs, ne compte pas
+  const pointerAt = (e) => {
     const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 200 - C, y = ((e.clientY - r.top) / r.height) * 200 - C;
-    let a = (Math.atan2(y, x) * 180) / Math.PI - START; a = ((a % 360) + 360) % 360;
-    if (a > SWEEP) a = a > SWEEP + (360 - SWEEP) / 2 ? 0 : SWEEP;
-    return clamp(Math.round((a / SWEEP) * MAXf()), 0, Math.min(max, MAXf()));
+    return { a: (Math.atan2(y, x) * 180) / Math.PI, far: Math.hypot(x, y) >= NEAR };
+  };
+  function fromEvent(e) {
+    const p = pointerAt(e), d = ((p.a - lastA + 540) % 360) - 180;   // écart depuis le dernier point, par le plus court chemin
+    if (p.far && lastFar && Math.abs(d) <= JUMP) turn += d;
+    lastA = p.a; lastFar = p.far;
+    return clamp(Math.round((clamp(turn, 0, SWEEP) / SWEEP) * MAXf()), 0, Math.min(max, MAXf()));
   }
   // On ne démarre qu'en saisissant le bouton : évite un saut brutal de volume sur un simple clic. Ailleurs sur la
   // molette, le doigt fait défiler la page (voir grabOnly).
@@ -74,27 +90,47 @@ function VolumeDial(onChange) {
   grabOnly(svg, onKnob);
   svg.addEventListener('pointerdown', (e) => {
     if (!onKnob(e)) return;
-    dragging = true; svg.setPointerCapture(e.pointerId); e.preventDefault();
+    dragging = true; owner = e.pointerId; lastA = pointerAt(e).a; lastFar = true; turn = (value / MAXf()) * SWEEP;
+    svg.setPointerCapture(e.pointerId); e.preventDefault();
   });
-  svg.addEventListener('pointermove', (e) => { if (!dragging) return; value = fromEvent(e); draw(); send(value); });
-  const end = () => { if (dragging) { dragging = false; if (known) onChange(value); } };
-  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  // Seul le doigt qui tient le bouton le lâche : un autre, posé puis levé ailleurs, mettait fin au réglage. Relâchement
+  // jamais reçu (capture perdue, souris relâchée hors de la fenêtre) : la capture perdue ou une souris qui repasse sans
+  // bouton enfoncé y mettent fin, sinon le simple survol du cadran continuait de régler le volume.
+  const end = (e) => { if (!dragging || e.pointerId !== owner) return; dragging = false; if (known) onChange(value); };
+  svg.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== owner) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { end(e); return; }   // souris seulement : un doigt posé n'a pas à dire « bouton enfoncé »
+    value = fromEvent(e); draw(); send(value, epoch);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(ev, end);
   // Molette : seulement si la souris s'est posée sur le bouton ; une page qu'on fait défiler en passant dessus
   // ne doit pas changer le volume (constaté en essai : −1 dB involontaire).
-  let restAt = 0, lastPageWheel = 0;
+  // Hausse : 2 dB au plus par geste (crans à moins de 250 ms l'un de l'autre), et 1 dB environ par cran quelle que soit
+  // l'échelle du modèle : un lancer de molette, ou l'élan d'un pavé tactile, montait le volume de 15 dB d'un coup.
+  // La baisse reste immédiate.
+  let restAt = 0, lastPageWheel = 0, lastWheel = 0, risen = 0;
   svg.addEventListener('pointerenter', () => { restAt = Date.now(); });
   svg.addEventListener('pointermove', () => { if (!restAt) restAt = Date.now(); });
   svg.addEventListener('pointerleave', () => { restAt = 0; });
   svg.addEventListener('wheel', (e) => {
     const now = Date.now();
     if (!known || !restAt || now - restAt < 500 || now - lastPageWheel < 400) { lastPageWheel = now; restAt = now; return; }
-    e.preventDefault(); value = clamp(value + (e.deltaY < 0 ? 2 : -2), 0, Math.min(max, MAXf())); draw(); send(value); }, { passive: false });
+    if (!e.deltaY || e.ctrlKey) return;   // défilement horizontal ou pincement (zoom) du pavé tactile : pas un réglage de volume
+    e.preventDefault();
+    const dB = App.volScale().step, n = Math.max(1, Math.round(1 / dB));   // pas de l'ampli pour 1 dB environ
+    if (now - lastWheel > 250) risen = 0;
+    lastWheel = now;
+    const up = e.deltaY < 0;
+    if (up && risen && risen + n * dB > 2) return;   // échelle à gros pas : un pas par geste
+    const next = clamp(value + (up ? n : -n), 0, Math.min(max, MAXf()));
+    if (up) risen += (next - value) * dB;            // seule la hausse réelle compte : au plafond, un cran sans effet ne l'entame pas
+    value = next; draw(); send(value, epoch); }, { passive: false });
   return {
     el: svg,
     set(v, m, cp) {
       max = cp; muted = m; known = v != null;
       // Volume redevenu inconnu (reconnexion) pendant qu'on tient le bouton : on lâche, rien n'est envoyé
-      if (!known) dragging = false;
+      if (!known) { dragging = false; epoch++; }
       if (!dragging && known) value = v;
       draw();
     },
@@ -109,6 +145,7 @@ function VolumeDial(onChange) {
   const sigEl = h('span'), modeEl = h('span'), inEl = h('span');
   const lcd = h('div', { class: 'lcd' }, l1, h('div', { class: 'l2' }, inEl, modeEl, sigEl));
   const dial = VolumeDial((v) => App.cmd('volumeSet', v));
+  const muteBtn = h('button', { class: 'btn', id: 'homeMute', html: icon('mute'), 'aria-label': 'Mute', onclick: () => App.cmd(App.state?.mute ? 'muteOff' : 'muteOn') });
   // Minuterie de veille à portée de main (même réglage que dans Installation)
   const sleep = lazy(() => ParamRow('SAB', { compact: true }));
   const dialCard = h('div', { class: 'card' },
@@ -116,7 +153,7 @@ function VolumeDial(onChange) {
     h('div', { class: 'dial-wrap' }, dial.el),
     h('div', { class: 'vol-btns' },
       holdRepeat(h('button', { class: 'btn', text: '−', 'aria-label': 'Volume moins' }), 'volumeDown'),
-      h('button', { class: 'btn', id: 'homeMute', html: icon('mute'), 'aria-label': 'Mute', onclick: () => App.cmd(App.state?.mute ? 'muteOff' : 'muteOn') }),
+      muteBtn,
       holdRepeat(h('button', { class: 'btn', text: '+', 'aria-label': 'Volume plus' }), 'volumeUp')),
     h('p', { class: 'muted', style: 'text-align:center;margin:0;font-size:12px' }, 'Saisis le bouton blanc pour régler (limite de sécurité en rouge). Molette = ±1 dB.'),
     sleep.el);
@@ -148,12 +185,18 @@ function VolumeDial(onChange) {
       mbtn('prev', 'Précédent'), mbtn('rew', 'Retour rapide'), mbtn('play', 'Lecture'), mbtn('pause', 'Pause'),
       mbtn('stop', 'Stop'), mbtn('ff', 'Avance rapide'), mbtn('next', 'Suivant'),
       mbtn('repeat', 'Répétition'), mbtn('shuffle', 'Aléatoire')));
-  const right = h('div', { class: 'stack' },
-    presetsCard,
-    h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles),
-    mediaCard,
-    modeCard);
-  el.append(h('div', { class: 'grid g2' }, h('div', { class: 'stack' }, dialCard, ...zoneCards.map((c) => c.el), emph.el), right));
+  const inputCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles);
+  // Téléphone : une seule colonne dans l'ordre d'usage (volume, entrée, presets, puis le reste). Les deux colonnes de
+  // l'ordinateur s'empilaient : cadran, zones et emphase passaient avant l'entrée, à 1 870 px du haut de l'écran.
+  const left = h('div', { class: 'stack' }), right = h('div', { class: 'stack' }), narrow = matchMedia('(max-width:900px)');
+  const place = () => {
+    const zones = zoneCards.map((c) => c.el);
+    if (narrow.matches) left.append(dialCard, inputCard, mediaCard, presetsCard, modeCard, ...zones, emph.el);
+    else { left.append(dialCard, ...zones, emph.el); right.append(presetsCard, inputCard, mediaCard, modeCard); }
+    right.hidden = narrow.matches;
+  };
+  place(); narrow.addEventListener?.('change', place);
+  el.append(h('div', { class: 'grid g2' }, left, right));
 
   let tilesKey = '', modesKey = '', presetsKey = '';
   function update(s) {
@@ -165,7 +208,7 @@ function VolumeDial(onChange) {
     sleep.update(s);
     emph.update(s);
     zoneCards.forEach((c) => c.update(s));
-    $('#homeMute', el).classList.toggle('on', !!s.mute);
+    muteBtn.classList.toggle('on', !!s.mute); muteBtn.setAttribute('aria-pressed', String(!!s.mute));   // état dit aussi aux lecteurs d'écran
     const ids = App.inputIds(), key = ids.join() + JSON.stringify(s.names);
     if (key !== tilesKey) {
       tilesKey = key; tiles.innerHTML = '';
@@ -191,7 +234,9 @@ function VolumeDial(onChange) {
     if (pk !== presetsKey) {
       presetsKey = pk; presetsRow.innerHTML = '';
       if (!App.meta.presets.length) presetsRow.append(h('span', { class: 'muted', text: 'Aucun preset. Crée-en depuis l\'onglet Presets.' }));
-      for (const p of App.meta.presets) presetsRow.append(h('button', { class: 'chip', text: p.name, onclick: () => applyPreset(p) }));
+      // Le preset est repris à l'appui : recapturé sous le même nom, le bouton gardait l'ancien contenu et l'alerte de
+      // hausse du volume se calculait sur l'ancien volume
+      for (const p of App.meta.presets) presetsRow.append(h('button', { class: 'chip', text: p.name, onclick: () => applyPreset(App.meta.presets.find((x) => x.id === p.id) || p) }));
     }
   }
   App.register('home', { el, update, title: 'Accueil', icon: 'home' });
@@ -220,7 +265,7 @@ function ZoneQuickCard(z) {
       card.hidden = zs.power !== true;
       if (card.hidden) return;
       volTxt.textContent = App.zoneText(zs.volume);
-      mute.hidden = zs.mute == null; mute.classList.toggle('on', !!zs.mute);
+      mute.hidden = zs.mute == null; mute.classList.toggle('on', !!zs.mute); mute.setAttribute('aria-pressed', String(!!zs.mute));
       const ids = zoneInputs(z.id), k = ids.join() + JSON.stringify(s.names);
       if (k !== selKey) { selKey = k; sel.innerHTML = ''; for (const id of ids) sel.add(new Option(App.inputName(id), id)); }
       if (zs.input) sel.value = zs.input;
@@ -237,10 +282,10 @@ function ZoneQuickCard(z) {
     const vol = h('input', { type: 'range', min: 0, max: 81, value: 0, 'aria-label': `Volume ${z.title}` });
     const volTxt = h('b', { text: '—' });
     const sel = h('select', { 'aria-label': `Entrée ${z.title}`, onchange: (e) => App.cmd(z.input, e.target.value) });
-    let dragging = false, selKey = '';
-    const sendVol = throttle((v) => App.cmd(z.vol, v), 120);
+    let dragging = false, selKey = '', epoch = 0;   // epoch : change quand le volume de la zone redevient inconnu
+    const sendVol = throttle((v, at) => { if (at === epoch) App.cmd(z.vol, v); }, 120);
     const stray = grabThumb(vol);
-    vol.addEventListener('input', () => { if (stray()) { rangeFill(vol); return; } dragging = true; const cap = Zones.ceiling(App.meta); if (+vol.value > cap) vol.value = cap; rangeFill(vol); volTxt.textContent = App.zoneText(+vol.value); sendVol(+vol.value); });
+    vol.addEventListener('input', () => { if (stray()) { rangeFill(vol); return; } dragging = true; const cap = Zones.ceiling(App.meta); if (+vol.value > cap) vol.value = cap; rangeFill(vol); volTxt.textContent = App.zoneText(+vol.value); sendVol(+vol.value, epoch); });
     vol.addEventListener('change', () => { dragging = false; });
     // Tonalité de la zone 2 (modèles récents seulement)
     const tone = z.id === 'z2' ? (() => {
@@ -249,8 +294,14 @@ function ZoneQuickCard(z) {
         r.addEventListener('input', () => { rangeFill(r); v.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
         return { r, v, row: h('div', { class: 'stack' }, h('div', { class: 'row between' }, label, v), r) }; };
       const b = mk('Graves', 'z2BassSet'), t = mk('Aigus', 'z2TrebleSet');
-      const box = h('div', { class: 'stack', hidden: true }, h('div', { class: 'row between' }, h('b', { text: 'Tonalité' }), h('label', { class: 'switch' }, sw, h('i'))), b.row, t.row);
+      const note = h('p', { class: 'muted', style: 'margin:0;font-size:12px', hidden: true });
+      let said = null;
+      const box = h('div', { class: 'stack', hidden: true }, h('div', { class: 'row between' }, h('b', { text: 'Tonalité' }), h('label', { class: 'switch' }, sw, h('i'))), b.row, t.row, note);
       return { box, update(s) { const has = s.z2.tone !== null; box.hidden = !has; if (!has) return; sw.checked = !!s.z2.tone;
+        // Réglage refusé par l'ampli : dit ici tant que rien n'a changé (configuration d'enceintes, valeur acceptée…)
+        const refusal = Zones.toneNote(App.z2ToneRefused, s, App.meta);
+        if (!refusal) App.z2ToneRefused = null;
+        if (refusal !== said) { said = refusal; note.hidden = !refusal; note.textContent = refusal || ''; }
         const lim = s.z2.toneScale === 'old' ? 6 : 10;
         for (const x of [b, t]) if (+x.r.max !== lim) { x.r.min = -lim; x.r.max = lim; }
         if (s.z2.bass != null) { b.r.value = s.z2.bass; rangeFill(b.r); b.v.textContent = `${s.z2.bass > 0 ? '+' : ''}${s.z2.bass} dB`; }
@@ -258,8 +309,8 @@ function ZoneQuickCard(z) {
     })() : null;
     const card = h('div', { class: 'card' },
       h('header', {}, h('h2', { text: z.title })),
-      h('div', { class: 'param' }, h('div', {}, 'Alimentation'), h('label', { class: 'switch' }, pw, h('i'))),
-      h('div', { class: 'param' }, h('div', {}, 'Mute'), h('label', { class: 'switch' }, mt, h('i'))),
+      h('label', { class: 'param' }, h('div', {}, 'Alimentation'), h('span', { class: 'switch' }, pw, h('i'))),   // le libellé bascule aussi
+      h('label', { class: 'param' }, h('div', {}, 'Mute'), h('span', { class: 'switch' }, mt, h('i'))),
       h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Volume', volTxt), vol,
         h('div', { class: 'row' }, holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down), holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up))),
       h('label', { class: 'stack' }, h('span', { class: 'muted', text: 'Entrée' }), sel),
@@ -272,7 +323,13 @@ function ZoneQuickCard(z) {
         pw.checked = !!zs.power; mt.checked = !!zs.mute;
         const zmax = Zones.scale(App.meta).max;
         if (+vol.max !== zmax) vol.max = zmax;   // échelle propre au modèle
-        if (!dragging && zs.volume != null) { vol.value = zs.volume; rangeFill(vol); volTxt.textContent = App.zoneText(zs.volume); }
+        // Volume de la zone inconnu (autre récepteur, liaison reprise) : le curseur gardait l'ancienne valeur, et un petit
+        // geste envoyait à l'ampli un volume absolu proche de celle-ci. Il reste inactif, sans valeur affichée, tant que
+        // l'ampli n'a pas dit ce volume (« − » et « + » restent utilisables) ; une consigne retenue par la cadence ne part pas.
+        const heard = zs.volume != null;
+        if (!heard) { dragging = false; epoch++; volTxt.textContent = '—'; }
+        vol.disabled = !heard;
+        if (!dragging && heard) { vol.value = zs.volume; rangeFill(vol); volTxt.textContent = App.zoneText(zs.volume); }
         const ids = zoneInputs(z.id), k = ids.join() + JSON.stringify(s.names);
         if (k !== selKey) { selKey = k; sel.innerHTML = ''; for (const id of ids) sel.add(new Option(App.inputName(id), id)); }
         if (zs.input) sel.value = zs.input;
@@ -296,7 +353,7 @@ function ZoneQuickCard(z) {
   const freq = h('div', { class: 'freq', text: '—' });
   const presetTxt = h('b', { text: '—' });
   let cls = store.get('radioClass', 'A');
-  const seg = h('div', { class: 'seg' });
+  const seg = h('div', { class: 'seg bank' });
   const band = h('div', { class: 'seg' }, h('button', { type: 'button', 'data-b': 'FM', text: 'FM', onclick: () => App.cmd('tunerBandFm') }), h('button', { type: 'button', 'data-b': 'AM', text: 'AM', onclick: () => App.cmd('tunerBandAm') }));
   const grid = h('div', { class: 'tiles', style: 'grid-template-columns:repeat(auto-fill,minmax(92px,1fr))' });
   for (const c of 'ABCDEFG') seg.append(h('button', { 'data-c': c, type: 'button', text: c, onclick: () => { cls = c; store.set('radioClass', c); update(App.state); } }));

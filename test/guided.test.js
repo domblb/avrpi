@@ -148,3 +148,50 @@ test('résultat : échanges relevés, lecture automatique en clair, section « g
   assert.deepEqual(meta(report, 'ABCD-EFGH').guided, { yes: 1, no: 1, unknown: 1 });
   assert.equal(meta(Diag.buildReport({}), 'ABCD-EFGH').guided, null);
 });
+
+// Revue du 14 décembre 2026 : l'essai de sourdine commençait par « son rétabli » quand l'ampli était déjà en sourdine,
+// et le son revenait trois secondes au volume en place.
+test('sourdine : ampli déjà en sourdine, l\'essai n\'envoie rien et le dit', async () => {
+  const { avr, io, written } = make('fy11');
+  avr.connect('x', 8102); await synced(avr);
+  await io.cmd('muteOn'); await until(() => avr.state.mute === true);
+  written.length = 0;
+  const r = await Guided.run('mute', io);
+  assert.equal(r.muted, true, 'essai non fait : l\'ampli est en sourdine');
+  assert.deepEqual(written.filter((c) => c === 'MF' || c === 'MO'), [], 'aucune commande de sourdine');
+  assert.equal(avr.state.mute, true, 'l\'ampli est resté en sourdine');
+  avr.disconnect();
+});
+
+test('sourdine : l\'écran de l\'essai dit de remettre le son, sans poser la question', () => {
+  const ui = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'guided-ui.js'), 'utf8');
+  assert.match(ui, /if \(r\.muted\) return offline\(i, where, next, "L'ampli est en sourdine\. Remets le son, puis réessaie\."\);\s+if \(r\.offline \|\| Guided\.silent/);
+});
+
+// Revue Codex du 14 décembre 2026 : l'ampli cesse de dire son volume après la première baisse (liaison reprise).
+// « null < départ » est vrai en JavaScript : l'essai croyait la baisse annoncée et envoyait un pas vers le haut.
+test('volume : volume devenu inconnu pendant l\'essai, aucun pas vers le haut', async () => {
+  const sent = [];
+  let state = { volume: 110, volumeStep: 1 };
+  const io = { speed: 0.02, state: () => state, connected: () => true,
+    cmd: async (name) => { sent.push(name); if (name === 'volumeDown') state = { ...state, volume: null }; return true; } };
+  const r = await Guided.run('volume', io);
+  assert.deepEqual(sent, ['volumeDown'], 'une seule baisse, puis plus rien tant que le volume est inconnu');
+  assert.equal(r.echo, false, 'aucune baisse annoncée');
+  assert.equal(r.restored, false, 'niveau de départ non retrouvé : l\'écran le dit');
+});
+
+test('volume : volume inconnu au moment de remonter, la remontée s\'arrête', async () => {
+  const sent = [];
+  let state = { volume: 110, volumeStep: 1 };
+  const io = { speed: 0.02, state: () => state, connected: () => true,
+    cmd: async (name) => {
+      sent.push(name);
+      if (name === 'volumeDown') state = { ...state, volume: state.volume - 1 };
+      else if (name === 'volumeUp') state = { ...state, volume: null };   // la liaison tombe au premier pas de retour
+      return true;
+    } };
+  const r = await Guided.run('volume', io);
+  assert.equal(sent.filter((c) => c === 'volumeUp').length, 1, 'un seul pas de retour, pas de suite à l\'aveugle');
+  assert.equal(r.restored, false);
+});

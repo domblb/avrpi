@@ -10,7 +10,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'ut
 function loadCore({ clipboard, execCopy } = {}) {
   const dummy = new Proxy(function () {}, { get: (t, k) => (k === 'childNodes' ? [] : dummy), set: () => true, apply: () => dummy });
   const copied = [];
-  const document = { body: dummy, querySelector: () => dummy, querySelectorAll: () => [], createElementNS: () => dummy, createTextNode: () => dummy,
+  const document = { addEventListener() {}, body: dummy, querySelector: () => dummy, querySelectorAll: () => [], createElementNS: () => dummy, createTextNode: () => dummy,
     createElement: (tag) => (tag === 'textarea' ? { style: {}, value: '', select() {}, remove() {}, setAttribute() {} } : dummy),
     execCommand: (c) => { if (c === 'copy' && execCopy) { copied.push('exec'); return true; } return false; } };
   const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, Date, JSON, Math, Object, Promise, String, Number, Array, RegExp, WeakMap, Set, Error, document,

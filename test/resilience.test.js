@@ -130,6 +130,10 @@ function engineOn(avr, extra = {}) {
 test('préréglage : l\'appli sait s\'il a été appliqué en entier ou interrompu par une coupure', async (t) => {
   const { avr, drop } = link(t);
   const { engine } = engineOn(avr);
+  // Le moteur attend la fin d'un préréglage avec des minuteries qui ne retiennent pas le processus : le test le garde en
+  // vie. Sous Linux, tout écrit, la boucle d'événements se vidait une fois sur deux avant la réponse (test abandonné).
+  const alive = setInterval(() => {}, 20);
+  t.after(() => clearInterval(alive));
   avr.connect('x', 23); await idle(avr);
   const saved = await engine.handle('POST', '/api/presets', { name: 'Film' });
   const id = saved.body.presets[0].id;
@@ -255,4 +259,21 @@ test('ampli injoignable, aucun appareil avec sa MAC : l\'appli reste sur son adr
   assert.equal(searches, 1);
   assert.deepEqual([avr.host, config().host], ['old', 'old']);
   void engine;
+});
+
+/* --- Relecture du dépôt : appli quittée par « retour » (Android 7 à 11), le processus survit à l'écran --- */
+
+test('APK : écran détruit, la liaison avec l\'ampli est fermée et le Wi-Fi n\'est plus surveillé', () => {
+  // Sans cela la prise restait ouverte sans plus personne pour la lire (beaucoup d'amplis n'acceptent qu'une liaison à
+  // la fois), et chaque relance ajoutait une surveillance du Wi-Fi qui ne servait plus à rien.
+  const java = src('mobile/android/app/src/main/java/fr/pioneerremote/app/PioneerNetPlugin.java');
+  const at = java.indexOf('protected void handleOnDestroy()');
+  assert.ok(at > 0, 'le greffon réagit à la destruction de l\'écran');
+  const body = java.slice(at, java.indexOf('\n    }\n', at));
+  // Les prises sont oubliées avant d'être fermées : la boucle de lecture ne signale alors rien à un écran disparu
+  assert.match(body, /sockets\.clear\(\);[\s\S]*\.close\(\)/);
+  assert.match(body, /cm\.unregisterNetworkCallback\(wifiWatch\)/);
+  assert.match(body, /pool\.shutdownNow\(\)/);
+  assert.match(body, /writer\.shutdownNow\(\)/);
+  assert.match(java, /wifiWatch = new ConnectivityManager\.NetworkCallback\(\)/);
 });

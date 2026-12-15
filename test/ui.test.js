@@ -44,6 +44,7 @@ test('une seule adresse mail dans l\'appli, celle de version.js pour le rapport 
 test('ordre de chargement : la logique avant les écrans qui s\'en servent', () => {
   const at = (f) => { const i = scripts.indexOf(f); assert.ok(i >= 0, `${f} absent de index.html`); return i; };
   assert.ok(at('journal.js') < at('core.js'));
+  assert.ok(at('update-apk.js') < at('diag.js'), 'les mises à jour hors boutique avant la carte « À propos » qui s\'en sert');
   assert.ok(at('guided.js') < at('guided-ui.js'));
   assert.ok(at('diag.js') < at('guided-ui.js'), 'la découverte guidée reprend la lecture complète et l\'envoi du rapport');
   assert.ok(at('guided-ui.js') < at('boot.js'), 'le bandeau de boot.js ouvre la découverte guidée');

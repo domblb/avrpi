@@ -115,7 +115,7 @@
       <ul class="release-list">
         <li><strong>Nothing left unread after a Wi-Fi drop.</strong> When the connection died while the app was reading your receiver, some settings could stay missing for a day (speaker levels, for instance). The app now asks again for everything that got no answer, and only keeps a reading once it is complete.</li>
         <li><strong>Balance and speaker levels.</strong> The app never changes levels it has not read yet: it reads them on the spot and tells you.</li>
-        <li><strong>Zone 2 bass and treble</strong> now work on 2012 and later receivers such as the SC-LX87, over ±10 dB.</li>
+        <li><strong>Zone 2 bass and treble</strong> follow the ±10 dB scale that recent receivers such as the SC-LX87 report.</li>
         <li><strong>Receiver list checked against Pioneer's own.</strong> More models listed (US and Elite versions, the 2019 SC-LX704 and SC-LX904), and a few that have no network port removed. <a href="#models">See all receivers</a>.</li>
       </ul>
     </article>
@@ -218,22 +218,22 @@
       </article>
       <article class="tier">
         <h3><span class="dot tested" aria-hidden="true"></span>Confirmed by users</h3>
-        <p class="tier-models">SC-LX88, SC-LX87, SC-LX58, VSX-924</p>
+        <p class="tier-models">SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830</p>
         <p>Owners of these receivers have reported the app working on them.</p>
       </article>
       <article class="tier">
         <h3><span class="dot partial" aria-hidden="true"></span>Basic control</h3>
-        <p class="tier-models">VSX-828</p>
-        <p>Power, volume, mute, inputs and Zone 2, which is what this model exposes over the network.</p>
+        <p class="tier-models">VSX-828, VSX-527, VSX-528</p>
+        <p>Power, volume, mute and inputs, plus Zone 2 on the VSX-828: what these models expose over the network.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Basic control, to be confirmed</h3>
-        <p class="tier-models">VSX-527, VSX-827, VSX-528, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44</p>
+        <p class="tier-models">VSX-827, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44</p>
         <p>Sister models of the VSX-828, expected to expose the same short command set. A report from the app is what confirms one.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Supported by the protocol</h3>
-        <p class="tier-models">VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-830, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-2023, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99</p>
+        <p class="tier-models">VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99</p>
         <p>Commands and quirks come from the published protocol and are covered by the demo mode, but haven't been confirmed on each model yet.</p>
       </article>
       <article class="tier">
@@ -270,7 +270,7 @@
         <summary>Does the app collect any data?</summary>
         <p>Nothing personal, and no account. When it starts, the app fetches a small file from this website (support link, latest version). The website counts these launches as totals per day: app version, Android or web, hour, country (worked out from the connection, whose address is not stored) and whether it is the phone's first launch ever, of the day or of the month.</p>
         <p>When the app is connected to a receiver, it also sends the receiver's model once a day, for example "SC-LX87", with its protocol family and whether it is a reduced-command model, to study which receivers are in use and improve their compatibility. Nothing else about the receiver is sent: no address, no serial number, no name.</p>
-        <p>No IP address and no identifier are stored, and these totals are kept 400 days. A diagnostic report leaves your phone only when you send one yourself: <em>Send to the author</em>, <em>My amp works</em>, the guided check, or <em>Open a GitHub issue</em>, which sends the report privately so that the issue can quote its code. In a report, IP and MAC addresses are cut short and the receiver's network name is left out. Reports are kept 180 days.</p>
+        <p>No IP address and no identifier are stored, and these totals are kept 400 days. A diagnostic report leaves your phone only when you send one yourself: <em>Send to the author</em>, <em>My amp works</em>, the guided check, or <em>Open a GitHub issue</em>, which sends the report privately so that the issue can quote its code. In a report, IP and MAC addresses are cut short and the receiver's network name is left out. Reports are kept 180 days. The <a href="privacy.html">privacy policy</a> has the details.</p>
       </details>
       <details>
         <summary>Is there an iPhone version?</summary>
@@ -299,7 +299,7 @@
 
 <footer class="foot">
   <p>AVRpi is an unofficial app. It is not affiliated with, endorsed by or sponsored by Pioneer or Onkyo. Product names are trademarks of their owners.</p>
-  <p><a href="https://github.com/domblb/avrpi">GitHub</a> <a href="https://github.com/domblb/avrpi/releases">All releases</a></p>
+  <p><a href="https://github.com/domblb/avrpi">GitHub</a> <a href="https://github.com/domblb/avrpi/releases">All releases</a> <a href="privacy.html">Privacy policy</a></p>
 </footer>
 
 <script src="main.js" defer></script>

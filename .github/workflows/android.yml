@@ -67,3 +67,25 @@ jobs:
         with:
           files: dist/*.apk
           generate_release_notes: true
+
+      # Google Play: same code and same key, built without the module that updates through the APK (build-web.js --play
+      # leaves it out and fails if anything still leads to an APK). The bundle stays a workflow artifact: it is uploaded to
+      # Play Console by hand and never published in the GitHub release. Built last, so that it can never hold that release back.
+      - name: Google Play bundle
+        if: env.KS_B64 != ''
+        working-directory: mobile
+        env:
+          PIONEER_STORE_PASSWORD: ${{ secrets.PIONEER_STORE_PASSWORD }}
+          PIONEER_KEY_PASSWORD: ${{ secrets.PIONEER_KEY_PASSWORD }}
+          PIONEER_KEY_ALIAS: pioneer
+        run: |
+          node build-web.js --play && npx cap sync android
+          export PIONEER_KEYSTORE="$RUNNER_TEMP/release.jks"
+          (cd android && ./gradlew bundleRelease)
+          cp android/app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/dist/AVRpi-${{ steps.ver.outputs.version }}-play.aab"
+
+      - uses: actions/upload-artifact@v4
+        if: env.KS_B64 != ''
+        with:
+          name: avrpi-play-bundle
+          path: dist/*.aab

@@ -27,7 +27,8 @@ function clientOf(query, headers) {
   if (query.src === 'site') return null;
   // A plausible version only: each distinct value becomes a counter, so their number has to stay bounded.
   const v = /^\d\.\d{1,2}\.\d{1,2}$/.test(query.v || '') ? query.v : 'old';
-  if (query.p === 'android' || query.p === 'web') return `${query.p}:${v}`;
+  // « play » : the app installed from Google Play (same code, built without the APK updater), counted apart from the APK.
+  if (query.p === 'android' || query.p === 'play' || query.p === 'web') return `${query.p}:${v}`;
   const origin = String(headers.origin || '');
   if (origin === 'https://localhost') return `android:${v}`;
   if (/^https?:\/\//.test(origin)) return `web:${v}`;

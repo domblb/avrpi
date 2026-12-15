@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const Diag = require('../public/journal');
+const Apk = require('../public/update-apk');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
 // Cœur de l'appli avec un document minimal : #toast, corps de page, fenêtre ouverte ou non
@@ -18,7 +19,7 @@ function loadCore() {
   const body = node('body'), toast = node('toast'), dialog = node('dialog');
   body.append(toast);
   const dom = { body, toast, dialog, open: false };
-  const document = { body, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy,
+  const document = { addEventListener() {}, body, querySelectorAll: () => [], createElement: () => dummy, createElementNS: () => dummy, createTextNode: () => dummy,
     querySelector: (s) => (s === '#toast' ? (toast.parentNode ? toast : null) : s === 'dialog[open]' ? (dom.open ? dialog : null) : dummy) };
   const ctx = { console, setTimeout, clearTimeout, Date, JSON, Math, Object, Promise, String, Number, Array, RegExp, WeakMap, Set, Error, document,
     localStorage: { getItem: () => null, setItem() {} }, window: { addEventListener() {}, scrollTo() {} }, requestAnimationFrame: (f) => setTimeout(f, 16), Sections: { adopt() {} },
@@ -39,7 +40,7 @@ test('bandeaux : l\'état (démo, veille) toujours, et un seul conseil à la foi
 });
 
 test('mise à jour proposée : lien direct sur Android seulement, page de la version sur ordinateur, rien si déjà à jour ou ignorée', () => {
-  const at = { current: '1.5.2', repo: 'domblb/avrpi' }, latest = { version: '1.5.3', url: 'https://play.google.com/store/apps/details?id=x' };
+  const at = { current: '1.5.2', repo: 'domblb/avrpi', apk: Apk }, latest = { version: '1.5.3', url: 'https://play.google.com/store/apps/details?id=x' };
   assert.deepEqual(Diag.updateOffer(latest, { ...at, native: true }), { version: '1.5.3', label: 'Mettre à jour', url: latest.url });
   assert.deepEqual(Diag.updateOffer({ version: '1.5.3' }, { ...at, native: true }),
     { version: '1.5.3', label: "Télécharger l'APK", url: 'https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk' });
@@ -53,7 +54,7 @@ test('mise à jour proposée : lien direct sur Android seulement, page de la ver
 });
 
 test('liens reçus du site : seuls les hôtes attendus sont ouverts, même si le site était détourné', () => {
-  const at = { current: '1.5.2', repo: 'domblb/avrpi', native: true }, apk = 'https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk';
+  const at = { current: '1.5.2', repo: 'domblb/avrpi', native: true, apk: Apk }, apk = 'https://github.com/domblb/avrpi/releases/download/v1.5.3/AVRpi-1.5.3.apk';
   assert.equal(Diag.updateOffer({ version: '1.5.3', url: 'https://evil.example/app.apk' }, at).url, apk);
   assert.equal(Diag.updateOffer({ version: '1.5.3', url: 'https://github.com/someone-else/avrpi/releases' }, at).url, apk);
   assert.equal(Diag.updateOffer({ version: '1.5.3', url: 'https://github.com/domblb/avrpi/releases/tag/v1.5.3' }, at).url, 'https://github.com/domblb/avrpi/releases/tag/v1.5.3');

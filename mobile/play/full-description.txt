@@ -1,0 +1,42 @@
+AVRpi turns your Android phone into a remote for Pioneer network AV receivers, over your home Wi-Fi: volume, inputs, listening modes, speaker levels and the setup menus.
+
+It is made for the VSX and SC receivers that Pioneer's iControlAV2 and iControlAV5 apps used to control. Those apps were written for Android 2 and no longer install on current phones.
+
+AVRpi is an independent, unofficial app. It is not affiliated with, endorsed by or sponsored by Pioneer or Onkyo.
+
+WHAT IT DOES
+
+• Volume that feels like the real knob: drag the dial or hold the buttons. A ceiling you set yourself stops anyone from blasting the room, and the phone's volume keys can drive the receiver.
+• Inputs and listening modes: modes are grouped, and the ones that don't fit the current signal are greyed out.
+• Your room, drawn as it is: see which speakers play in the current mode, trim each channel in half-decibel steps and solo one to check it.
+• Dialogue and bass: one tap lifts voices or bass for a late-night film, another puts everything back.
+• The setup menus without the TV: calibration, HDMI, crossover and input settings. Changes that affect your installation always ask before they apply.
+• Zones: power, volume and input of Zone 2, Zone 3 and HDZone where the receiver has them.
+• Tuner and presets: type a frequency, browse the memory banks by name, and save whole scenes (input, mode, levels) to recall in one tap.
+• The original remote when you need it: a navigation pad for the receiver's own menus and network sources.
+
+GOOD TO KNOW
+
+• Finds the receiver on your network by itself, or you type its IP address.
+• Adapts to your model: it reads what the receiver answers and only shows what it can do.
+• Demo mode: seven simulated receivers to try every screen without hardware.
+• 13 languages: English, French, German, Spanish, Italian, Dutch, Portuguese, Russian, Polish, Turkish, Chinese, Japanese, Korean.
+• Releases the connection after a minute in the background, so the original remote and other apps keep working.
+
+RECEIVERS
+
+Every screen has been used on the VSX-921 and VSX-1021. Owners have confirmed the SC-LX88, SC-LX87, SC-LX58 and VSX-924. The same network protocol is used by the other network VSX, SC and Elite models from 2010 to 2015, such as the VSX-1020, VSX-922, VSX-1123, SC-LX57 or SC-LX79; the app detects each model's features as it connects. Entry-level models like the VSX-828 expose power, volume, mute, inputs and Zone 2 only. Support for the 2016 to 2023 network models is experimental: power, volume, inputs and listening modes.
+
+The full list is on the website: https://avrpi.vercel.app
+
+WHAT YOU NEED
+
+The receiver must be on your home network (cable or Wi-Fi) and the phone on the same network. To switch the receiver on from the app, turn on network standby in the receiver's settings.
+
+PRIVACY
+
+No account, no advertising, no tracking library. The app talks to your receiver on your own network. It counts launches as anonymous totals, and a diagnostic report leaves your phone only when you send one. Details: https://avrpi.vercel.app/privacy.html
+
+FREE AND OPEN SOURCE
+
+AVRpi is free and made in spare time. Many receivers haven't been tried yet: if something doesn't work on yours, send a report from the app and it can be fixed. Source code: https://github.com/domblb/avrpi

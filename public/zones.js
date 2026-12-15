@@ -34,8 +34,11 @@ const Zones = (() => {
   const keyZones = (s) => ['main', ...['z2', 'z3'].filter((z) => s?.[z] && s[z].power != null)];
   // Zone choisie si l'ampli l'a (sinon la principale : préférence venant d'un autre récepteur)
   const keyTarget = (s, pref) => (keyZones(s).includes(pref) ? pref : 'main');
-  // Commande d'une touche de volume : { cmd } ou { off: zone } si la zone choisie est éteinte (rien n'est envoyé)
-  function keyCommand(s, pref, dir) {
+  // Commande d'une touche de volume : { cmd } ou { off: zone } si la zone choisie est éteinte (rien n'est envoyé).
+  // `reading` : l'appli lit encore l'ampli. Zone choisie pas encore annoncée : on ne sait pas si cet ampli l'a, rien n'est
+  // envoyé ({ wait: zone }) ; la touche réglait le volume de la pièce principale pendant la première seconde.
+  function keyCommand(s, pref, dir, reading = false) {
+    if (reading && (pref === 'z2' || pref === 'z3') && s?.[pref]?.power == null) return { wait: pref };
     const t = keyTarget(s, pref), up = dir === 'up';
     if (t === 'main') return { cmd: up ? 'volumeUp' : 'volumeDown' };
     if (s[t].power !== true) return { off: t };
@@ -43,6 +46,25 @@ const Zones = (() => {
     return { cmd: up ? z.up : z.down };
   }
 
-  return { DEFS, SOURCES, def, scale, db, text, ceiling, stepBlocked, keyZones, keyTarget, keyCommand };
+  // Tonalité de la zone 2 refusée « pour l'instant » (E02 à ZGA, ZGB ou ZGC), relevé sur un SC-LX87 : dit sous le réglage
+  // plutôt qu'au journal, tant que rien n'a changé sur l'ampli. Quand sa configuration d'enceintes est l'une de celles où
+  // son manuel dit que cette tonalité n'est pas appliquée, la note le dit ; sinon elle ne prétend pas connaître la cause.
+  const toneRefused = (r) => !!r && r.code === 'E02' && /^\d+ZG[ABC]$/.test(String(r.cmd || ''));
+  const toneSnapshot = (s) => ({ power: s?.power ?? null, speakers: s?.params?.SSF ?? null, tone: s?.z2?.tone ?? null, bass: s?.z2?.bass ?? null, treble: s?.z2?.treble ?? null });
+  // Nom de la configuration d'enceintes en cours si elle écarte la tonalité de la zone 2 sur ce modèle, sinon null
+  function toneOffConfig(s, meta) {
+    const model = s?.model || '', code = Number(s?.params?.SSF);
+    const family = meta?.params?.SSF?.byModel?.find((b) => new RegExp(b.re).test(model)), rule = family?.noZone2Tone;
+    return rule && new RegExp(rule.re).test(model) && rule.codes.includes(code) ? family.options[code] : null;
+  }
+  function toneNote(seen, s, meta) {
+    if (!seen) return null;
+    const now = toneSnapshot(s);
+    if (Object.keys(now).some((k) => now[k] !== seen[k])) return null;
+    const config = toneOffConfig(s, meta);
+    return config ? `L'ampli refuse ce réglage. D'après son manuel, la tonalité de la zone 2 n'est pas appliquée avec la configuration d'enceintes « ${config} ».` : "L'ampli refuse ce réglage pour l'instant.";
+  }
+
+  return { DEFS, SOURCES, def, scale, db, text, ceiling, stepBlocked, keyZones, keyTarget, keyCommand, toneRefused, toneSnapshot, toneNote };
 })();
 if (typeof module !== 'undefined') module.exports = Zones;

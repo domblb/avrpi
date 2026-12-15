@@ -52,13 +52,17 @@
   async function rename(id) {
     const d = $('#dlg'); d.innerHTML = '';
     const input = h('input', { value: App.state.names[id] || '', maxlength: 14, 'aria-label': "Nouveau nom de l'entrée", autocomplete: 'off' });
+    // Même règle que le moteur, vérifiée avant de fermer : un accent était refusé après coup et le texte tapé perdu
+    const err = h('p', { role: 'alert', hidden: true, style: 'margin:6px 0 0;font-size:13px;color:var(--bad)' });
     const go = async () => {
-      const name = input.value.trim(); d.close();
+      const name = input.value.trim();
+      if (name && !/^[\x20-\x7e]{1,14}$/.test(name)) { err.textContent = 'Nom invalide (1 à 14 caractères ASCII)'; err.hidden = false; input.focus(); return; }
+      d.close();
       if (!name) return;
       try { await App.api('/api/rename', { id, name }); } catch { return; }
       setTimeout(() => { if (App.state.names[id] !== name) App.problem({ sev: 'major', title: "L'ampli n'a pas accepté ce nom (14 caractères ASCII max, ou fonction absente)", raw: `entrée ${id}` }); else App.toast('Entrée renommée'); }, 1500);
     };
-    d.append(h('h3', { text: `Renommer l'entrée ${id}` }), h('p', { class: 'muted', style: 'margin-top:0', text: "14 caractères maximum. Le nom est enregistré dans l'ampli." }), input,
+    d.append(h('h3', { text: `Renommer l'entrée ${id}` }), h('p', { class: 'muted', style: 'margin-top:0', text: "14 caractères ASCII maximum (lettres sans accent, chiffres, espaces et signes simples). Le nom est enregistré dans l'ampli." }), input, err,
       h('div', { class: 'actions' }, h('button', { class: 'btn', text: 'Annuler', onclick: () => d.close() }), h('button', { class: 'btn primary', text: 'Renommer', onclick: go })));
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     d.onclose = null; d.showModal(); input.select();

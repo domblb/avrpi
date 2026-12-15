@@ -9,7 +9,7 @@ const crypto = require('node:crypto');
 const { redis, day } = require('./links');
 const { author } = require('./_auth');
 
-const MAX_BYTES = 300 * 1024, MAX_PER_DAY = 200, KEEP_DAYS = 180, KEEP_LIST = 1000;
+const MAX_BYTES = 300 * 1024, MAX_PER_DAY = 200, KEEP_DAYS = 180, KEEP_LIST = 1000, SWEEP = 20;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';   // no 0/O, 1/I/L, U : codes are read aloud and retyped
 const ID_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 function newId() {
@@ -32,9 +32,12 @@ function meta(r, id, now = new Date()) {
     id, at: now.toISOString(), kind: r.kind, version: short(r.version, 12), platform: short(r.platform, 12),
     model: plain(r.receiver?.model, 40), firmware: plain(r.receiver?.firmware, 40), limited: !!r.receiver?.limited,
     works: typeof r.works === 'boolean' ? r.works : null, request: r.request === true, guided: g, note: short(r.note, 120) || '',
-    // Vérification de compatibilité : version de la consigne, complète ou partielle, questions en erreur sur posées
+    // Settings the receiver refused, each kept with the receiver's state at that moment (app 1.5.5+): how many.
+    refused: Array.isArray(r.refused) ? Math.min(r.refused.length, 99) : 0,
+    // Vérification de compatibilité : version de la consigne, complète ou partielle, questions en erreur sur posées ;
+    // targeted : version de la consigne propre au modèle à laquelle ce rapport répond (0 = aucune)
     check: r.check && typeof r.check === 'object' ? { version: n(r.check.version), mode: r.check.mode === 'full' ? 'full' : 'delta',
-      failed: Array.isArray(r.check.failed) ? Math.min(r.check.failed.length, 999) : 0, asked: Number.isInteger(r.check.asked) && r.check.asked >= 0 ? Math.min(r.check.asked, 9999) : 0 } : null,
+      failed: Array.isArray(r.check.failed) ? Math.min(r.check.failed.length, 999) : 0, asked: Number.isInteger(r.check.asked) && r.check.asked >= 0 ? Math.min(r.check.asked, 9999) : 0, targeted: n(r.check.targeted) } : null,
   };
 }
 
@@ -57,7 +60,8 @@ const line = (r) => [
   r.id, r.at.slice(0, 16).replace('T', ' '), r.kind === 'profile' ? (r.request ? 'idea  ' : r.works === false ? 'KO    ' : 'works ') : 'report',
   r.model || '?', `fw ${r.firmware || '?'}`, `v${r.version || '?'} ${r.platform || ''}`.trim(),
   r.limited ? 'limited' : '', r.guided ? `guided ${r.guided.yes} ok / ${r.guided.no} ko / ${r.guided.unknown} ?` : '',
-  r.check ? `check v${r.check.version} ${r.check.mode} ${r.check.failed}/${r.check.asked}` : '',
+  r.check ? `check v${r.check.version} ${r.check.mode} ${r.check.failed}/${r.check.asked}${r.check.targeted ? ` model v${r.check.targeted}` : ''}` : '',
+  r.refused ? `refused ${r.refused}` : '',
   r.note ? `| ${r.note.replace(/\s+/g, ' ')}` : '',
 ].filter(Boolean).join('  ');
 
@@ -85,9 +89,20 @@ module.exports = async (req, res) => {
       out = await redis([
         ['SET', `report:${id}`, p.text, 'EX', KEEP_DAYS * 86400],
         ['LPUSH', 'reports', JSON.stringify(meta(p.report, id))], ['LTRIM', 'reports', 0, KEEP_LIST - 1],
+        // No report at all for that long: the whole list goes, like the reports themselves
+        ['EXPIRE', 'reports', KEEP_DAYS * 86400],
       ]);
     } catch { out = null; }
     if (!out || out[0]?.error) return down();
+    // A list line carries the note the tester typed: it must not outlive its report. Old lines were only dropped when
+    // the author read the list. Each report received now also clears the oldest ones (the list is newest first). Each
+    // is removed by its exact text, so two reports arriving together cannot remove a line that is still due.
+    try {
+      const tail = await redis([['LRANGE', 'reports', -SWEEP, -1]]);
+      const limit = Date.now() - KEEP_DAYS * 86400000;
+      const old = (tail?.[0]?.result || []).filter((l) => { try { return !(Date.parse(JSON.parse(l).at) > limit); } catch { return true; } });
+      if (old.length) await redis(old.map((l) => ['LREM', 'reports', -1, l]));
+    } catch { /* the next report or the next reading will do it */ }
     res.status(200).json({ id });
     return;
   }

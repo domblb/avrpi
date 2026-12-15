@@ -61,6 +61,13 @@ test('presets : volume de zone 2 plafonné par le plafond des zones du moteur', 
   assert.ok(presets.buildCommands({ z2: { volume: 80 } }, { maxVolume: 141 }).includes('71ZV'), 'sans plafond fourni : échelle standard');
 });
 
+test('presets : un preset qui éteint la zone 2 ne règle pas son volume avant de l\'éteindre', () => {
+  // « 70ZV » partait avant « APF » : la zone, encore allumée, jouait 30 dB plus fort jusqu'à l'extinction, et restait
+  // à ce volume si la liaison tombait entre les deux commandes.
+  assert.deepEqual(presets.buildCommands({ z2: { power: false, input: '04', volume: 70 } }, { maxVolume: 161, zoneMaxVolume: 81 }), ['APF']);
+  assert.deepEqual(presets.buildCommands({ z2: { power: true, input: '04', volume: 70 } }, { maxVolume: 161, zoneMaxVolume: 81 }), ['APO', '04ZS', '70ZV'], 'zone allumée : allumage d\'abord, puis source et volume');
+});
+
 test('moteur : plafond des zones (absolu et pas à pas), échelle de zone réglable, volume principal pas à pas', () => withServer(async ({ call, avr }) => {
   await call('/api/demo', { on: true, profile: 'fy11' });
   await until(() => avr.status === 'connected' && avr.state.z2.power === false && avr.state.volume != null);
@@ -106,3 +113,15 @@ test('moteur : plafond des zones (absolu et pas à pas), échelle de zone régla
   }
   await call('/api/cmd', { name: 'z2PowerOff' }); await until(() => avr.state.z2.power === false);
 }));
+
+// Revue Codex du 14 décembre 2026 : zone 2 choisie pour les touches du téléphone, appui pendant la première lecture de
+// l'ampli (zone pas encore annoncée). La touche réglait alors le volume de la pièce principale.
+test('touches de volume : zone choisie pas encore annoncée pendant la lecture de l\'ampli, rien n\'est envoyé', () => {
+  const s = { power: true, z2: { power: null }, z3: { power: null } };
+  assert.deepEqual(Zones.keyCommand(s, 'z2', 'up', true), { wait: 'z2' }, 'on ne sait pas encore si la zone existe');
+  assert.deepEqual(Zones.keyCommand(s, 'z3', 'down', true), { wait: 'z3' });
+  assert.deepEqual(Zones.keyCommand(s, 'main', 'up', true), { cmd: 'volumeUp' }, 'la pièce principale n\'attend pas');
+  assert.deepEqual(Zones.keyCommand(s, 'z2', 'up', false), { cmd: 'volumeUp' }, 'lecture finie, zone jamais annoncée : cet ampli ne l\'a pas');
+  assert.deepEqual(Zones.keyCommand({ z2: { power: true } }, 'z2', 'up', true), { cmd: 'z2VolUp' }, 'zone déjà annoncée : pilotée même pendant une relecture');
+  assert.deepEqual(Zones.keyCommand({ z2: { power: false } }, 'z2', 'up', true), { off: 'z2' });
+});

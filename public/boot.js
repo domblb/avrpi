@@ -219,15 +219,18 @@ App.on('progress', (p) => { if (p.phase === 'found' && p.device) addFound(p.devi
 function addFound(d) {
   if (!d?.host || shown.has(d.host)) return;
   shown.add(d.host);
-  const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.port) },
+  const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.source === 'silent' ? null : d.port) },
     h('span', {}, h('b', { text: d.name || d.host }), h('div', { class: 'muted' }, `${d.host}${d.port ? ":" + d.port : ""}${d.port === 60128 ? " · eISCP" : ""}${d.source ? " · " : ""}`, Diag.foundBy(d.source))), h('span', { class: 'badge ok', text: 'Se connecter' }));
   foundEl.append(h('li', {}, b));
 }
+let connectionChoice = 0;
 async function connect(host, port) {
+  const mine = ++connectionChoice;
   lastTarget = { host, port: port || null };
   if (connState.hidden) setMsg(`Connexion à ${host}…`); else { setMsg(''); $('#connSub').textContent = `Connexion à ${host}…`; }
   hideDiag(); diagFor = null;
   try { await App.api('/api/connect', { host, port }); } catch (e) {
+    if (mine !== connectionChoice) return;
     // Rien ne répond comme un récepteur à cette adresse : même ligne d'état qu'une coupure, avec le test en détail
     if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; lostHost = host; showDiag(e.data.diag); }
     else setMsg(e.message, true);
@@ -236,6 +239,7 @@ async function connect(host, port) {
 // Recherche sur le réseau : aussi le moyen de retrouver un ampli dont l'adresse IP a changé
 const scanBtns = [[$('#btnDiscover'), 'Rechercher le récepteur'], [$('#btnRescan'), 'Rechercher sur le réseau']];
 async function discover() {
+  const before = connectionChoice;
   for (const [b] of scanBtns) { b.disabled = true; b.textContent = 'Recherche en cours…'; }
   foundEl.innerHTML = ''; shown = new Set(); logEl.innerHTML = ''; $('#progressBar').style.width = '0';
   $('#progressWrap').hidden = false; $('#progressWrap .bar').classList.add('indet');
@@ -246,7 +250,7 @@ async function discover() {
     if (!found.length) { setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); plog('Terminé : aucun résultat'); }
     else {
       plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
-      if (found.length === 1) {
+      if (found.length === 1 && found[0].source !== 'silent' && before === connectionChoice && App.status !== 'connected' && !App.demo) {
         if (lostHost && found[0].host !== lostHost) App.toast(`Récepteur retrouvé à une nouvelle adresse : ${found[0].host}`);
         connect(found[0].host, found[0].port);
       }
@@ -277,7 +281,7 @@ function rememberAvr() {
   const s = App.state;
   if (App.status !== 'connected' || App.demo || !App.host || !s?.model) return;
   // Modèle d'ampli pour l'étude de compatibilité (une fois par jour et par modèle, voir Diag.ampQuery)
-  Diag.ampPing(store, s, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}${q}`, { cache: 'no-cache' }));
+  Diag.ampPing(store, s, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' }));
   const d = { host: App.host, port: App.port || null, model: s.model, name: s.friendlyName || '' };
   const key = JSON.stringify(d);
   if (key === recentKey) return;
@@ -297,7 +301,7 @@ $('#manualForm').onsubmit = (e) => {
   const m = /^(.+):(\d{1,5})$/.exec(v);
   if (m) connect(m[1], +m[2]); else connect(v);
 };
-const startDemo = (profile) => { setMsg('Démarrage de la démo…'); App.api('/api/demo', { on: true, profile }).catch((e) => setMsg(e.message, true)); };
+const startDemo = (profile) => { connectionChoice++; setMsg('Démarrage de la démo…'); App.api('/api/demo', { on: true, profile }).catch((e) => setMsg(e.message, true)); };
 // Choix du modèle simulé et de la langue : sur l'écran de connexion et dans le bandeau démo
 const demoPick = DemoModelSelect({ style: 'width:100%' });
 $('#demoPick').append(demoPick);
@@ -318,7 +322,11 @@ window.showShortcuts = showShortcuts;
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target, typing = t.matches?.('input:not([type=range]), textarea, select, [contenteditable]');
-  if (typing || $('#dlg').open || App.status !== 'connected') return;
+  // Toute fenêtre ouverte, pas seulement la fenêtre commune : la détection des modes a la sienne, et les flèches,
+  // M et P pilotaient l'ampli derrière elle
+  if (e.defaultPrevented || typing || document.querySelector('dialog[open]') || App.status !== 'connected') return;
+  // Curseur choisi : ses flèches le règlent, elles ne doivent pas changer aussi le volume
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && t.matches?.('input[type=range]')) return;
   if (e.key === 'ArrowUp') { e.preventDefault(); App.cmd('volumeUp'); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); App.cmd('volumeDown'); }
   else if (e.key === 'm' || e.key === 'M') App.cmd(App.state?.mute ? 'muteOff' : 'muteOn');
@@ -336,11 +344,7 @@ function syncVolumeKeys() { window.PIONEER_NATIVE?.setVolumeKeys?.(!!store.get('
 App.on('status', syncVolumeKeys);
 window.syncVolumeKeys = syncVolumeKeys;
 // Zone pilotée au choix (Réglages) : principale par défaut ; zone choisie éteinte = rien n'est envoyé. Tout passe par le moteur.
-window.addEventListener('pioneerVolumeKey', (e) => {
-  if (App.status !== 'connected' || !App.state) return;
-  const r = Zones.keyCommand(App.state, store.get('volumeKeysZone', 'main'), e.dir);
-  if (r.off) App.toast(`${Zones.def(r.off).title} est éteinte`); else App.cmd(r.cmd);
-});
+window.addEventListener('pioneerVolumeKey', (e) => App.volumeKey(e.dir));
 
 connectSSE();
 // Toujours l'accueil au lancement : c'est là qu'on pilote l'ampli (l'appli rouvrait sur la dernière page vue)

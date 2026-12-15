@@ -7,7 +7,7 @@
 // inputs() → entrées proposées, inputName(id), connected() → bool, speed (1 dans l'appli, plus petit dans les tests).
 const Guided = (() => {
   // Modèles déjà confirmés (matériel de l'auteur, propriétaires). La liste lue sur le site la complète sans nouvelle version.
-  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88', 'SC-LX87', 'SC-LX58', 'VSX-924'];
+  const CONFIRMED = ['VSX-921', 'VSX-1021', 'SC-LX88', 'SC-LX87', 'SC-LX58', 'VSX-924', 'SC-2023', 'VSX-830'];
   const norm = (m) => String(m || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const isConfirmed = (model, extra = []) => {
     const m = norm(model);
@@ -44,12 +44,14 @@ const Guided = (() => {
       question: () => "Le son s'est-il coupé un instant, ou le témoin MUTE s'est-il allumé ?",
       available: () => true,
       async run(io) {
-        const was = !!io.state()?.mute;
-        await io.cmd(was ? 'muteOff' : 'muteOn');
-        const changed = await until(io, (s) => !!s.mute !== was, 1500);
+        // Ampli déjà en sourdine : rien n'est envoyé ({ muted: true }, l'écran dit de remettre le son). L'essai
+        // commençait alors par rétablir le son, au volume en place, pendant trois secondes.
+        if (io.state()?.mute === true) return { muted: true, echo: null, restored: null };
+        await io.cmd('muteOn');
+        const changed = await until(io, (s) => s.mute === true, 1500);
         await hold(io);
-        await io.cmd(was ? 'muteOn' : 'muteOff');
-        const back = await until(io, (s) => !!s.mute === was, 1500);
+        await io.cmd('muteOff');
+        const back = await until(io, (s) => s.mute === false, 1500);
         return { echo: changed, restored: back || !changed };
       },
     },
@@ -60,25 +62,28 @@ const Guided = (() => {
       available: () => true,
       async run(io) {
         const start = io.state()?.volume, known = Number.isInteger(start);
+        // Volume que l'ampli dit en ce moment, null s'il ne le dit plus (liaison reprise) : « null < départ » est vrai en
+        // JavaScript, l'essai y voyait une baisse annoncée et envoyait un pas vers le haut sans rien avoir mesuré.
+        const now = () => { const v = io.state()?.volume; return Number.isInteger(v) ? v : null; };
         // Baisse d'environ 3 dB (6 unités), six appuis au plus ; deux seulement si l'ampli ne dit pas son volume,
         // puisque l'appli ne pourra pas le remonter
         for (let i = 0; i < (known ? 6 : 2); i++) {
-          if (known && start - io.state().volume >= 6) break;
+          if (known && (now() === null || start - now() >= 6)) break;
           await io.cmd('volumeDown');
           await sleep(ms(io, 300));
         }
-        const down = known ? await until(io, (s) => s.volume < start, 1500) : false;
+        const down = known ? await until(io, () => now() !== null && now() < start, 1500) : false;
         await hold(io);
         // Retour : seulement si l'ampli a annoncé la baisse, un pas à la fois, et tant qu'un pas ne dépasse pas le départ
         if (down) {
           for (let i = 0; i < 8; i++) {
-            const s = io.state(), before = s.volume;
-            if (!(before + (s.volumeStep || 1) <= start)) break;
+            const s = io.state(), before = now();
+            if (before === null || !(before + (s.volumeStep || 1) <= start)) break;
             if (!(await io.cmd('volumeUp'))) break;
-            if (!(await until(io, (x) => x.volume !== before, 1200))) break;
+            if (!(await until(io, () => now() !== before, 1200))) break;
           }
         }
-        return { echo: known ? down : null, restored: known ? io.state().volume === start : null };
+        return { echo: known ? down : null, restored: known ? now() === start : null };
       },
     },
     {

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy – AVRpi</title>
+<meta name="description" content="Privacy policy of AVRpi, the free, open-source remote for Pioneer network AV receivers: what the app sends, why, and how long it is kept.">
+<meta name="theme-color" content="#050607">
+<link rel="canonical" href="https://avrpi.vercel.app/privacy.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff9f1c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%231a1000' stroke-width='3.2' stroke-linecap='round' stroke-dasharray='42.4 56.6' transform='rotate(135 16 16)'/%3E%3Cpath d='M16 16l5.2-5.2' stroke='%231a1000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Doto:wght@500..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="AVRpi, home page"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="42.4 56.6" transform="rotate(135 16 16)"/><path d="M16 16l5.2-5.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>AVRpi</a>
+  <nav aria-label="Site">
+    <a href="/">Home</a>
+    <a href="https://github.com/domblb/avrpi">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="policy">
+  <h1>Privacy policy</h1>
+  <p class="policy-date">AVRpi, last updated on 12 December 2026</p>
+
+  <p>AVRpi is a free, open-source remote control for Pioneer network AV receivers, made by an independent developer (<a href="https://github.com/domblb">domblb</a> on GitHub). This policy covers the Android app, whether installed from Google Play or from the APK file, and the web version.</p>
+
+  <h2>In short</h2>
+  <ul>
+    <li>The app talks to your receiver on your home network. That traffic never leaves your network.</li>
+    <li>There is no account, no advertising and no third-party tracking or analytics library in the app.</li>
+    <li>The app never asks for your name, e-mail address, contacts, location, camera or microphone, and reads no advertising identifier.</li>
+    <li>When it starts, the app reads a small file from this website, which counts launches as anonymous daily totals.</li>
+    <li>A diagnostic report leaves your device only when you send it, or after you agreed to automatic compatibility checks.</li>
+  </ul>
+
+  <h2>What the app sends, and why</h2>
+
+  <h3>When it starts</h3>
+  <p>The app fetches a small file from avrpi.vercel.app (support link, latest version number). The request carries the app version, the platform (Android APK, Google Play or web) and three yes/no flags: first launch ever, first launch of the day, first launch of the month. The website adds these to totals per day, with the hour and the country it works out from the connection. They show how many devices use which version, which decides what keeps being supported.</p>
+  <p>No identifier is sent, and the IP address is neither read into these totals nor stored by AVRpi, so the totals cannot be linked to you or to your device. As with any website, the hosting provider handles the address to answer the request.</p>
+
+  <h3>Once a day, when connected to a receiver</h3>
+  <p>The app sends the receiver's model, for example "SC-LX87", with its protocol family and whether it is a reduced-command model, to study which receivers are in use and improve their compatibility. Nothing else about the receiver is sent: no address, no serial number, no name. In demo mode this is not sent.</p>
+
+  <h3>Reports you choose to send</h3>
+  <p>A report leaves your device when you use <em>Send to the author</em>, <em>My amp works</em>, the guided discovery or <em>Open a GitHub issue</em>. The app may also offer to check your receiver's commands after an update (<em>Check compatibility</em>): the result is sent only if you tap <em>Check and send</em>, and later checks are then sent without asking until you turn off <em>Send compatibility checks automatically</em> in Settings, About.</p>
+  <p>A report contains the app version and platform, the date, the note you typed, your phone's Android and browser-engine version, the receiver's model, firmware, settings and input names, the commands exchanged with it, the result of the network check and the app's error log. Before sending, IP and MAC addresses are cut short and the receiver's network name is left out. Nothing identifying you is added, and you can read the content first.</p>
+  <p>Reports go to this website over HTTPS and from there to a private repository that only the developer can read. They are used to fix bugs and to add receiver models. <em>Open a GitHub issue</em> sends the report privately in the same way, then fills in a public issue with a short summary: nothing is posted publicly until you submit it yourself. <em>Share another way</em> hands the report file to the app you pick (mail, messaging), which then handles it under its own policy.</p>
+
+  <h3>Updates</h3>
+  <p>The version installed from the APK file asks GitHub for the latest release when you tap <em>Check for updates</em>, or at launch if this website cannot be reached. The request carries nothing about you or your receiver. The version installed from Google Play never does this: Google Play updates it.</p>
+
+  <h3>Links you open</h3>
+  <p>The support link, the source code and this page open in your browser. Those websites apply their own policies.</p>
+
+  <h2>What stays on your device</h2>
+  <p>Your settings, presets, scenes, the receiver's address, the last state read from it and the error log are stored in the app on your device. They are removed when you clear the app's data or uninstall it. If device backup is turned on, Android may include them in the backup of your own Google account.</p>
+
+  <h2>Permissions</h2>
+  <p>The app asks for network access, Wi-Fi state and access to devices on the local network, which it needs to find and control the receiver. It asks for no other permission.</p>
+
+  <h2>Who handles the data</h2>
+  <p>The totals and the reports are handled by the providers that run the project: Vercel (hosting of this website), Upstash (database) and GitHub (private repository for reports). They are not sold, not used for advertising and not shared with anyone else.</p>
+
+  <h2>How long it is kept, and deletion</h2>
+  <ul>
+    <li>Launch and receiver-model totals are deleted automatically after 400 days. They are anonymous: no entry relates to a person, so there is nothing to look up or delete for one user.</li>
+    <li>Reports are deleted automatically after 180 days. To have one deleted sooner, quote the code shown after sending (for example K7F3-9QXM) in a request through the contact below.</li>
+    <li>What is on your device is deleted by clearing the app's data or uninstalling it.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>AVRpi is not directed at children and collects personal data from no one.</p>
+
+  <h2>This website</h2>
+  <p>The website counts page views with Vercel Web Analytics, without cookies, loads its fonts from Google Fonts and keeps your light or dark theme choice in your browser.</p>
+
+  <h2>Changes</h2>
+  <p>Changes to this policy are published on this page with a new date. Its history is public in the <a href="https://github.com/domblb/avrpi/commits/main/site/privacy.html">source repository</a>.</p>
+
+  <h2>Contact</h2>
+  <p>For a question or a deletion request, open an issue on <a href="https://github.com/domblb/avrpi/issues">GitHub</a>. Issues are public, so quote the report code only. For the Google Play version, you can also write to the developer e-mail shown on the app's Google Play page.</p>
+</main>
+
+<footer class="foot">
+  <p>AVRpi is an unofficial app. It is not affiliated with, endorsed by or sponsored by Pioneer or Onkyo. Product names are trademarks of their owners.</p>
+  <p><a href="/">Home</a> <a href="https://github.com/domblb/avrpi">GitHub</a> <a href="https://github.com/domblb/avrpi/releases">All releases</a></p>
+</footer>
+</body>
+</html>

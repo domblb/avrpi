@@ -11,6 +11,7 @@ const { createEngine } = require('../lib/engine');
 const { createProbes } = require('../lib/discovery-core');
 const { createDevice } = require('../lib/fake-device');
 const Diag = require('../public/journal');
+const Apk = require('../public/update-apk');
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms = 15000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error('délai dépassé'); await wait(10); } };
@@ -234,9 +235,9 @@ test('écran : envoi impossible = « sera envoyé automatiquement », sans messa
 });
 
 test('site injoignable au démarrage : la dernière version est demandée à GitHub, nouvel essai quelques heures après', () => {
-  assert.deepEqual(Diag.latestFromRelease({ tag_name: 'v1.6.0' }), { version: '1.6.0' });
-  assert.equal(Diag.latestFromRelease({ tag_name: 'nightly' }), null);
-  assert.equal(Diag.latestFromRelease(null), null);
+  assert.deepEqual(Apk.latestFromRelease({ tag_name: 'v1.6.0' }), { version: '1.6.0' });
+  assert.equal(Apk.latestFromRelease({ tag_name: 'nightly' }), null);
+  assert.equal(Apk.latestFromRelease(null), null);
   const diag = src('public/diag.js');
   assert.match(diag, /\.catch\(\(\) => \{ latestFromGithub\(\); setTimeout\(contactSite, SITE_RETRY_MS\); \}\)/);
   assert.doesNotMatch(diag, /Recherche impossible : \$\{e\.message\}/);
@@ -301,6 +302,36 @@ test('reconnexion au même ampli : seulement l\'état courant ; un autre ampli :
   assert.ok(sent.length > 150, String(sent.length));
 });
 
+test('reconnexion : zone 2 éteinte avant la coupure, allumée et réglée entre-temps, son volume est relu', async (t) => {
+  // « ?ZV » n'était posé que pour une zone connue allumée : la zone rallumée pendant la coupure gardait à l'écran son
+  // volume d'avant, et un preset qui la montait de 50 dB passait pour une hausse de 5 dB, sans question.
+  const { avr, dev, net } = link(t);
+  avr.gapMs = 5;
+  avr.connect('x', 23); await idle(avr);
+  const old = avr.state.z2.volume;
+  assert.equal(avr.state.z2.power, false);
+  assert.equal(old, 30, 'volume de zone lu à la première connexion');
+  let stale = false;
+  avr.on('state', (st) => { if (st.z2.power === true && st.z2.volume === old) stale = true; });
+  dev.state.z2.power = true; dev.state.z2.volume = 5;
+  net.sock.destroy(); await wait(30); await idle(avr);
+  await until(() => avr.state.z2.volume === 5, 3000);
+  assert.equal(avr.state.z2.power, true);
+  assert.equal(stale, false, 'jamais « zone allumée » avec le volume d\'avant la coupure');
+});
+
+test('zone 2 allumée depuis l\'appli : son volume, sa sourdine et sa source sont relus', async (t) => {
+  const { avr, dev } = link(t);
+  avr.gapMs = 5;
+  avr.connect('x', 23); await idle(avr);
+  dev.state.z2.volume = 12;   // réglé entre-temps sur l'ampli, zone éteinte : rien ne l'a annoncé
+  const asked = [];
+  avr.on('sent', (c) => { if (c.startsWith('?')) asked.push(c); });
+  avr.send('APO');
+  await until(() => avr.state.z2.volume === 12 && asked.length >= 3, 3000);
+  assert.deepEqual(asked, ['?ZV', '?Z2M', '?ZS']);
+});
+
 test('lancement : même ampli lu il y a moins d\'un jour → état repris, seulement l\'état courant et le modèle', async (t) => {
   const { avr } = link(t);
   const e = engineOn(avr);
@@ -326,7 +357,7 @@ test('lancement : même ampli lu il y a moins d\'un jour → état repris, seule
 test('lecture gardée mais un autre modèle répond à cette adresse : tout est relu', async (t) => {
   const { avr } = link(t);
   const e = engineOn(avr);
-  e.setConfig({ host: 'x', port: 23, cache: { v: 2, host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
+  e.setConfig({ host: 'x', port: 23, cache: { v: 3, host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
   const sent = [];
   avr.on('sent', (c) => { if (c.startsWith('?')) sent.push(c); });
   avr.connect('x', 23);

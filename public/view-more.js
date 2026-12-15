@@ -19,13 +19,32 @@ function describePreset(p) {
 }
 
 async function applyPreset(p) {
-  const cur = App.state?.volume;
-  if (p.data.volume !== undefined && cur != null && p.data.volume - cur > 20) {
-    if (!(await confirmDialog(`Appliquer « ${p.name} » ?`, `Le volume passera de ${App.volText(cur)} à ${App.volText(p.data.volume)} (+${((p.data.volume - cur) / 2).toFixed(0)} dB).`))) return;
+  // Écart compté en dB avec l'échelle du modèle (20 pas ne valent 10 dB qu'à 0,5 dB par pas). Volume actuel inconnu :
+  // la hausse ne peut pas être mesurée, on demande en nommant le volume visé. Le volume annoncé est celui qui sera
+  // réglé : le moteur plafonne celui du preset à la limite de sécurité.
+  const cur = App.state?.volume, to = p.data.volume === undefined ? undefined : Math.min(p.data.volume, App.meta.maxVolume ?? p.data.volume);
+  const rise = (a, b) => Math.round((a - b) * 10) / 10;   // au dixième de dB : à 0,1 dB par pas, +10 dB se calculait 10,000000000000014
+  const ask = [];
+  if (to !== undefined && cur == null) ask.push(`Le volume actuel est inconnu. Le preset le réglera à ${App.volText(to)}.`);
+  else if (to !== undefined && rise(App.volDb(to), App.volDb(cur)) > 10) ask.push(`Le volume passera de ${App.volText(cur)} à ${App.volText(to)} (+${rise(App.volDb(to), App.volDb(cur)).toFixed(1)} dB).`);
+  // Zone 2 : même question, sauf si le preset l'éteint (il n'écrit alors pas son volume). Zone que l'appli croit éteinte,
+  // preset sans consigne d'allumage : le volume est écrit quand même, la question se pose donc aussi. Son volume y est
+  // plafonné par le moteur, comme l'autre.
+  const z = p.data.z2, zs = App.state?.z2, zTo = z && z.volume != null ? Math.min(z.volume, Zones.ceiling(App.meta)) : undefined;
+  if (zTo !== undefined && z.power !== false) {
+    const up = zs?.volume == null ? null : rise(Zones.db(zTo, App.meta), Zones.db(zs.volume, App.meta));
+    if (up === null) ask.push(`Le volume actuel de la zone 2 est inconnu. Le preset le réglera à ${App.zoneText(zTo)}.`);
+    else if (up > 10) ask.push(`Le volume de la zone 2 passera de ${App.zoneText(zs.volume)} à ${App.zoneText(zTo)} (+${up.toFixed(Number.isInteger(up) ? 0 : 1)} dB).`);
   }
+  if (ask.length && !(await confirmDialog(`Appliquer « ${p.name} » ?`, ask))) return;
   try {
     const r = await App.api(`/api/presets/${encodeURIComponent(p.id)}/apply`);
+    if (r.replaced) return;   // un autre preset appliqué entre-temps a pris la suite : c'est lui qui rend compte
     if (r.complete === false) App.toast(`« ${p.name} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.`, true);
+    // Sourdine que le preset devait retirer, gardée par le moteur : l'ampli n'a pas dit son volume, ou il l'a dit
+    // au-dessus de celui du preset
+    else if (r.muteKept && r.volumeUnknown) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.`, true);
+    else if (r.muteKept) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.`, true);
     else App.toast(`« ${p.name} » appliqué · commandes envoyées : ${r.sent.length}`);
   } catch { /* toast déjà affiché */ }
 }
@@ -46,23 +65,29 @@ function presetDialog(existing) {
     input: !!s.input, mode: !!s.mode, spk: s.spk != null, params: Object.keys(s.params || {}).length > 0, levels: !!s.levels, eq: !!s.eq,
     tone: s.tone != null, bass: s.bass != null, treble: s.treble != null, volume: s.volume != null, mute: s.mute != null, z2: s.z2?.power != null, tunerPreset: !!s.tuner?.preset,
   };
-  const defaults = new Set(['input', 'mode', 'spk', 'params', 'levels', 'eq', 'tone', 'bass', 'treble']);
+  // Modifier un preset part de ce qu'il contient : les cases par défaut lui faisaient perdre son volume, ou changeaient
+  // une simple courbe d'égaliseur en preset complet. Les cases par défaut ne servent qu'à un nouveau preset.
+  const defaults = existing ? new Set(Object.keys(existing.data || {})) : new Set(['input', 'mode', 'spk', 'params', 'levels', 'eq', 'tone', 'bass', 'treble']);
   const name = h('input', { placeholder: 'ex. Film, Musique, Nuit…', maxlength: 40, value: existing?.name || '' });
   const checks = {};
   const rows = Object.entries(FIELD_LABELS).map(([f, label]) => {
-    const cb = h('input', { type: 'checkbox', checked: defaults.has(f) && avail[f], disabled: !avail[f] }); checks[f] = cb;
+    // Réglage que le preset contient et que l'ampli ne dit pas à cet instant (station de radio hors de l'entrée radio) :
+    // la case reste cochée et le moteur garde la valeur enregistrée. Avant, elle était décochée d'office et recapturer
+    // le preset la lui faisait perdre.
+    const kept = !avail[f] && !!existing && existing.data?.[f] !== undefined;
+    const cb = h('input', { type: 'checkbox', checked: defaults.has(f) && (avail[f] || kept), disabled: !avail[f] && !kept }); checks[f] = cb;
     let detail = '';
     if (avail[f]) {
       if (f === 'input') detail = App.inputName(s.input); else if (f === 'mode') detail = App.modeName(s.mode); else if (f === 'volume') detail = App.volText(s.volume);
       else if (f === 'bass' || f === 'treble') detail = `${s[f] > 0 ? '+' : ''}${s[f]} dB`; else if (f === 'tunerPreset') detail = s.tuner.preset;
     }
-    return h('label', { class: 'check' }, cb, h('span', {}, label, detail ? h('small', { class: 'muted' }, ' · ', String(detail)) : null), !avail[f] ? h('small', { class: 'muted', text: ' (indisponible)' }) : null);
+    return h('label', { class: 'check' }, cb, h('span', {}, label, detail ? h('small', { class: 'muted' }, ' · ', String(detail)) : null), !avail[f] ? h('small', { class: 'muted', text: kept ? ' (valeur enregistrée gardée)' : ' (indisponible)' }) : null);
   });
   d.innerHTML = '';
   d.append(h('h3', { text: existing ? `Modifier « ${existing.name} »` : 'Nouveau preset' }),
     h('p', { class: 'muted', style: 'margin-top:0', text: existing ? 'Renomme, ou recapture l\'état actuel avec les cases cochées.' : 'Capture l\'état actuel du récepteur. Coche ce que le preset doit restaurer.' }),
     h('label', { class: 'stack' }, h('span', { class: 'muted', text: 'Nom' }), name), h('div', { style: 'margin-top:10px' }, rows),
-    h('p', { class: 'muted', style: 'font-size:12px', text: 'Le volume n\'est pas coché par défaut ; il est plafonné par la limite de sécurité.' }),
+    h('p', { class: 'muted', style: 'font-size:12px', text: existing ? 'Le volume est plafonné par la limite de sécurité.' : 'Le volume n\'est pas coché par défaut ; il est plafonné par la limite de sécurité.' }),
     h('div', { class: 'actions' },
       h('button', { class: 'btn', text: 'Annuler', onclick: () => d.close() }),
       existing ? h('button', { class: 'btn', text: 'Renommer seulement', onclick: async () => { await App.api('/api/presets', { id: existing.id, name: name.value }); d.close(); } }) : null,
@@ -108,9 +133,9 @@ function presetDialog(existing) {
     if (!App.meta.presets.length) grid.append(h('div', { class: 'card', style: 'grid-column:1/-1;text-align:center' }, h('p', { class: 'muted', text: 'Aucun preset pour l\'instant. Règle ton récepteur comme tu veux, puis clique « Nouveau ».' })));
     for (const p of App.meta.presets) {
       grid.append(h('div', { class: 'card preset' },
-        h('header', {}, h('h3', { text: p.name }), h('div', { class: 'row', style: 'gap:4px' },
-          h('button', { class: 'icon-btn', style: 'width:34px;height:34px', html: icon('settings'), title: 'Modifier', 'aria-label': 'Modifier', onclick: () => presetDialog(p) }),
-          h('button', { class: 'icon-btn', style: 'width:34px;height:34px', html: icon('trash'), title: 'Supprimer', 'aria-label': 'Supprimer', onclick: async () => { if (await confirmDialog(`Supprimer « ${p.name} » ?`, 'Cette action est définitive.')) App.api(`/api/presets/${encodeURIComponent(p.id)}`, {}, 'DELETE'); } }))),
+        h('header', {}, h('h3', { text: p.name }), h('div', { class: 'row', style: 'gap:10px' },   // 10 px entre Modifier et Supprimer : pas d'appui sur le mauvais
+          h('button', { class: 'icon-btn act', html: icon('settings'), title: 'Modifier', 'aria-label': 'Modifier', onclick: () => presetDialog(p) }),
+          h('button', { class: 'icon-btn act', html: icon('trash'), title: 'Supprimer', 'aria-label': 'Supprimer', onclick: async () => { if (await confirmDialog(`Supprimer « ${p.name} » ?`, 'Cette action est définitive.')) App.api(`/api/presets/${encodeURIComponent(p.id)}`, {}, 'DELETE'); } }))),
         h('div', { class: 'chips' }, describePreset(p).map((t) => h('span', { class: 'badge', text: t }))),
         h('button', { class: 'btn primary', text: 'Appliquer', onclick: () => applyPreset(p) })));
     }
@@ -176,7 +201,7 @@ function presetDialog(existing) {
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Langue / Language' })), langSel),
       window.PIONEER_NATIVE?.native ? (() => {
         const cb = h('input', { type: 'checkbox', checked: !!store.get('volumeKeys', false), 'aria-label': 'Boutons de volume du téléphone', onchange: () => { store.set('volumeKeys', cb.checked); window.syncVolumeKeys?.(); } });
-        return h('div', { class: 'card' }, h('div', { class: 'param' }, h('div', {}, 'Boutons de volume du téléphone', h('small', { text: "Quand l'appli est ouverte et l'ampli connecté, ils règlent le volume de l'ampli." })), h('label', { class: 'switch' }, cb, h('i'))), keyZoneRow);
+        return h('div', { class: 'card' }, h('label', { class: 'param' }, h('div', {}, 'Boutons de volume du téléphone', h('small', { text: "Quand l'appli est ouverte et l'ampli connecté, ils règlent le volume de l'ampli." })), h('span', { class: 'switch' }, cb, h('i'))), keyZoneRow);
       })() : null,
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Sauvegarde' })),
         h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'Exporte tes presets et réglages, ou transfère-les entre le PC et le téléphone.' }),
@@ -273,4 +298,5 @@ function applyTheme() {
   const t = store.get('theme', 'dark');
   const light = t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  window.dispatchEvent(new Event('themechange'));
 }

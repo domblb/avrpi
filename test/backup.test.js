@@ -106,6 +106,8 @@ function soloRig(shared, host = '10.0.0.5') {
 }
 const ORIGINAL = [54, 50, 52, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50];
 const ilv = (v) => v.map((x) => String(x).padStart(2, '0')).join('') + 'ILV';
+// La sauvegarde gardée n'est effacée qu'une fois les niveaux d'origine partis vers l'ampli : un instant après la demande
+const gone = () => new Promise((r) => setImmediate(r));
 
 test('écoute isolée : appli arrêtée pendant l\'isolement, les niveaux d\'origine reviennent à la connexion suivante, une seule fois', async () => {
   const shared = { config: {} };
@@ -122,6 +124,9 @@ test('écoute isolée : appli arrêtée pendant l\'isolement, les niveaux d\'ori
   const n = b.sent.length;
   b.avr.emit('state', b.avr.state);
   assert.equal(b.sent.length, n, 'une seule fois');
+  await gone();
+  b.avr.emit('state', b.avr.state);
+  assert.equal(b.sent.length, n, 'toujours une seule fois, une fois la sauvegarde effacée');
   // Et plus rien à remettre au lancement d'après
   const c = soloRig(shared);
   c.avr.state.levels = [...ORIGINAL];
@@ -136,6 +141,7 @@ test('écoute isolée : relâchement normal, rien n\'est gardé pour plus tard',
   await a.engine.handle('POST', '/api/solo', { index: 0 });
   await a.engine.handle('POST', '/api/solo', { restore: true });
   assert.equal(a.sent.at(-1), ilv(ORIGINAL));
+  await gone();
   const b = soloRig(shared);
   b.avr.state.levels = [...ORIGINAL];
   b.avr.emit('state', b.avr.state);

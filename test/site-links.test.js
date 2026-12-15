@@ -27,6 +27,8 @@ test('client detection: site ignored, new apps by parameters, old apps by origin
   assert.strictEqual(links.clientOf({}, { origin: 'https://localhost' }), 'android:old');
   assert.strictEqual(links.clientOf({}, { origin: 'http://192.168.1.10:3000' }), 'web:old');
   assert.strictEqual(links.clientOf({}, {}), 'direct');
+  assert.strictEqual(links.clientOf({ v: '1.5.5', p: 'play' }, { origin: 'https://localhost' }), 'play:1.5.5', 'the Google Play build is counted apart');
+  assert.strictEqual(links.clientOf({ v: '1.5.5', p: 'ios' }, {}), 'direct', 'an unknown platform does not create a counter');
   assert.strictEqual(links.clientOf({ v: '<script>', p: 'android' }, {}), 'android:old');
 });
 

@@ -12,7 +12,8 @@
   function build() {
     const q = norm(search.value.trim());
     out.innerHTML = '';
-    const match = (...t) => !q || norm(t.join(' ')).includes(q);
+    // Cherche dans le texte d'origine et dans sa traduction : l'écran affiche la traduction, et c'est elle qu'on tape
+    const match = (...t) => !q || norm([...t, ...t.map((x) => I18N.t(x))].join(' ')).includes(q);
 
     for (const g of App.meta.glossary || []) {
       const items = g.items.filter(([t, d]) => match(t, d));

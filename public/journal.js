@@ -228,9 +228,54 @@ const Diag = (() => {
     return { ports: n.ports, http: n.http ? { status: page(n.http.status), home: page(n.http.home) } : null };
   }
 
+  /* --- commandes refusées, avec l'état de l'ampli à ce moment --- */
+  // Un refus (E02, E06…) s'explique presque toujours par un réglage de l'ampli : zone éteinte, source, mode d'écoute,
+  // configuration d'enceintes. Chaque refus est gardé avec cet état, et avec l'état dans lequel le même réglage a été
+  // accepté s'il l'a été : le rapport les donne côte à côte. Des codes et des booléens, rien qui identifie l'ampli.
+  const REFUSAL_MAX = 20, STATE_FLAGS = ['power', 'z2', 'z3', 'hdz'], STATE_CODES = ['input', 'z2input', 'mode', 'speakers'];
+  const refusalState = (s) => ({
+    power: s?.power ?? null, z2: s?.z2?.power ?? null, z3: s?.z3?.power ?? null, hdz: s?.hdz?.power ?? null,
+    input: s?.input ?? null, z2input: s?.z2?.input ?? null, mode: s?.mode ?? null, speakers: s?.params?.SSF ?? null,
+  });
+  // Réglage visé, sans sa valeur : « 45ZGB » et « 52ZGB » sont le même
+  const settingOf = (cmd) => String(cmd || '').replace(/\d+/g, '');
+  function noteRefusal(list = [], r, s, now = Date.now()) {
+    if (!r || typeof r.cmd !== 'string' || !r.cmd || r.cmd.startsWith('?')) return list;
+    const cmd = settingOf(r.cmd), state = refusalState(s), sig = JSON.stringify(state);
+    const hit = list.find((e) => e.cmd === cmd && e.code === r.code && JSON.stringify(e.state) === sig);
+    if (hit) return list.map((e) => (e === hit ? { ...e, n: e.n + 1, last: r.cmd, at: now } : e));
+    return [...list, { cmd, code: r.code, n: 1, last: r.cmd, at: now, state, ok: null }].slice(-REFUSAL_MAX);
+  }
+  // Le même réglage accepté plus tard : l'état de ce moment se range à côté de chaque refus de ce réglage
+  function noteAccepted(list = [], r, s, now = Date.now()) {
+    const cmd = settingOf(r?.cmd);
+    if (!cmd || !list.some((e) => e.cmd === cmd)) return list;
+    const state = refusalState(s);
+    return list.map((e) => (e.cmd === cmd ? { ...e, ok: { n: (e.ok?.n || 0) + 1, last: r.cmd, at: now, state } } : e));
+  }
+  // Pour le rapport : rien n'y entre sans être relu (la liste vient du stockage du téléphone). differs : ce qui diffère
+  // entre l'état du refus et celui de l'acceptation, donc les causes possibles du refus.
+  function cleanRefusals(list) {
+    if (!Array.isArray(list)) return [];
+    const count = (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 9999) : 1);
+    const when = (t) => (Number.isFinite(t) && t > 0 && t < 8e15 ? new Date(t).toISOString() : null);
+    const sent = (c) => (typeof c === 'string' && /^[A-Z0-9_]{1,24}$/.test(c) ? c : null);
+    const code = (v) => (Number.isInteger(v) ? v : typeof v === 'string' && /^[A-Za-z0-9_]{1,8}$/.test(v) ? v : null);
+    const stateOf = (s) => ({ ...Object.fromEntries(STATE_FLAGS.map((k) => [k, typeof s?.[k] === 'boolean' ? s[k] : null])), ...Object.fromEntries(STATE_CODES.map((k) => [k, code(s?.[k])])) });
+    return list.filter((e) => e && typeof e === 'object' && typeof e.cmd === 'string' && /^[A-Z_]{1,12}$/.test(e.cmd) && typeof e.code === 'string' && /^(E\d\d|B00)$/.test(e.code)).slice(-REFUSAL_MAX).map((e) => {
+      const state = stateOf(e.state), ok = e.ok && typeof e.ok === 'object' ? { n: count(e.ok.n), last: sent(e.ok.last), at: when(e.ok.at), state: stateOf(e.ok.state) } : null;
+      return { cmd: e.cmd, code: e.code, n: count(e.n), last: sent(e.last), at: when(e.at), state, ok, differs: ok ? Object.keys(state).filter((k) => state[k] !== ok.state[k]) : [] };
+    });
+  }
+
   // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, note = '', probe = false, now = Date.now } = {}) {
+  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
     const s = state || {}, named = Object.keys(s.names || {}), name = s.friendlyName || '';
+    // Masquée une fois pour toutes : le résumé se calcule sur ces lignes, pas sur la trace brute. Une réponse « SVB… » ou
+    // « SSO… » en retard y était recopiée telle quelle sous la commande suivante, MAC entière et nom réseau compris.
+    const lines = trace.map((l) => ({ ...l, text: scrubLine(l.text, name) }));
+    const cleanSteps = (g) => (g && Array.isArray(g.steps)
+      ? { ...g, steps: g.steps.map((st) => ({ ...st, sent: (st.sent || []).map((x) => scrubLine(x, name)), answers: (st.answers || []).map((x) => scrubLine(x, name)) })) } : g || null);
     return {
       app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', platform, date: new Date(now()).toISOString(),
       note: String(note || '').slice(0, 2000), probe: !!probe,
@@ -239,10 +284,11 @@ const Diag = (() => {
         levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null, limited: !!s.limited,
       },
       config: 'userAgent' in config ? { ...config, userAgent: shortAgent(config.userAgent) } : config, caps, unsupported,
+      refused: cleanRefusals(refused),
       params: s.params || {}, inputs: named.length ? named : s.inputsPresent || [],
-      summary: summarize(trace), network: cleanNetwork(network, name), guided: guided || null, check: cleanCheck(check),
+      summary: summarize(lines), network: cleanNetwork(network, name), guided: cleanSteps(guided), check: cleanCheck(check),
       journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: scrub(e.title, name), raw: e.raw == null ? e.raw : scrub(e.raw, name), n: e.n || 1 })),
-      trace: trace.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${scrubLine(l.text, name)}`),
+      trace: lines.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
     };
   }
   // Fiche de l'ampli : ce que l'appli a détecté (modèle, fonctions, entrées, résumé des échanges), sans trace, journal,
@@ -352,20 +398,21 @@ const Diag = (() => {
     if (typeof url !== 'string' || u.protocol !== 'https:' || u.username || u.password || u.port) return null;
     const host = u.hostname.replace(/^www\./, ''), owner = String(repo).split('/')[0];
     const ok = kind === 'update' ? host === 'play.google.com' || (!!owner && host === 'github.com' && u.pathname.startsWith(`/${owner}/`))
+      : kind === 'store' ? host === 'play.google.com'
       : kind === 'playTest' ? host === 'play.google.com' || host === 'groups.google.com'
         : kind === 'support' ? SUPPORT_HOSTS.includes(host) || (host === 'github.com' && u.pathname.startsWith('/sponsors/'))
           : false;
     return ok ? url : null;
   }
   // Mise à jour à proposer d'après ce que le site annonce : null si l'appli est à jour ou si cette version a été ignorée.
-  // Le lien direct du site (boutique, APK) ne vaut que pour l'appli Android ; sur ordinateur, la page de la version.
-  function updateOffer(latest, { current, native, repo, hidden = null }) {
+  // Le lien direct du site ne vaut que pour l'appli Android. Sans lui : l'APK de la version (module « apk », voir
+  // update-apk.js), ou sa page sur ordinateur. Version Google Play (pas de module) : la fiche de la boutique, ou rien.
+  function updateOffer(latest, { current, native, repo, hidden = null, apk = null }) {
     const version = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(latest?.version || '') ? latest.version : null;
     if (!version || cmpVersion(version, current) <= 0 || hidden === version) return null;
-    const base = `https://github.com/${repo}`;
-    const direct = native ? trustedLink(latest?.url, 'update', repo) : null;
-    return { version, label: direct ? 'Mettre à jour' : native ? "Télécharger l'APK" : 'Voir la version',
-      url: direct || (native ? `${base}/releases/download/v${version}/AVRpi-${version}.apk` : `${base}/releases/tag/v${version}`) };
+    const direct = native ? trustedLink(latest?.url, apk ? 'update' : 'store', repo) : null;
+    if (direct) return { version, label: 'Mettre à jour', url: direct };
+    return apk ? Object.assign({ version }, apk.offer(version, { native, repo })) : null;
   }
 
   /* --- vérification de compatibilité, pilotée par le site --- */
@@ -373,22 +420,50 @@ const Diag = (() => {
   // nouvelle version de l'appli, jamais une commande qui agit sur l'ampli.
   const QUERY_RE = /^\?[A-Z0-9_]{1,16}$/;
   const isQuery = (q) => typeof q === 'string' && QUERY_RE.test(q);
-  // Consigne lue sur le site : { version, ask, queries }. Version entière positive, sinon pas de consigne.
+  // Consigne lue sur le site : { version, ask, queries, models }. Version entière positive, sinon pas de consigne.
+  // models : questions propres à un modèle, { "SC-LX87": { version, queries } } ; le nom exact, ou un début de nom suivi de
+  // « * ». Validées comme les autres : des questions de lecture seulement, 40 modèles et 60 questions par modèle au plus.
+  const MODEL_KEY = /^[A-Za-z0-9][A-Za-z0-9 .+\/_-]{1,29}\*?$/;
   function checkInstruction(x) {
     if (!x || typeof x !== 'object' || !Number.isInteger(x.version) || x.version < 1) return null;
-    return { version: x.version, ask: x.ask === true, queries: Array.isArray(x.queries) ? [...new Set(x.queries.filter(isQuery))].slice(0, 200) : [] };
+    const queriesOf = (list, max) => (Array.isArray(list) ? [...new Set(list.filter(isQuery))].slice(0, max) : []);
+    const out = { version: x.version, ask: x.ask === true, queries: queriesOf(x.queries, 200) }, models = {};
+    if (x.models && typeof x.models === 'object' && !Array.isArray(x.models)) {
+      for (const [name, m] of Object.entries(x.models)) {
+        if (Object.keys(models).length >= 40) break;
+        if (!MODEL_KEY.test(name) || !m || typeof m !== 'object' || !Number.isInteger(m.version) || m.version < 1) continue;
+        const queries = queriesOf(m.queries, 60);
+        if (queries.length) models[name] = { version: m.version, queries };
+      }
+    }
+    return Object.keys(models).length ? { ...out, models } : out;
+  }
+  // Questions que la consigne adresse au modèle connecté : son nom exact d'abord, sinon le début de nom le plus long.
+  function checkTarget(instr, model) {
+    const name = typeof model === 'string' ? model.trim() : '';
+    if (!name || !instr?.models || typeof instr.models !== 'object') return null;
+    const all = Object.entries(instr.models), exact = all.find(([k]) => k === name);
+    if (exact) return exact[1];
+    const starts = all.filter(([k]) => k.endsWith('*') && name.startsWith(k.slice(0, -1))).sort((a, b) => b[0].length - a[0].length);
+    return starts.length ? starts[0][1] : null;
   }
   // Quoi vérifier : tout la première fois ; ensuite seulement la différence, c'est-à-dire les questions jamais posées
   // (nouvelles dans l'appli ou ajoutées par le site) et celles restées en erreur. Rien si le relevé est à jour.
-  function checkPlan(instr, local, { app, appQueries = [] }) {
+  // Questions du modèle (checkTarget) : posées une fois par version de sa consigne, même si tout le reste est à jour, et
+  // même si elles ont déjà été posées (c'est leur réponse d'aujourd'hui qui est demandée). « targeted » dit laquelle.
+  function checkPlan(instr, local, { app, appQueries = [], model = null }) {
     const none = { mode: 'none', queries: [] };
     if (!instr?.ask) return none;
-    if (!local) return { mode: 'full', queries: [] };
-    if (local.version >= instr.version && local.app === app) return none;
+    const target = checkTarget(instr, model);
+    if (!local) return target ? { mode: 'full', queries: [...target.queries], targeted: target.version } : { mode: 'full', queries: [] };
+    const due = target && target.version > (local.targeted || 0) ? target : null;
+    const current = local.version >= instr.version && local.app === app;
     const asked = new Set(local.asked || []);
-    const fresh = [...instr.queries, ...appQueries].filter((q) => isQuery(q) && !asked.has(q));
-    const queries = [...new Set([...fresh, ...(local.failed || []).filter(isQuery)])].sort();
-    return queries.length ? { mode: 'delta', queries } : none;
+    const fresh = current ? [] : [...instr.queries, ...appQueries].filter((q) => isQuery(q) && !asked.has(q));
+    const again = current ? [] : (local.failed || []).filter(isQuery);
+    const queries = [...new Set([...fresh, ...again, ...(due ? due.queries : [])])].sort();
+    if (!queries.length) return none;
+    return due ? { mode: 'delta', queries, targeted: due.version } : { mode: 'delta', queries };
   }
   // Questions posées restées sans réponse utile : silence, simple accusé de réception, ou erreur.
   function checkFailed(sum, asked) {
@@ -396,10 +471,13 @@ const Diag = (() => {
     return asked.filter((x) => bad.has(x));
   }
   // Relevé gardé sur le téléphone, par modèle : ce qui a déjà été posé, ce qui reste en erreur.
-  function checkRecord(prev, { instr, app, asked, failed, now = Date.now() }) {
+  function checkRecord(prev, { instr, app, asked, failed, targeted, now = Date.now() }) {
     const all = [...new Set([...(prev?.asked || []), ...asked])], again = new Set(asked);
     const still = (prev?.failed || []).filter((q) => !again.has(q));
-    return { version: instr.version, app, at: now, asked: all, failed: [...new Set([...still, ...failed])] };
+    const rec = { version: instr.version, app, at: now, asked: all, failed: [...new Set([...still, ...failed])] };
+    // Version de la consigne du modèle à laquelle ce téléphone a répondu (questions par modèle)
+    const t = Math.max(Number.isInteger(targeted) ? targeted : 0, Number.isInteger(prev?.targeted) ? prev.targeted : 0);
+    return t > 0 ? { ...rec, targeted: t } : rec;
   }
   // Accord donné une fois : les vérifications suivantes partent seules. Sinon on demande, une fois par version.
   function checkPrompt({ asked, consent }) {
@@ -410,7 +488,9 @@ const Diag = (() => {
   function cleanCheck(c) {
     if (!c || typeof c !== 'object') return null;
     return { version: Number.isInteger(c.version) ? c.version : 0, mode: c.mode === 'full' ? 'full' : 'delta', asked: Number.isInteger(c.asked) ? c.asked : 0,
-      failed: (Array.isArray(c.failed) ? c.failed : []).filter(isQuery).slice(0, 300) };
+      failed: (Array.isArray(c.failed) ? c.failed : []).filter(isQuery).slice(0, 300),
+      // Réponse aux questions du modèle : version de leur consigne
+      ...(Number.isInteger(c.targeted) && c.targeted > 0 ? { targeted: c.targeted } : {}) };
   }
 
   /* --- envoi différé : le site ne répond pas, le rapport attend sur le téléphone --- */
@@ -482,9 +562,9 @@ const Diag = (() => {
         return true;
       } finally { running = false; onChange(); }
     }
-    function start({ model, version, mode, queue }) {
+    function start({ model, version, mode, queue, targeted }) {
       if (running) return Promise.resolve(false);
-      write({ model, version, mode, queue: [...new Set(queue)], asked: [], failed: [], startedAt: now(), stopped: false });
+      write({ model, version, mode, queue: [...new Set(queue)], asked: [], failed: [], startedAt: now(), stopped: false, ...(Number.isInteger(targeted) ? { targeted } : {}) });
       return resume();
     }
     function stop() { if (running) stopReq = true; else { const r = read(); if (r) { r.stopped = true; write(r); onChange(); } } }
@@ -511,16 +591,11 @@ const Diag = (() => {
   function buildRequest(opts = {}) {
     return { ...buildProfile({ ...opts, works: true }), works: null, request: true, note: String(opts.note || '').slice(0, 2000) };
   }
-  // Dernière version publiée, lue sur GitHub quand le site ne répond pas : même forme que « latest » du site.
-  function latestFromRelease(rel) {
-    const m = /^v?(\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(rel?.tag_name || '');
-    return m ? { version: m[1] } : null;
-  }
 
   // D'où vient un récepteur trouvé par la recherche (affiché sous son nom) : une phrase, pas le nom interne
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, checkInstruction, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, latestFromRelease, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

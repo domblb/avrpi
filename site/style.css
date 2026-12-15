@@ -273,3 +273,12 @@ section { scroll-margin-top: 72px; }
 .vfd-main { overflow: hidden; }
 .vfd-text { display: inline-block; white-space: nowrap; will-change: transform; }
 .vfd-main { padding: 8px 0; margin: -8px 0; }
+/* --- page de confidentialité : du texte, une seule colonne --- */
+.policy { max-width: calc(72ch + 2 * var(--gutter)); margin: 0 auto; padding: clamp(40px, 7vw, 88px) var(--gutter) clamp(56px, 8vw, 104px); }
+.policy h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
+.policy h2 { margin-top: 48px; font-size: clamp(1.3rem, 2.2vw, 1.6rem); }
+.policy h3 { margin-top: 28px; }
+.policy p, .policy ul { max-width: 72ch; margin-top: 14px; color: var(--ink-2); }
+.policy ul { padding-left: 22px; }
+.policy li + li { margin-top: 8px; }
+.policy .policy-date { margin-top: 12px; color: var(--muted); font-size: .95rem; }

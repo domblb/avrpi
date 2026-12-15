@@ -65,6 +65,8 @@ public class PioneerNetPlugin extends Plugin {
     // Réseaux Wi-Fi présents, et celui auquel le processus est lié (null : réseau par défaut du téléphone)
     private final Set<Network> wifis = Collections.newSetFromMap(new ConcurrentHashMap<Network, Boolean>());
     private volatile Network bound = null;
+    // Surveillance du Wi-Fi, gardée pour pouvoir l'arrêter (voir handleOnDestroy)
+    private ConnectivityManager.NetworkCallback wifiWatch;
 
     private synchronized void bindTo(Network n) {
         try { if (cm.bindProcessToNetwork(n)) bound = n; } catch (Exception ignored) { /* on garde le réseau par défaut */ }
@@ -89,7 +91,7 @@ public class PioneerNetPlugin extends Plugin {
                 .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                 .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)   // un Wi-Fi sans accès à Internet convient aussi
                 .build();
-            cm.registerNetworkCallback(wifi, new ConnectivityManager.NetworkCallback() {
+            wifiWatch = new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network n) {
                     wifis.add(n);
@@ -107,8 +109,27 @@ public class PioneerNetPlugin extends Plugin {
                     for (Network w : wifis) { other = w; break; }
                     bindTo(other);
                 }
-            });
+            };
+            cm.registerNetworkCallback(wifi, wifiWatch);
         } catch (Exception ignored) { /* pas de Wi-Fi : on garde le réseau par défaut */ }
+    }
+
+    /**
+     * Écran détruit alors que le processus survit (« retour » sur Android 7 à 11, écran repris par le système) : la liaison
+     * avec l'ampli restait ouverte sans plus personne pour la lire, alors que beaucoup d'amplis n'en acceptent qu'une, et
+     * chaque relance ajoutait une surveillance du Wi-Fi. Tout ce que ce greffon a ouvert est rendu.
+     */
+    @Override
+    protected void handleOnDestroy() {
+        // Oubliées avant d'être fermées : la boucle de lecture ne signale alors rien à un écran disparu
+        Socket[] open = sockets.values().toArray(new Socket[0]);
+        sockets.clear();
+        for (Socket s : open) { try { s.close(); } catch (Exception ignored) { } }
+        try { if (cm != null && wifiWatch != null) cm.unregisterNetworkCallback(wifiWatch); } catch (Exception ignored) { /* jamais enregistrée */ }
+        wifiWatch = null;
+        pool.shutdownNow();
+        writer.shutdownNow();
+        super.handleOnDestroy();
     }
 
     /** Android 16 : accès au réseau local en permission d'exécution ; inutile avant. */

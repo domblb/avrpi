@@ -16,15 +16,18 @@ const fakeRes = () => {
 };
 // In-memory stand-in for the Redis REST pipeline (only the commands the function uses).
 function withRedis(fn, { down = false } = {}) {
-  const db = { keys: {}, list: [], n: 0 }, realFetch = global.fetch;
+  const db = { keys: {}, list: [], n: 0, expire: {} }, realFetch = global.fetch;
   Object.assign(process.env, { KV_REST_API_URL: 'https://redis.test', KV_REST_API_TOKEN: 't', STATS_KEY: 'secret' });
   const run = ([cmd, ...a]) => {
     if (cmd === 'INCR') return { result: ++db.n };
     if (cmd === 'SET') { db.keys[a[0]] = a[1]; return { result: 'OK' }; }
     if (cmd === 'GET') return { result: db.keys[a[0]] ?? null };
     if (cmd === 'LPUSH') { db.list.unshift(a[1]); return { result: db.list.length }; }
-    if (cmd === 'LRANGE') return { result: db.list.slice(a[1], a[2] + 1) };
-    if (cmd === 'LTRIM') { db.list = db.list.slice(a[1], a[2] + 1); return { result: 'OK' }; }
+    const from = (i) => (i < 0 ? Math.max(0, db.list.length + i) : i), to = (i) => (i < 0 ? db.list.length + i : i) + 1;
+    if (cmd === 'LRANGE') return { result: db.list.slice(from(a[1]), to(a[2])) };
+    if (cmd === 'LTRIM') { db.list = db.list.slice(from(a[1]), to(a[2])); return { result: 'OK' }; }
+    if (cmd === 'LREM') { const i = db.list.lastIndexOf(a[2]); if (i >= 0) db.list.splice(i, 1); return { result: i >= 0 ? 1 : 0 }; }
+    if (cmd === 'EXPIRE') { db.expire[a[0]] = a[1]; return { result: 1 }; }
     return { result: 1 };
   };
   global.fetch = async (url, opt) => (down ? { ok: false } : { ok: true, json: async () => JSON.parse(opt.body).map(run) });
@@ -124,4 +127,15 @@ test('report: the author key also works in the Authorization header, which keeps
   assert.strictEqual(await read({ query: { key: ['secret', 'secret'] } }), 404, 'a repeated parameter is not a key, and does not crash');
   assert.strictEqual(await read({ query: { key: 'secre' } }), 404);
   assert.strictEqual(await read({ query: { key: 'secret' } }), 200, 'the link form keeps working (hourly import)');
+}));
+
+test('report: a list line (it carries the note) does not outlive the 180 days, even if the author never reads the list', () => withRedis(async (db) => {
+  // Old lines were only dropped when the author read the list: with no reading, a note stayed after its report was gone.
+  const line = (days, id) => JSON.stringify({ id, at: new Date(Date.now() - days * 86400000).toISOString(), kind: 'diagnostic', note: 'typed by a tester' });
+  db.list = [line(10, 'AAAA-AAAA'), line(179, 'BBBB-BBBB'), line(181, 'CCCC-CCCC'), line(300, 'DDDD-DDDD')];
+  const sent = await post(sample());
+  assert.strictEqual(sent.code, 200);
+  assert.deepStrictEqual(db.list.map((l) => JSON.parse(l).id), [sent.body.id, 'AAAA-AAAA', 'BBBB-BBBB']);
+  // And with no report at all for 180 days, the whole list goes
+  assert.strictEqual(db.expire.reports, 180 * 86400);
 }));

@@ -7,7 +7,8 @@
     "web": "node build-web.js",
     "sync": "node build-web.js && cap sync android",
     "debug": "node build-web.js && cap sync android && cd android && gradlew assembleDebug",
-    "release": "node build-web.js && cap sync android && cd android && gradlew assembleRelease"
+    "release": "node build-web.js && cap sync android && cd android && gradlew assembleRelease",
+    "play": "node build-web.js --play && cap sync android && cd android && gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

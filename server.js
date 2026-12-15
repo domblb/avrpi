@@ -18,7 +18,8 @@ const MIME = {
 };
 
 function loadConfig(file = CONFIG) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; } }
-function saveConfig(c, file = CONFIG) { try { fs.writeFileSync(file, JSON.stringify(c, null, 2)); } catch { /* lecture seule : tolérable */ } }
+// Retourne false si le fichier ne peut pas être écrit (dossier en lecture seule, disque plein)
+function saveConfig(c, file = CONFIG) { try { fs.writeFileSync(file, JSON.stringify(c, null, 2)); return true; } catch { return false; } }
 
 async function nodeDemo(profile) {
   const fake = startFake({ tcpPort: 0, httpPort: 0, ssdp: false, demo: true, profile });
@@ -27,11 +28,22 @@ async function nodeDemo(profile) {
 }
 
 function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose, wakeFn = wake, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
+  // Fichier impossible à écrire : le réglage était accepté puis oublié aussitôt, la configuration étant relue du fichier à
+  // chaque usage (une limite de volume ne s'appliquait donc jamais). Il est alors gardé en mémoire jusqu'à l'arrêt du
+  // serveur, et le problème est écrit une fois par fichier dans la console.
+  const kept = {}, warned = new Set();
+  const keep = (key, file, value, saved) => {
+    if (saved) { delete kept[key]; return; }
+    kept[key] = value;
+    if (warned.has(file)) return;
+    warned.add(file);
+    console.error(`AVRpi: cannot write ${file}. Settings are kept until the server stops, then lost.`);
+  };
   const engine = createEngine({
     avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
     store: {
-      getConfig: () => loadConfig(configFile), saveConfig: (c) => saveConfig(c, configFile),
-      loadPresets: () => presets.load(presetsFile), savePresets: (l) => presets.save(l, presetsFile),
+      getConfig: () => kept.config || loadConfig(configFile), saveConfig: (c) => keep('config', configFile, c, saveConfig(c, configFile)),
+      loadPresets: () => kept.presets || presets.load(presetsFile), savePresets: (l) => keep('presets', presetsFile, l, presets.save(l, presetsFile)),
     },
   });
   const clients = new Set();
@@ -73,9 +85,12 @@ function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = ide
       if (req.method === 'GET') {
         const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
         const file = path.join(PUBLIC, rel);
-        if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file)) { res.writeHead(404); return res.end('Not found'); }
+        // Un fichier, pas un dossier : « /.// » désignait le dossier des pages, dont la lecture échouait après coup et
+        // arrêtait tout le serveur
+        const isFile = file.startsWith(PUBLIC + path.sep) && fs.statSync(file, { throwIfNoEntry: false })?.isFile();
+        if (!isFile) { res.writeHead(404); return res.end('Not found'); }
         res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-        return fs.createReadStream(file).pipe(res);
+        return fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
       }
       res.writeHead(404); res.end();
     } catch (e) {

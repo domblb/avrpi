@@ -248,7 +248,7 @@ const App = {
     const cur = this.views[this.current];
     if (s && cur?.available && !cur.available(s) && this.views.home && this.current !== 'home') this.show('home');
     const p = $('#topPower'), m = $('#topMute');
-    p.classList.toggle('on', !!s?.power); m.classList.toggle('on', !!s?.mute);
+    p.classList.toggle('on', !!s?.power); m.classList.toggle('on', !!s?.mute); m.setAttribute('aria-pressed', String(!!s?.mute));
     p.disabled = m.disabled = !on;
     $('#navHost').textContent = this.host ? `${this.host}` : '';
   },
@@ -273,21 +273,27 @@ function connectSSE() {
   es.addEventListener('init', (e) => {
     const d = JSON.parse(e.data);
     Object.assign(App.meta, { inputs: d.inputs, modes: d.modes, modeRules: d.modeRules, mediaSources: d.mediaSources || {}, params: d.params, channels: d.channels, inputChannels: d.inputChannels, channelNames: d.channelNames, eqBands: d.eqBands, eqRange: d.eqRange, maxVolume: d.maxVolume, zoneMaxVolume: d.zoneMaxVolume ?? 81, volumeScale: d.volumeScale, zoneScale: d.zoneScale, commandDelay: d.commandDelay, presets: d.presets, videoHelp: d.videoHelp, glossary: d.glossary, queries: d.queries || [], fullQueries: d.fullQueries || [] });
-    App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.demoProfiles = d.demoProfiles || App.demoProfiles; App.state = d.state;
+    App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.demoProfiles = d.demoProfiles || App.demoProfiles; App.state = d.state; App.reading = !!d.reading;
     App.emit('meta'); App.emit('status', d); App.render();
   });
   es.addEventListener('state', (e) => onState(JSON.parse(e.data)));
-  es.addEventListener('status', (e) => { const d = JSON.parse(e.data); App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.emit('status', d); App.render(); });
+  // App.reading : le moteur lit encore l'ampli (zones pas toutes annoncées). Vrai dès que la liaison s'établit, jusqu'au
+  // « sync » qui dit qu'il ne reste rien à demander ; les touches de volume du téléphone en tiennent compte.
+  es.addEventListener('status', (e) => { const d = JSON.parse(e.data); App.reading = d.status === 'connected' && (App.status !== 'connected' || !!App.reading); App.status = d.status; App.host = d.host; App.port = d.port; App.demo = !!d.demo; App.demoProfile = d.demoProfile; App.emit('status', d); App.render(); });
   es.addEventListener('progress', (e) => App.emit('progress', JSON.parse(e.data)));
   es.addEventListener('discovering', (e) => App.emit('discovering', JSON.parse(e.data)));
-  es.addEventListener('sync', (e) => App.emit('sync', JSON.parse(e.data)));
+  es.addEventListener('sync', (e) => { const p = JSON.parse(e.data); App.reading = !!p.total && p.remaining > 0; App.emit('sync', p); });
   es.addEventListener('presets', (e) => { App.meta.presets = JSON.parse(e.data); App.emit('presets'); App.render(); });
   es.addEventListener('config', (e) => { Object.assign(App.meta, JSON.parse(e.data)); App.emit('config'); App.render(); });
   es.addEventListener('log', (e) => App.emit('log', JSON.parse(e.data)));
   // Ampli retrouvé par sa MAC à une nouvelle adresse IP : l'appli s'y est reconnectée seule
   es.addEventListener('relocated', (e) => { const d = JSON.parse(e.data); App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.to}`); });
+  // Réglage refusé plus tôt et cette fois accepté : noté avec l'état de l'ampli, à côté du refus (voir diag.js)
+  es.addEventListener('accepted', (e) => App.emit('accepted', JSON.parse(e.data)));
   es.addEventListener('rejected', (e) => {
     const r = JSON.parse(e.data);
+    // Gardé avec l'état de l'ampli à ce moment, pour le rapport (voir diag.js)
+    App.emit('rejected', r);
     // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 ») : retenu pour ce modèle, il disparaît de la liste
     const mode = /^(\d{4})SR$/.exec(r.cmd)?.[1];
     if (mode && r.code === 'E06' && App.state?.model) {
@@ -298,6 +304,8 @@ function connectSSE() {
       App.render();
       return;
     }
+    // Tonalité de la zone 2 refusée pour l'instant : dit sous le réglage (carte de la zone), pas au journal
+    if (Zones.toneRefused(r)) { App.z2ToneRefused = Zones.toneSnapshot(App.state); App.render(); return; }
     const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
     if (def) (App.rejected ||= {})[code2] = Date.now();
     const what = Diag.rejectedWhat(r, App.meta);
@@ -337,26 +345,52 @@ function grabOnly(el, hit) {
 // ailleurs sur la piste le ferait sauter d'un coup à cet endroit, jusqu'au maximum ; le clavier reste libre.
 // Renvoie une fonction à appeler dans « input » : true si le geste est parti hors du bouton (valeur remise, rien à envoyer).
 function grabThumb(input) {
-  let before = null, off = false;
+  let before = null, off = false, downX = 0, moved = false, moves = 0, held = 0, owner;
   input.addEventListener('pointerdown', (e) => {
+    if (before !== null && e.isPrimary === false) return;   // second doigt pendant un geste : la garde du premier reste
     const r = input.getBoundingClientRect(), min = +input.min || 0, max = +input.max || 100;
     const frac = max > min ? (+input.value - min) / (max - min) : 0;
-    before = input.value; off = Math.abs(e.clientX - (r.left + 10 + frac * (r.width - 20))) > 28;   // bouton de 20 px
+    owner = e.pointerId; before = input.value; downX = e.clientX; moved = false; moves = 0; held = 0;
+    off = Math.abs(e.clientX - (r.left + 10 + frac * (r.width - 20))) > 28;   // bouton de 20 px
   });
-  const end = () => { off = false; before = null; };
+  // Doigt posé près du bouton sans glisser : le navigateur amène quand même le bouton sous le doigt (relevé dans Chrome :
+  // « input » dès l'appui, 1,5 dB sur un niveau d'enceinte pour 15 px d'écart). Rien n'est pris tant que le doigt n'a
+  // pas glissé de quelques pixels (un doigt qui tremble sur place change plusieurs fois la valeur d'un curseur à pas
+  // fins). Navigateur qui ne signalerait aucun mouvement : le troisième changement du même geste passe, le curseur ne
+  // reste jamais bloqué.
+  input.addEventListener('pointermove', (e) => { if (before === null || e.pointerId !== owner) return; moves++; if (Math.abs(e.clientX - downX) > 6) moved = true; });
+  const end = (e) => { if (e && e.pointerId !== owner) return; off = false; before = null; };
   input.addEventListener('pointerup', end); input.addEventListener('pointercancel', end);
-  return () => { if (!off) return false; input.value = before; return true; };
+  return () => {
+    if (before === null) return false;   // clavier : aucun appui en cours
+    if (!off && (moved || (!moves && ++held >= 3))) return false;
+    input.value = before; return true;
+  };
 }
 // Un appui = une commande ; maintenu, la commande se répète (volume, flèches de la télécommande).
 // Un lecteur d'écran (TalkBack) n'envoie qu'un « clic », sans doigt posé : il vaut un appui. Le clic qui suit un vrai
 // appui, au doigt ou au clavier, est ignoré : la commande partirait deux fois.
+// Une seule répétition à la fois : un second doigt posé sur le bouton reprend celle du premier (deux minuteries, dont
+// une que plus rien n'arrêtait, montaient le volume doigts levés). Et elle ne tourne jamais sans doigt dessus : elle
+// s'arrête d'elle-même si le bouton n'est plus affiché, si l'appli passe en arrière-plan ou si la fenêtre perd le focus,
+// cas où le relâchement n'arrive pas toujours jusqu'au bouton. L'arrêt est définitif : l'appli revenue au premier plan
+// avant la répétition suivante ne la reprend pas. Au doigt, le navigateur garde le bouton « tenu » quand le doigt glisse
+// à côté (aucun « pointerleave ») : le doigt sorti du bouton arrête donc lui aussi la répétition.
+const heldRepeats = new Set();   // arrêts des répétitions en cours
+const haltRepeats = () => { for (const f of [...heldRepeats]) f(); };
+window.addEventListener('blur', haltRepeats);
+document.addEventListener('visibilitychange', () => { if (document.hidden) haltRepeats(); });
 function holdRepeat(btn, name) {
   let t1, t2, handled = 0;
   const mark = () => { handled = Date.now(); };
-  const stop = () => { clearTimeout(t1); clearInterval(t2); mark(); };
+  const halt = () => { clearTimeout(t1); clearInterval(t2); heldRepeats.delete(halt); };
+  const outside = (e) => { const r = btn.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.left + r.width || e.clientY < r.top || e.clientY > r.top + r.height; };
+  const stop = () => { halt(); mark(); };
   const isKey = (e) => e.key === 'Enter' || e.key === ' ';
-  btn.addEventListener('pointerdown', (e) => { if (e.button) return; mark(); App.cmd(name); t1 = setTimeout(() => { t2 = setInterval(() => App.cmd(name), 160); }, 450); });
+  const again = () => { if (document.hidden || !btn.getClientRects().length) halt(); else App.cmd(name); };
+  btn.addEventListener('pointerdown', (e) => { if (e.button) return; stop(); App.cmd(name); heldRepeats.add(halt); t1 = setTimeout(() => { t2 = setInterval(again, 160); }, 450); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, stop);
+  btn.addEventListener('pointermove', (e) => { if (heldRepeats.has(halt) && outside(e)) stop(); });
   btn.addEventListener('keydown', (e) => { if (isKey(e)) { e.preventDefault(); mark(); App.cmd(name); } });
   btn.addEventListener('keyup', (e) => { if (isKey(e)) mark(); });
   btn.addEventListener('click', () => { if (Date.now() - handled > 400) App.cmd(name); });
@@ -412,11 +446,14 @@ function confirmDialog(title, text) {
     const d = $('#dlg');
     d.innerHTML = '';
     const done = (v) => { d.onclose = null; d.close(); resolve(v); };
-    d.append(h('h3', { text: title }), h('p', { class: 'muted', text: text }),
+    // Plusieurs phrases : un paragraphe chacune (la traduction se fait par paragraphe entier)
+    d.append(h('h3', { text: title }), ...[].concat(text).map((x) => h('p', { class: 'muted', text: x })),
       h('div', { class: 'actions' },
         h('button', { class: 'btn', text: 'Annuler', onclick: () => done(false) }),
         h('button', { class: 'btn primary', text: 'Confirmer', onclick: () => done(true) })));
-    d.onclose = () => resolve(false);
+    // « close » arrive en différé : celui d'une fenêtre fermée juste avant (bouton « Restaurer » de la sauvegarde) tombait
+    // ici et répondait « non » avant tout clic. Seule une fermeture de cette fenêtre-ci compte.
+    d.onclose = () => { if (!d.open) resolve(false); };
     d.showModal();
   });
 }
@@ -509,6 +546,8 @@ const _origSet = App.set, _origCmd = App.cmd;
 // Seule la dernière écriture d'un réglage est jugée : une écriture plus récente du même réglage (autre option tapée
 // aussitôt, curseur qu'on déplace) rend la comparaison fausse. Elle faisait croire à un refus, masquait des options
 // valides pour le modèle et annulait le choix de l'utilisateur.
+// Délai au bout duquel une écriture est jugée. Ampli lent : la consigne puis sa relecture attendent chacune un délai.
+App.echoWait = function echoWait() { return Math.max(1800, 3 * (this.meta.commandDelay || 0) + 600); };
 App.set = function set(code, value, confirm) {
   this.markWrite();
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
@@ -529,7 +568,7 @@ App.set = function set(code, value, confirm) {
           : `« ${def.label} » refusé par l'ampli : indisponible avec la source ou le mode d'écoute actuels`, advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: `${code} ${value} → ${now}` });
         this.render();
       }
-    }, Math.max(1800, 3 * (this.meta.commandDelay || 0) + 600));   // ampli lent : la consigne puis sa relecture attendent chacune un délai
+    }, this.echoWait());
   }
   return r;
 };
@@ -546,7 +585,16 @@ App.markUnsupported = function markUnsupported(code, v) {
 App.cmd = function cmd(name, arg) {
   // Pas « + » déjà au plafond : le moteur le refuserait, on ne l'envoie pas (pas d'erreur à chaque répétition du bouton)
   if (Zones.stepBlocked(name, this.state, this.meta)) { this.toast('Limite de sécurité atteinte'); return Promise.resolve(); }
-  this.markWrite(); return _origCmd.call(this, name, arg);
+  // Pas écarté par le moteur pour la même raison (taille du pas pas encore lue, un cran sous la limite) : même message
+  this.markWrite(); return _origCmd.call(this, name, arg).then((r) => { if (r?.limit) this.toast('Limite de sécurité atteinte'); return r; });
+};
+// Touche de volume du téléphone (APK) : zone pilotée au choix (Réglages), principale par défaut ; zone choisie éteinte =
+// rien n'est envoyé. Tout passe par le moteur.
+App.volumeKey = function volumeKey(dir) {
+  if (this.status !== 'connected' || !this.state) return;
+  const r = Zones.keyCommand(this.state, store.get('volumeKeysZone', 'main'), dir, this.reading);
+  if (r.wait) return;   // zone choisie pas encore annoncée, lecture de l'ampli en cours : rien n'est envoyé
+  if (r.off) this.toast(`${Zones.def(r.off).title} est éteinte`); else this.cmd(r.cmd);
 };
 // Échelle de volume des zones secondaires (propre au modèle, réglable dans Compatibilité)
 App.zoneText = function zoneText(v) { return Zones.text(v, this.meta); };

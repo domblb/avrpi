@@ -1,6 +1,10 @@
 'use strict';
 // Journal des erreurs (icône ⚠ de l'en-tête), rapport de diagnostic envoyé à l'auteur, carte « À propos ».
 const NATIVE = () => window.PIONEER_NATIVE?.native ? window.PIONEER_NATIVE : null;
+// Mises à jour hors boutique (update-apk.js) : module absent de la version Google Play, qui ne se met à jour que par
+// la boutique. Plateforme annoncée au site et dans les rapports : « play » pour cette version-là.
+const APK = typeof ApkUpdate !== 'undefined' ? ApkUpdate : null;
+const PLATFORM = () => (!NATIVE() ? 'web' : APK ? 'android' : 'play');
 
 /* --- trace des trames échangées, pour le rapport --- */
 App.trace = Diag.createTrace();
@@ -53,9 +57,11 @@ function journalDialog() {
 /* --- rapport de diagnostic --- */
 function reportInput(note = '', probe = false, network = null) {
   return {
-    app: APP_INFO, platform: NATIVE() ? 'android' : 'web', state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
+    app: APP_INFO, platform: PLATFORM(), state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
     config: { commandDelay: App.meta.commandDelay, volumeScale: App.meta.volumeScale, maxVolume: App.meta.maxVolume, lang: I18N.lang, userAgent: navigator.userAgent },
     caps: App.caps(), unsupported: store.get(`unsup:${App.state?.model || ''}`, {}),
+    // Réglages refusés par cet ampli, avec son état à ce moment (voir noteRefused)
+    refused: App.demo ? [] : store.get(`refusals:${App.state?.model || ''}`, []),
     journal: App.journal.list(), trace: App.trace.lines(), network, note, probe,
     // Découverte guidée faite pendant cette session sur ce modèle : jointe à tout rapport envoyé ensuite
     guided: App.lastGuided && App.lastGuided.model === App.state?.model ? App.lastGuided.result : null,
@@ -122,6 +128,19 @@ function reportDialog() {
   const probe = h('input', { type: 'checkbox', checked: connected, disabled: !connected });
   const status = h('p', { class: 'muted msg' });
   const preview = h('pre', { class: 'report-pre', hidden: true });
+  // Aperçu : le rapport tel qu'il partirait maintenant (mêmes arguments que l'envoi), refait quand la note ou la case
+  // changent, puis remplacé par le rapport réellement préparé. Tant que le diagnostic complet, coché, n'est pas fait,
+  // une note dit ce qu'il ajoutera : l'aperçu montrait un rapport sans lui, et c'en était un autre qui partait.
+  const previewNote = h('p', { class: 'muted', style: 'font-size:12px', hidden: true,
+    text: App.demo ? "Le diagnostic complet y ajoutera les réglages relus sur l'ampli." : "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau." });
+  let previewOpen = false, prepared = null;   // prepared : le rapport réellement préparé, montré (même aperçu ouvert après coup) tant que la note et la case n'ont pas changé
+  const showPreview = () => {
+    if (!previewOpen) return;
+    preview.textContent = JSON.stringify(prepared || collectReport(note.value.trim(), scanned, network), null, 1); preview.hidden = false;
+    previewNote.hidden = !(probe.checked && !scanned && App.status === 'connected');
+  };
+  note.addEventListener('input', () => { prepared = null; showPreview(); });
+  probe.addEventListener('change', () => { prepared = null; showPreview(); });
   const busy = (on) => $$('button', d).forEach((b) => { b.disabled = on; });
   // En veille, l'ampli refuse presque toutes les questions : le diagnostic complet ne dirait rien
   const standby = h('p', { class: 'muted msg err', hidden: !(connected && App.state?.power === false) },
@@ -151,6 +170,7 @@ function reportDialog() {
       if (probe.checked && App.status === 'connected') scanned = true;
       status.textContent = 'Préparation du rapport…';
       const report = collectReport(note.value.trim(), scanned, network);
+      prepared = report; showPreview();
       // Envoi direct ; aussi avant un ticket, pour qu'il porte le code du rapport, sauf si un envoi a déjà réussi
       // (jamais en démo : le rapport d'un ampli simulé n'intéresse pas l'auteur)
       let id = null, queued = false;
@@ -187,8 +207,8 @@ function reportDialog() {
     note,
     h('label', { class: 'check' }, probe, h('span', {}, 'Diagnostic complet', h('small', { class: 'muted', style: 'display:block', text: "Relit tous les réglages de l'ampli (environ 30 s, rien n'est modifié). Recommandé pour un modèle mal reconnu." }))),
     standby, status, code, reopen,
-    h('details', { ontoggle: (e) => { if (e.target.open) { preview.textContent = JSON.stringify(collectReport(note.value.trim(), false), null, 1); preview.hidden = false; } } },
-      h('summary', { class: 'muted', style: 'cursor:pointer;font-size:13px', text: 'Voir le contenu du rapport' }), preview),
+    h('details', { ontoggle: (e) => { previewOpen = !!e.target.open; showPreview(); } },
+      h('summary', { class: 'muted', style: 'cursor:pointer;font-size:13px', text: 'Voir le contenu du rapport' }), previewNote, preview),
     h('div', { class: 'actions', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() }),
       h('button', { class: 'btn', type: 'button', text: NATIVE() ? 'Partager autrement' : 'Télécharger le fichier', onclick: () => go('share') }),
@@ -208,19 +228,17 @@ const cmpVersion = Diag.cmpVersion;
 async function checkUpdate(out) {
   out.textContent = 'Recherche…';
   try {
-    const r = await fetch(`https://api.github.com/repos/${APP_INFO.repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const rel = await r.json();
+    const rel = await APK.fetchLatest(APP_INFO.repo);
     out.innerHTML = '';
     if (cmpVersion(rel.tag_name, APP_INFO.version) <= 0) { out.textContent = `Tu as la dernière version (${APP_INFO.version}).`; return; }
-    const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+    const o = APK.fromRelease(rel, { native: !!NATIVE() });
     out.append(h('span', { text: `Nouvelle version disponible : ${rel.tag_name.replace(/^v/, '')}` }), ' ',
-      h('button', { class: 'btn small primary', type: 'button', text: NATIVE() && apk ? 'Télécharger l\'APK' : 'Voir la version', onclick: () => openExternal(NATIVE() && apk ? apk.browser_download_url : rel.html_url) }));
+      h('button', { class: 'btn small primary', type: 'button', text: o.label, onclick: () => openExternal(o.url) }));
   } catch { out.textContent = "Pas de réponse pour l'instant. Réessaie plus tard."; }
 }
 // Bandeau « nouvelle version » : la dernière version est lue sur le site avec le lien de soutien (une seule requête au
 // lancement). « Ignorer » masque le bandeau pour cette version seulement ; la suivante sera de nouveau annoncée.
-// latest.url (facultatif) : où mettre à jour, par exemple la fiche Google Play le jour où l'appli y sera ; sans lui, l'APK
+// latest.url (facultatif) : où mettre à jour, par exemple la fiche Google Play ; sans lui, l'APK (sauf version Google Play)
 // de la version sur GitHub.
 // Ce que le site a annoncé (mise à jour, test fermé) : updateBanners (boot.js) décide de l'affichage avec le reste,
 // un seul conseil à la fois (Diag.banners), et le réévalue à chaque changement d'état (démo lancée plus tard…).
@@ -228,12 +246,12 @@ let updateOffered = null, playTestUrl = null;
 const refreshBanners = () => { if (typeof updateBanners === 'function') updateBanners(); };
 const bannerWants = () => ({
   update: !!updateOffered,
-  // Pas au tout premier lancement : on laisse d'abord découvrir l'appli
-  playTest: !!playTestUrl && !!NATIVE() && !App.demo && !FIRST_RUN && store.get('playTestHidden', null) !== playTestUrl,
+  // Pas au tout premier lancement : on laisse d'abord découvrir l'appli. Jamais dans la version Google Play : elle en vient
+  playTest: !!playTestUrl && !!NATIVE() && !!APK && !App.demo && !FIRST_RUN && store.get('playTestHidden', null) !== playTestUrl,
 });
 function offerUpdate(latest) {
   if (!document.getElementById('updateBanner')) return;
-  const o = updateOffered = Diag.updateOffer(latest, { current: APP_INFO.version, native: !!NATIVE(), repo: APP_INFO.repo, hidden: store.get('updateHidden', null) });
+  const o = updateOffered = Diag.updateOffer(latest, { current: APP_INFO.version, native: !!NATIVE(), repo: APP_INFO.repo, hidden: store.get('updateHidden', null), apk: APK });
   if (o) {
     document.getElementById('updateText').textContent = `Nouvelle version disponible : ${o.version}`;
     const get = document.getElementById('updateGet');
@@ -265,14 +283,14 @@ function AboutCard() {
   const showSupport = (s) => {
     const ok = !!Diag.trustedLink(s?.url, 'support');
     supportBtn.hidden = !ok;
-    if (ok) supportBtn.innerHTML = `${icon('heart')}<span>${s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet'}</span>`;
+    // Le nom vient du site : il est posé comme du texte, jamais interprété comme du HTML
+    if (ok) { supportBtn.innerHTML = icon('heart'); supportBtn.append(h('span', { text: s.name ? `Soutenir sur ${s.name}` : 'Soutenir le projet' })); }
   };
   showSupport(store.get('supportLink', null));
   // Site injoignable : aucun message ; la dernière version est demandée à GitHub, et le site de nouveau quelques heures après
   const SITE_RETRY_MS = 3 * 3600e3;
-  const latestFromGithub = () => fetch(`https://api.github.com/repos/${APP_INFO.repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
-    .then((r) => (r.ok ? r.json() : null)).then((rel) => { const l = Diag.latestFromRelease(rel); if (l) offerUpdate(l); }).catch(() => {});
-  const contactSite = () => Diag.launchPing(store, FIRST_RUN, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${NATIVE() ? 'android' : 'web'}${q}`, { cache: 'no-cache' })).then((r) => r.json()).then(({ support, latest, confirmed, playTest, check }) => {
+  const latestFromGithub = () => { if (APK) APK.fetchLatest(APP_INFO.repo).then((rel) => { const l = APK.latestFromRelease(rel); if (l) offerUpdate(l); }).catch(() => {}); };
+  const contactSite = () => Diag.launchPing(store, FIRST_RUN, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' })).then((r) => r.json()).then(({ support, latest, confirmed, playTest, check }) => {
     // Consigne de vérification de compatibilité (voir maybeCheck)
     // Site sans consigne (ancienne version du site) : vérification complète par défaut ; « check: null » l'arrête
     store.set('checkInstr', check === undefined ? { version: 1, ask: true, queries: [] } : Diag.checkInstruction(check));
@@ -287,10 +305,11 @@ function AboutCard() {
   return h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'À propos' }), h('span', { class: 'badge', text: `v${APP_INFO.version}` })),
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
-      h('button', { class: 'btn', type: 'button', text: 'Rechercher une mise à jour', onclick: () => checkUpdate(upd) }),
-      h('button', { class: 'btn', type: 'button', text: 'Code source et versions', onclick: () => openExternal(`${repoUrl}/releases`) }),
+      APK ? h('button', { class: 'btn', type: 'button', text: 'Rechercher une mise à jour', onclick: () => checkUpdate(upd) }) : null,
+      h('button', { class: 'btn', type: 'button', text: 'Code source et versions', onclick: () => openExternal(APK ? `${repoUrl}/releases` : repoUrl) }),
+      h('button', { class: 'btn', type: 'button', text: 'Politique de confidentialité', onclick: () => openExternal(APP_INFO.privacy) }),
       supportBtn),
-    upd,
+    APK ? upd : null,
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn', type: 'button', text: 'Journal des erreurs', onclick: () => journalDialog() }),
       h('button', { class: 'btn', type: 'button', html: `${icon('mail')}<span>Envoyer un rapport</span>`, onclick: () => reportDialog() })),
@@ -300,7 +319,7 @@ function AboutCard() {
       h('button', { class: 'btn', type: 'button', text: 'Mon ampli fonctionne', onclick: () => worksDialog() })),
     (() => {
       const cb = h('input', { type: 'checkbox', checked: store.get('checkConsent', null) === true, 'aria-label': 'Envoyer automatiquement les vérifications de compatibilité', onchange: () => store.set('checkConsent', cb.checked) });
-      return h('div', { class: 'param' }, h('div', {}, 'Envoyer automatiquement les vérifications de compatibilité', h('small', { text: "Après une mise à jour, l'appli vérifie les commandes de lecture de ton ampli, sans rien y modifier, et envoie le résultat à l'auteur." })), h('label', { class: 'switch' }, cb, h('i')));
+      return h('label', { class: 'param' }, h('div', {}, 'Envoyer automatiquement les vérifications de compatibilité', h('small', { text: "Après une mise à jour, l'appli vérifie les commandes de lecture de ton ampli, sans rien y modifier, et envoie le résultat à l'auteur." })), h('span', { class: 'switch' }, cb, h('i')));
     })());
 }
 // « Mon ampli fonctionne » : envoie la fiche de l'ampli (modèle, fonctions détectées), sans trace ni adresse.
@@ -329,6 +348,17 @@ function worksDialog() {
 window.journalDialog = journalDialog;
 window.reportDialog = reportDialog;
 
+/* --- commandes refusées --- */
+// Gardées par modèle avec l'état de l'ampli à ce moment, et l'état dans lequel le même réglage a ensuite été accepté :
+// jointes à chaque rapport (Diag.noteRefusal). Rien en démonstration.
+function noteRefused(note, r) {
+  const model = App.state?.model;
+  if (App.demo || !model) return;
+  store.set(`refusals:${model}`, note(store.get(`refusals:${model}`, []), r, App.state));
+}
+App.on('rejected', (r) => noteRefused(Diag.noteRefusal, r));
+App.on('accepted', (r) => noteRefused(Diag.noteAccepted, r));
+
 /* --- vérification de compatibilité --- */
 // Après une mise à jour, ou quand le site publie une nouvelle consigne, une fois l'ampli connecté, allumé et sa lecture
 // initiale finie : toutes les questions de lecture la première fois, ensuite seulement la différence (nouvelles questions
@@ -343,22 +373,23 @@ const checkRunner = Diag.createCheckRunner({ store,
   onFinish: finishCheck,
 });
 async function finishCheck(r) {
-  store.set(`check:${r.model}`, Diag.checkRecord(store.get(`check:${r.model}`, null), { instr: { version: r.version }, app: APP_INFO.version, asked: r.asked, failed: r.failed }));
-  const res = await outbox.submit(Diag.buildReport({ ...reportInput('', true), check: { version: r.version, mode: r.mode, asked: r.asked.length, failed: r.failed } }));
+  store.set(`check:${r.model}`, Diag.checkRecord(store.get(`check:${r.model}`, null), { instr: { version: r.version }, app: APP_INFO.version, asked: r.asked, failed: r.failed, targeted: r.targeted }));
+  const res = await outbox.submit(Diag.buildReport({ ...reportInput('', true), check: { version: r.version, mode: r.mode, asked: r.asked.length, failed: r.failed, targeted: r.targeted } }));
   App.toast(res.id ? 'Vérification de compatibilité terminée et envoyée. Merci !' : res.queued ? 'Vérification de compatibilité terminée. Le résultat sera envoyé automatiquement plus tard.' : 'Vérification de compatibilité terminée.');
 }
 // Sans nouvelles du site : dernière consigne connue, sinon une vérification complète par défaut
 const checkInstrNow = () => Diag.checkInstruction(store.get('checkInstr', null)) || (store.get('checkInstr', undefined) === undefined ? Diag.checkInstruction({ version: 1, ask: true }) : null);
 function startCheck(model, plan, instr) {
-  const queue = plan.mode === 'full' ? [...(App.meta.fullQueries || []), ...instr.queries] : plan.queries;
-  if (queue.length) checkRunner.start({ model, version: instr.version, mode: plan.mode, queue });
+  // Première vérification : toutes les questions, plus celles que le site adresse à ce modèle (plan.queries)
+  const queue = plan.mode === 'full' ? [...(App.meta.fullQueries || []), ...instr.queries, ...plan.queries] : plan.queries;
+  if (queue.length) checkRunner.start({ model, version: instr.version, mode: plan.mode, queue, targeted: plan.targeted });
 }
 // « Vérifier maintenant » (fiche de l'ampli) : la différence s'il y en a une, sinon tout
 function checkNow() {
   const model = App.state?.model;
   if (!model) return;
   const instr = checkInstrNow() || Diag.checkInstruction({ version: 1, ask: true });
-  const plan = Diag.checkPlan({ ...instr, ask: true }, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [] });
+  const plan = Diag.checkPlan({ ...instr, ask: true }, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [], model });
   startCheck(model, plan.mode === 'none' ? { mode: 'full', queries: [] } : plan, instr);
 }
 let checkAsked = false;
@@ -380,9 +411,10 @@ function maybeCheck() {
   if (run) { if (run.model === model) checkRunner.resume({ auto: true }); return; }
   if (checkAsked) return;
   const instr = checkInstrNow();
-  const plan = Diag.checkPlan(instr, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [] });
+  const plan = Diag.checkPlan(instr, store.get(`check:${model}`, null), { app: APP_INFO.version, appQueries: App.meta.fullQueries || [], model });
   if (plan.mode === 'none') { checkAsked = true; return; }
-  const askedKey = `checkAsked:${model}:${instr.version}:${APP_INFO.version}`;
+  // Questions propres à ce modèle : proposées même à qui a déjà répondu « Plus tard » pour cette version
+  const askedKey = `checkAsked:${model}:${instr.version}:${APP_INFO.version}${plan.targeted ? `:t${plan.targeted}` : ''}`;
   const how = Diag.checkPrompt({ asked: !!store.get(askedKey, false), consent: store.get('checkConsent', null) });
   if (!how) { checkAsked = true; return; }
   if (how === 'auto') { checkAsked = true; startCheck(model, plan, instr); return; }
@@ -436,7 +468,8 @@ function ampDialog() {
   ampRefresh = () => { if (d.open && d.dataset.sheet === 'amp') fill(); };
   fill();
   d.append(body, h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', text: 'Fermer', onclick: () => d.close() })));
-  d.onclose = () => { ampRefresh = null; readUi = null; delete d.dataset.sheet; };
+  // « close » en retard d'une fenêtre fermée juste avant (accord à la vérification) : la fiche, rouverte, reste branchée
+  d.onclose = () => { if (d.open) return; ampRefresh = null; readUi = null; delete d.dataset.sheet; };
   if (!d.open) d.showModal();
 }
 function ampSheet(d, idea) {
