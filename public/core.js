@@ -588,6 +588,15 @@ App.cmd = function cmd(name, arg) {
   // Pas écarté par le moteur pour la même raison (taille du pas pas encore lue, un cran sous la limite) : même message
   this.markWrite(); return _origCmd.call(this, name, arg).then((r) => { if (r?.limit) this.toast('Limite de sécurité atteinte'); return r; });
 };
+// Graves ou aigus réglés tonalité contournée (« TO0 ») : l'ampli les refuse (« NOT AVAILABLE », relevé sur un SC-LX56).
+// La tonalité est d'abord activée, comme sur la courbe ; une seule fois tant que l'ampli n'a pas dit qu'elle l'est.
+// Rend une promesse : la valeur part après la mise en marche de la tonalité, dans cet ordre.
+App.toneFirst = function toneFirst() {
+  if (this.state?.tone !== false) return Promise.resolve();
+  if (Date.now() - (this.toneAskedAt || 0) < 2000) return this.toneAsking || Promise.resolve();
+  this.toneAskedAt = Date.now();
+  return (this.toneAsking = this.cmd('toneOn'));
+};
 // Touche de volume du téléphone (APK) : zone pilotée au choix (Réglages), principale par défaut ; zone choisie éteinte =
 // rien n'est envoyé. Tout passe par le moteur.
 App.volumeKey = function volumeKey(dir) {

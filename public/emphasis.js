@@ -47,7 +47,7 @@ function EmphasisCard() {
     const r = h('input', { type: 'range', min: -6, max: 6, step: 1, value: 0, 'aria-label': 'Graves', style: 'flex:1;min-width:110px' });
     const val = h('b', { class: 'mono', style: 'min-width:64px;text-align:right' });
     let drag = false;
-    const send = throttle((v) => App.cmd('bassSet', v), 140);
+    const send = throttle((v) => App.toneFirst().then(() => App.cmd('bassSet', v)), 140);
     r.addEventListener('input', () => { drag = true; rangeFill(r); val.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
     r.addEventListener('change', () => { drag = false; });
     const el = h('div', { class: 'param' }, h('div', {}, 'Graves (tonalité)', h('small', { text: 'Nécessite la tonalité activée (indisponible en mode Direct)' })),

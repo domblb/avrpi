@@ -104,7 +104,7 @@
   const toneSw = h('input', { type: 'checkbox', 'aria-label': 'Tonalité', onchange: () => App.cmd(toneSw.checked ? 'toneOn' : 'toneOff') });
   const mkTone = (label, name) => {
     const r = h('input', { type: 'range', min: -6, max: 6, step: 1, value: 0, 'aria-label': label }); const v = h('b', { text: '—' });
-    let drag = false; const send = throttle((n) => App.cmd(name, n), 120);
+    let drag = false; const send = throttle((n) => App.toneFirst().then(() => App.cmd(name, n)), 120);
     r.addEventListener('input', () => { drag = true; rangeFill(r); v.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
     r.addEventListener('change', () => { drag = false; });
     return { row: h('div', { class: 'stack' }, h('div', { class: 'row between' }, label, v), r), set(x) { if (drag || x == null) return; r.value = x; rangeFill(r); v.textContent = `${x > 0 ? '+' : ''}${x} dB`; } };
