@@ -3,7 +3,7 @@
 A full remote control for Pioneer VSX / SC network receivers (tested on the VSX-921 and VSX-1021), replacing iControlAV2 and iControlAV5.
 Android app, plus a web version with no dependencies: Node.js 18 or later is all it needs.
 
-> **Unofficial** app, not affiliated with Pioneer or Onkyo. Website: https://avrpi.vercel.app
+> **Unofficial** app, not affiliated with Pioneer, Onkyo or Integra. Website: https://avrpi.vercel.app
 
 ## What's new
 
@@ -12,12 +12,20 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 **[Download AVRpi-1.5.5.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.5)
 
 - **Volume you can trust.** The safety limit now also holds when the receiver stops reporting its volume, when you lower the limit while a change is on its way, and when a preset restores the sound: the mute is only lifted once the preset’s volume is confirmed.
-- **Recent Pioneer, Onkyo and Integra receivers (eISCP).** The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner.
+- **Recent Pioneer, Onkyo and Integra receivers (eISCP).** The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner. The scale is asked again if the first answer is lost, the guided discovery tries listening modes these receivers know, and remote keys they don’t have are hidden (thanks to VSX-LX303 reports).
+- **Bass and treble.** When the receiver’s tone control is bypassed, moving bass or treble switches it on first instead of being refused, and a setting the receiver refuses is no longer sent again and again (seen on an SC-LX56).
+- **Newly confirmed:** SC-LX78, SC-LX56 and SC-1227; the VSX-824 joins the basic-control models.
 - **Zone 2.** A preset turns the zone on before setting its source and volume, and the zone’s volume is read again after it is switched on.
 
 Earlier versions: **1.5.4** (12 December 2026) nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, receiver list checked against Pioneer’s own · **1.5.3** (11 December 2026) finds your receiver when its address changes, resumes reading after a Wi-Fi drop, receiver details, compatibility check · **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
+
+### Coming next
+
+- **Onkyo and Integra, in beta.** The basics already work over eISCP (power, volume, mute, inputs, listening modes, radio, zones); speaker levels come next. Own one? Send a report from the app or [open an issue](https://github.com/domblb/avrpi/issues/new): each report brings your model closer.
+- **Google Play.** AVRpi is moving to Google Play so that updates install by themselves. A beta programme opens first, and the app will tell you when you can join.
+- **New features and models**, shaped by the reports sent from the app.
 
 ## Compatible receivers
 
@@ -26,11 +34,12 @@ The app detects each model's features as it connects. This list grows with every
 | Status | Receivers |
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
-| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830 |
-| **Basic control** (power, volume, mute, inputs; Zone 2 on the VSX-828) | VSX-828, VSX-527, VSX-528 |
-| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-827, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
+| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227 |
+| **Basic control** (power, volume, mute, inputs; Zone 2 on the VSX-828) | VSX-828, VSX-527, VSX-528, VSX-824 |
+| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-827, VSX-529, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
 | **Experimental** (eISCP translation layer) | The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805 (the Bluetooth-only VSX-534 has no network): power, volume, inputs and listening modes. The 2016 models (VSX-831, VSX-1131, VSX-S520, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901) speak eISCP and were also supported by Pioneer's own app for the classic protocol, which AVRpi uses when the receiver answers it. Own one? A report from the app is what unlocks the rest |
+| **Beta, testers wanted** (eISCP translation layer) | Onkyo and Integra network receivers: power, volume, mute, inputs, listening modes, bass and treble, radio, network playback, zones 2 and 3; no speaker levels yet. Not confirmed on real hardware: own one? Send a report from the app (see below) or [open an issue](https://github.com/domblb/avrpi/issues/new) to join the test |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.
 
@@ -100,7 +109,7 @@ The app doesn't assume a VSX-1021: it **detects what the receiver can do** durin
 - **Tolerant formats**: variable number of level channels, equaliser bands and inputs; short or long `?AST` answer.
 - **Two families of channel levels**: `ILV` (older VSX, one block) and `CLV` (newer models, channel by channel). The rest of the app doesn't see the difference.
 - **Reduced command sets**: some entry-level models (VSX-828 and its sister models from 2012 to 2014) only know power, volume, mute, input and Zone 2, and acknowledge everything else with a bare `R` instead of an error. The app recognises them after a few such answers, keeps to the questions they answer (start-up in seconds instead of minutes), lists only the inputs the receiver reports, and sets the volume step by step without ever passing the target or the volume limit (one step is 1 dB on these models). Radio (30 numbered memories), playback keys and the remote's listening-mode keys (each press moves to the next mode) are sent without feedback. Screens that would have no effect are hidden.
-- **eISCP**: Pioneer receivers from 2016 on (port 60128) go through a translation layer (`lib/eiscp.js`).
+- **eISCP**: Pioneer receivers from 2016 on, and Onkyo and Integra network receivers (beta), use port 60128 and go through a translation layer (`lib/eiscp.js`).
 - **Identification**: model (`RGD`), firmware (`SSI`), network name (`SSO`) and MAC address (`SVB`) are read and displayed.
 - **Compatibility settings** (Settings → Compatibility): delay between commands (some models need more than 100 ms), volume scale (max, 0 dB value, dB per step) and, on receivers with zones, the zone volume scale (standard 0–81, 81 = 0 dB, 1 dB per step; every documented Pioneer model uses it, change it only if yours differs).
 - **Caution**: installation settings (cut-off, surround position, X-curve, speaker configuration, locks) ask for confirmation, and the engine refuses them without `confirm`.

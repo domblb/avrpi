@@ -114,8 +114,21 @@
       </header>
       <ul class="release-list">
         <li><strong>Volume you can trust.</strong> The safety limit now also holds when the receiver stops reporting its volume, when you lower the limit while a change is on its way, and when a preset restores the sound: the mute is only lifted once the preset’s volume is confirmed.</li>
-        <li><strong>Recent Pioneer, Onkyo and Integra receivers (eISCP).</strong> The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner.</li>
+        <li><strong>Recent Pioneer, Onkyo and Integra receivers (eISCP).</strong> The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner. The scale is asked again if the first answer is lost, the guided discovery tries listening modes these receivers know, and remote keys they don’t have are hidden (thanks to VSX-LX303 reports).</li></li>
+        <li><strong>Bass and treble.</strong> When the receiver’s tone control is bypassed, moving bass or treble switches it on first instead of being refused, and a setting the receiver refuses is no longer sent again and again (seen on an SC-LX56).</li>
+        <li><strong>Newly confirmed:</strong> SC-LX78, SC-LX56 and SC-1227; the VSX-824 joins the basic-control models.</li>
         <li><strong>Zone 2.</strong> A preset turns the zone on before setting its source and volume, and the zone’s volume is read again after it is switched on.</li>
+      </ul>
+    </article>
+    <article class="release">
+      <header>
+        <h3 class="release-ver">Coming next</h3>
+        <p class="release-date">The app already covers a lot, and more is on its way.</p>
+      </header>
+      <ul class="release-list">
+        <li><strong>Onkyo and Integra, in beta.</strong> These receivers speak eISCP, like recent Pioneer models, and the basics already work: power, volume, mute, inputs, listening modes, radio and zones. Speaker levels come next. Own one? <a href="#onkyo">See how to help</a>: each report brings your model closer.</li>
+        <li><strong>Google Play.</strong> AVRpi is moving to Google Play so that updates install by themselves. A beta programme opens first, and the app will tell you when you can join: testers are what gets it there.</li>
+        <li><strong>New features and models.</strong> Every report sent from the app shapes the next version.</li>
       </ul>
     </article>
     <div class="faq news-older">
@@ -218,22 +231,22 @@
       </article>
       <article class="tier">
         <h3><span class="dot tested" aria-hidden="true"></span>Confirmed by users</h3>
-        <p class="tier-models">SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830</p>
+        <p class="tier-models">SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227</p>
         <p>Owners of these receivers have reported the app working on them.</p>
       </article>
       <article class="tier">
         <h3><span class="dot partial" aria-hidden="true"></span>Basic control</h3>
-        <p class="tier-models">VSX-828, VSX-527, VSX-528</p>
+        <p class="tier-models">VSX-828, VSX-527, VSX-528, VSX-824</p>
         <p>Power, volume, mute and inputs, plus Zone 2 on the VSX-828: what these models expose over the network.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Basic control, to be confirmed</h3>
-        <p class="tier-models">VSX-827, VSX-529, VSX-824, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44</p>
+        <p class="tier-models">VSX-827, VSX-529, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44</p>
         <p>Sister models of the VSX-828, expected to expose the same short command set. A report from the app is what confirms one.</p>
       </article>
       <article class="tier">
         <h3><span class="dot supported" aria-hidden="true"></span>Supported by the protocol</h3>
-        <p class="tier-models">VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX56, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX78, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1227, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99</p>
+        <p class="tier-models">VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99</p>
         <p>Commands and quirks come from the published protocol and are covered by the demo mode, but haven't been confirmed on each model yet.</p>
       </article>
       <article class="tier">
@@ -282,7 +295,8 @@
       </details>
       <details>
         <summary>Does it work with Onkyo or Integra receivers?</summary>
-        <p>Not officially. Recent Pioneer receivers share Onkyo's eISCP protocol, so some may respond, but only Pioneer models are tested.</p>
+        <p id="onkyo">Support is on its way, and beta testers are wanted. Onkyo and Integra network receivers speak the eISCP protocol, like recent Pioneer models, and the app already translates the basics: power, volume, mute, inputs, listening modes, bass and treble, radio, network playback and zones 2 and 3. Speaker levels are not available yet, and none of this has been confirmed on a real Onkyo or Integra.</p>
+        <p>Own one? Install the app, connect to your receiver, then send a report: <em>Settings → About → Send a report</em>, tick <em>Full diagnostic</em> and tap <em>Send to the author</em>. The report describes what your receiver supports, which is what it takes to add it. You can also <a href="https://github.com/domblb/avrpi/issues/new">open an issue</a> to say you would like to test.</p>
       </details>
     </div>
   </section>
@@ -298,7 +312,7 @@
 </main>
 
 <footer class="foot">
-  <p>AVRpi is an unofficial app. It is not affiliated with, endorsed by or sponsored by Pioneer or Onkyo. Product names are trademarks of their owners.</p>
+  <p>AVRpi is an unofficial app. It is not affiliated with, endorsed by or sponsored by Pioneer, Onkyo or Integra. Product names are trademarks of their owners.</p>
   <p><a href="https://github.com/domblb/avrpi">GitHub</a> <a href="https://github.com/domblb/avrpi/releases">All releases</a> <a href="privacy.html">Privacy policy</a></p>
 </footer>
 
