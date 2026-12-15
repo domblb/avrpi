@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "完全診断を行うと、アンプから読み直した設定と、ネットワークアクセスのテスト結果が追加されます。",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "完全診断を行うと、アンプから読み直した設定が追加されます。",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "「{}」を適用しましたが、ミュートのままです：音量がプリセットの値まで下がりませんでした。",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "「{}」を適用しましたが、ミュートのままです：アンプが音量を知らせてきませんでした。"
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "「{}」を適用しましたが、ミュートのままです：アンプが音量を知らせてきませんでした。",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "「{}」を適用しました（スピーカーレベルを除く）：アンプがすべてのレベルを知らせてきませんでした。"
 }

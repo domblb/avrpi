@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "전체 진단을 하면 앰프에서 다시 읽은 설정과 네트워크 접근 테스트 결과가 추가됩니다.",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "전체 진단을 하면 앰프에서 다시 읽은 설정이 추가됩니다.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}” 적용됨, 하지만 음소거가 유지됩니다: 볼륨이 프리셋 수준까지 내려가지 않았습니다.",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” 적용됨, 하지만 음소거가 유지됩니다: 앰프가 볼륨을 알려 주지 않았습니다."
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” 적용됨, 하지만 음소거가 유지됩니다: 앰프가 볼륨을 알려 주지 않았습니다.",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” 적용됨, 스피커 레벨은 제외: 앰프가 모든 레벨을 알려주지 않았습니다."
 }

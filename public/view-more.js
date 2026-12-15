@@ -45,6 +45,8 @@ async function applyPreset(p) {
     // au-dessus de celui du preset
     else if (r.muteKept && r.volumeUnknown) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.`, true);
     else if (r.muteKept) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.`, true);
+    // Niveaux d'enceintes laissés de côté par le moteur : un niveau inconnu du preset comme de l'ampli (bloc ILV incomplet)
+    else if (r.levelsSkipped) App.toast(`« ${p.name} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.`, true);
     else App.toast(`« ${p.name} » appliqué · commandes envoyées : ${r.sent.length}`);
   } catch { /* toast déjà affiché */ }
 }

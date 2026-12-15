@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "O diagnóstico completo acrescentará as definições lidas de novo no amplificador e o teste dos seus acessos de rede.",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "O diagnóstico completo acrescentará as definições lidas de novo no amplificador.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}” aplicado, mas continua sem som: o volume não desceu para o nível do preset.",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” aplicado, mas continua sem som: o amplificador não indicou o seu volume."
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” aplicado, mas continua sem som: o amplificador não indicou o seu volume.",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» aplicado, exceto os níveis das colunas: o amplificador não os informou todos."
 }

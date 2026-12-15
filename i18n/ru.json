@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "Полная диагностика добавит заново считанные настройки ресивера и проверку его сетевых доступов.",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "Полная диагностика добавит заново считанные настройки ресивера.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "«{}» применён, но звук остаётся выключенным: громкость не опустилась до уровня пресета.",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» применён, но звук остаётся выключенным: ресивер не сообщил свою громкость."
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» применён, но звук остаётся выключенным: ресивер не сообщил свою громкость.",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» применён, кроме уровней колонок: усилитель сообщил не все уровни."
 }

@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "The full diagnostic will add the settings read again from the amp and the test of its network access.",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "The full diagnostic will add the settings read again from the amp.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "“{}” applied, but the sound stays muted: the volume did not come down to the preset level.",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” applied, but the sound stays muted: the amp did not report its volume."
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "“{}” applied, but the sound stays muted: the amp did not report its volume.",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "“{}” applied, except the speaker levels: the amp did not report all of them."
 }

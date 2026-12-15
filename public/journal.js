@@ -268,6 +268,38 @@ const Diag = (() => {
     });
   }
 
+  // Ampli eISCP (Onkyo, Integra, Pioneer récents) : ce qu'il sait faire, relevé par le pont (lib/eiscp.js, state.eiscp).
+  // Relu champ par champ : sa fiche (marque, modèle, zones, entrées, fonctions annoncées), les codes reçus que l'appli ne
+  // traduit pas, les commandes refusées « N/A » et les questions restées sans réponse. Rien d'autre n'y entre, et le nom
+  // réseau de l'ampli en est retiré où qu'il soit.
+  const EISCP_MAX = 60, CONTROLS_MAX = 200, ECODE = /^[A-Z0-9]{3}$/;
+  function cleanEiscp(e, name) {
+    if (!e || typeof e !== 'object') return null;
+    const str = (x, n = 40) => (typeof x === 'string' && x ? scrub(x.replace(/[^\w .+\-/()]/g, '').trim().slice(0, n), name).slice(0, n) || null : null);
+    const num = (x, max = 1e6) => (Number.isInteger(x) && x >= 0 ? Math.min(x, max) : null);
+    const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+    const arr = (x) => (Array.isArray(x) ? x : []);
+    const c = e.card && typeof e.card === 'object' ? e.card : null;
+    const card = c && {
+      brand: str(c.brand), category: str(c.category), year: str(c.year, 8), model: str(c.model), destination: str(c.destination, 8), firmware: str(c.firmware),
+      zones: arr(c.zones).slice(0, 8).filter((z) => z && typeof z === 'object').map((z) => ({ id: str(z.id, 4), on: z.on === true, volstep: str(z.volstep, 4), volmax: str(z.volmax, 4), name: str(z.name, 16) })),
+      selectors: arr(c.selectors).slice(0, 60).filter((x) => x && typeof x === 'object').map((x) => ({ id: str(x.id, 4), zone: num(x.zone, 255) })),
+      presets: num(c.presets, 999),
+      controls: arr(c.controls).filter((x) => x && typeof x === 'object' && typeof x.id === 'string' && /^[\w .+\-/()]{1,40}$/.test(x.id)).slice(0, CONTROLS_MAX)
+        .map((x) => ({ id: str(x.id), v: str(x.v, 4), ...Object.fromEntries(['zone', 'min', 'max', 'step', 'code'].filter((k) => x[k] != null).map((k) => [k, str(x[k], 12)])) })),
+      controlsTotal: num(c.controlsTotal),
+    };
+    const codes = (m, f) => Object.fromEntries(Object.entries(obj(m)).filter(([k, x]) => ECODE.test(k) && x && typeof x === 'object').slice(0, EISCP_MAX).map(([k, x]) => [k, { n: num(x.n) || 1, ...f(x) }]));
+    const sampleOk = (v) => typeof v === 'string' && (/^[0-9A-Z+\-,/]{1,24}$/.test(v) || /^#\d{1,4}$/.test(v));
+    const ecn = e.ecn && typeof e.ecn === 'object' ? { model: str(e.ecn.model), port: str(e.ecn.port, 6), region: str(e.ecn.region, 4) } : null;
+    return {
+      card: card || null, ecn,
+      unknown: codes(e.unknown, (x) => ({ v: sampleOk(x.v) ? x.v : '' })),
+      na: codes(e.na, (x) => ({ sent: typeof x.sent === 'string' && /^[A-Z0-9]{3}[0-9A-Z+\-]{0,21}$/.test(x.sent) ? x.sent : null })),
+      silent: codes(e.silent, () => ({})),
+    };
+  }
+
   // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
   function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
     const s = state || {}, named = Object.keys(s.names || {}), name = s.friendlyName || '';
@@ -282,6 +314,7 @@ const Diag = (() => {
       receiver: {
         model: s.model || null, firmware: s.firmware || null, name: null, protocol: s.protocol || 'pioneer',
         levelsMode: s.levelsMode || null, mac: maskMac(s.mac), host: maskHost(host), power: s.power ?? null, limited: !!s.limited,
+        ...(s.eiscp ? { eiscp: cleanEiscp(s.eiscp, name) } : {}),
       },
       config: 'userAgent' in config ? { ...config, userAgent: shortAgent(config.userAgent) } : config, caps, unsupported,
       refused: cleanRefusals(refused),

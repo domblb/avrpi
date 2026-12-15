@@ -1097,5 +1097,6 @@
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.": "La diagnostica completa aggiungerà le impostazioni rilette dall'ampli e la verifica dei suoi accessi di rete.",
  "Le diagnostic complet y ajoutera les réglages relus sur l'ampli.": "La diagnostica completa aggiungerà le impostazioni rilette dall'ampli.",
  "« {} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.": "«{}» applicato, ma l'audio resta in mute: il volume non è sceso al livello del preset.",
- "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» applicato, ma l'audio resta in mute: l'ampli non ha comunicato il suo volume."
+ "« {} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.": "«{}» applicato, ma l'audio resta in mute: l'ampli non ha comunicato il suo volume.",
+ "« {} » appliqué, sauf les niveaux des enceintes : l'ampli n'a pas dit tous ses niveaux.": "«{}» applicato, tranne i livelli dei diffusori: l'amplificatore non li ha comunicati tutti."
 }
