@@ -7,16 +7,15 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
-### 1.5.4 – 12 December 2026
+### 1.5.5 – 15 December 2026
 
-**[Download AVRpi-1.5.4.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.4)
+**[Download AVRpi-1.5.5.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.5)
 
-- **Nothing left unread after a Wi-Fi drop.** When the connection died while the app was reading your receiver, some settings could stay missing for a day (speaker levels, for instance). The app now asks again for everything that got no answer, and only keeps a reading once it is complete.
-- **Balance and speaker levels.** The app never changes levels it has not read yet: it reads them on the spot and tells you.
-- **Zone 2 bass and treble** follow the ±10 dB scale that recent receivers such as the SC-LX87 report.
-- **Receiver list checked against Pioneer's own.** More models listed (US and Elite versions, the 2019 SC-LX704 and SC-LX904), and a few that have no network port removed.
+- **Volume you can trust.** The safety limit now also holds when the receiver stops reporting its volume, when you lower the limit while a change is on its way, and when a preset restores the sound: the mute is only lifted once the preset’s volume is confirmed.
+- **Recent Pioneer, Onkyo and Integra receivers (eISCP).** The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner.
+- **Zone 2.** A preset turns the zone on before setting its source and volume, and the zone’s volume is read again after it is switched on.
 
-Earlier versions: **1.5.3** (11 December 2026) finds your receiver when its address changes, resumes reading after a Wi-Fi drop, receiver details, compatibility check · **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
+Earlier versions: **1.5.4** (12 December 2026) nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, receiver list checked against Pioneer’s own · **1.5.3** (11 December 2026) finds your receiver when its address changes, resumes reading after a Wi-Fi drop, receiver details, compatibility check · **1.5.2** (9 December 2026) reports reach the author again, share by e-mail, SC-LX87 confirmed · **1.5.1** (6 December 2026) entry-level receivers such as the VSX-828, guided discovery, sound scenes and equaliser curves, clearer connection screen · **1.5.0** (5 December 2026) zones on the home screen, volume keys per zone, update notices · **1.4.0** (29 November 2026) connection help when the receiver can't be reached, network standby warning, forced port ·
 **1.3.0** (18 October 2026) Pioneer Remote becomes AVRpi · **1.2** (18 October 2026) error log, diagnostic report, About screen.
 [All releases](https://github.com/domblb/avrpi/releases).
 

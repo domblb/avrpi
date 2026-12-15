@@ -43,7 +43,7 @@
 <!-- Dernière version : à mettre à jour à chaque sortie, avec la section « What's new » (un test le vérifie). -->
 <a class="release-bar" href="#whatsnew">
   <span class="release-tag">New</span>
-  <span><strong>AVRpi 1.5.4</strong> Nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, more receivers listed</span>
+  <span><strong>AVRpi 1.5.5</strong> A safety limit that holds in more cases, the right volume on 1 dB-step receivers, better reports from unknown models</span>
   <span class="release-more">What's new</span>
 </a>
 
@@ -105,23 +105,23 @@
     <h2 id="newsTitle">What's new</h2>
     <article class="release">
       <header>
-        <h3 class="release-ver">1.5.4</h3>
-        <p class="release-date">Latest version, <time datetime="2026-12-12">12 December 2026</time></p>
+        <h3 class="release-ver">1.5.5</h3>
+        <p class="release-date">Latest version, <time datetime="2026-12-15">15 December 2026</time></p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.4/AVRpi-1.5.4.apk" data-download>Download</a>
-          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.4">Release notes</a>
+          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.5">Release notes</a>
         </div>
       </header>
       <ul class="release-list">
-        <li><strong>Nothing left unread after a Wi-Fi drop.</strong> When the connection died while the app was reading your receiver, some settings could stay missing for a day (speaker levels, for instance). The app now asks again for everything that got no answer, and only keeps a reading once it is complete.</li>
-        <li><strong>Balance and speaker levels.</strong> The app never changes levels it has not read yet: it reads them on the spot and tells you.</li>
-        <li><strong>Zone 2 bass and treble</strong> follow the ±10 dB scale that recent receivers such as the SC-LX87 report.</li>
-        <li><strong>Receiver list checked against Pioneer's own.</strong> More models listed (US and Elite versions, the 2019 SC-LX704 and SC-LX904), and a few that have no network port removed. <a href="#models">See all receivers</a>.</li>
+        <li><strong>Volume you can trust.</strong> The safety limit now also holds when the receiver stops reporting its volume, when you lower the limit while a change is on its way, and when a preset restores the sound: the mute is only lifted once the preset’s volume is confirmed.</li>
+        <li><strong>Recent Pioneer, Onkyo and Integra receivers (eISCP).</strong> The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner.</li>
+        <li><strong>Zone 2.</strong> A preset turns the zone on before setting its source and volume, and the zone’s volume is read again after it is switched on.</li>
       </ul>
     </article>
     <div class="faq news-older">
       <details>
         <summary>Earlier versions</summary>
+        <p><strong>1.5.4</strong>, 12 December 2026. Nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, receiver list checked against Pioneer’s own.</p>
         <p><strong>1.5.3</strong>, 11 December 2026. Finds your receiver when its address changes, remembers what it read and resumes after a Wi-Fi drop, receiver details, compatibility check, reports kept until sent, SC-LX58 and VSX-924 confirmed.</p>
         <p><strong>1.5.2</strong>, 9 December 2026. Reports reach the author again, share by e-mail, SC-LX87 confirmed.</p>
         <p><strong>1.5.1</strong>, 6 December 2026. Entry-level receivers such as the VSX-828 recognised, guided discovery, sound scenes and equaliser curves, a clearer connection screen, sections that explain themselves.</p>
