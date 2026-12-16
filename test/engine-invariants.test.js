@@ -27,7 +27,7 @@ async function open(t, dev) {
   return r;
 }
 
-test('Sans fiche : une ancienne consigne ne doit pas annuler six baisses confirmées', { todo: 'phase 2' }, async t => {
+test('Sans fiche : une ancienne consigne ne doit pas annuler six baisses confirmées', async t => {
   const dev = createEiscpDevice({ nri: false, zones: { 1: { volstep: 1 } } });
   const r = await open(t, dev);
   await r.post('/api/presets/saved/apply', {});
@@ -103,7 +103,7 @@ function classic(t) {
   return r;
 }
 
-test('Sans écho : une sélection de source ne repart pas après la mise en veille', { todo: 'phase 2' }, async t => {
+test('Sans écho : une sélection de source ne repart pas après la mise en veille', async t => {
   const r = classic(t);
   await until(() => r.avr.status === 'connected');
   r.sock().emit('data', 'PWR0\r');
@@ -114,7 +114,7 @@ test('Sans écho : une sélection de source ne repart pas après la mise en veil
   assert.deepEqual(r.written.filter(c => c === '01FN'), ['01FN']);
 });
 
-test('E02 puis extinction de la zone 2 : la zone principale allumée ne justifie pas la relance', { todo: 'phase 2' }, async t => {
+test('E02 puis extinction de la zone 2 : la zone principale allumée ne justifie pas la relance', async t => {
   const r = classic(t);
   await until(() => r.avr.status === 'connected');
   r.sock().emit('data', 'PWR0\rAPR0\r');
@@ -125,7 +125,7 @@ test('E02 puis extinction de la zone 2 : la zone principale allumée ne justifie
   assert.deepEqual(r.written.filter(c => c === '04ZS'), ['04ZS']);
 });
 
-test('Après échec sur A, le choix explicite de B doit permettre de rechercher sa nouvelle adresse', { todo: 'phase 1' }, async t => {
+test('Après échec sur A, le choix explicite de B doit permettre de rechercher sa nouvelle adresse', async t => {
   const ecn = host => parseEcn(host, '!1ECNVSX-LX303/60128/XX/0009B0123456\r');
   let found = [];
   const r = rig({ eiscpDev: { stream: () => () => '' }, extra: { discoverFn: async () => found } });
@@ -175,7 +175,7 @@ async function soloRig(t) {
   return { first, dev, store, start, isolate };
 }
 
-test('Solo commencé après reprise du cache : même ampli, restauration automatique', { todo: 'phase 4' }, async t => {
+test('Solo commencé après reprise du cache : même ampli, restauration automatique', async t => {
   const { start, isolate, dev, store } = await soloRig(t);
   await start();
   await isolate();
@@ -185,7 +185,7 @@ test('Solo commencé après reprise du cache : même ampli, restauration automat
   assert.deepEqual(dev.state.levels, original, `MAC sauvegardée : ${mac}, en attente : ${r.avr.state.soloPending}`);
 });
 
-test('Solo commencé après retour au premier plan : pas de restauration manuelle sur un autre ampli', { todo: 'phase 4' }, async t => {
+test('Solo commencé après retour au premier plan : pas de restauration manuelle sur un autre ampli', async t => {
   const { first, start, isolate, store } = await soloRig(t);
   first.avr.release();
   first.avr.reopen();
@@ -221,7 +221,7 @@ test('Solo : refus B00 puis fermeture avant la relance, les niveaux doivent rest
   assert.deepEqual(dev.state.levels, original, `sauvegarde présente à la fermeture : ${kept}`);
 });
 
-test('Changement d’ampli : un « + » sans écho sur A ne provoque aucune commande sur B', { todo: 'phase 1' }, async t => {
+test('Changement d’ampli : un « + » sans écho sur A ne provoque aucune commande sur B', async t => {
   let cfg = { maxVolume: 121, commandDelay: 30 };
   const writes = [];
   class Socket extends EventEmitter {
@@ -247,7 +247,7 @@ test('Changement d’ampli : un « + » sans écho sur A ne provoque aucune comm
   assert.deepEqual(writes.filter(([host, cmd]) => host === 'sim-b' && !cmd.startsWith('?')), []);
 });
 
-test('Retour au premier plan : un autre modèle à la même adresse est détecté', { todo: 'phase 1' }, async t => {
+test('Retour au premier plan : un autre modèle à la même adresse est détecté', async t => {
   const a = createDevice({ demo: true, profile: 'fy11' }), b = createDevice({ demo: true, profile: 'basic' });
   const r = rig({ dev: a });
   t.after(() => stop(r));
@@ -262,7 +262,7 @@ test('Retour au premier plan : un autre modèle à la même adresse est détect�
   assert.equal(r.avr.state.model, 'VSX-1020', `questions : ${r.written.filter(q => /RGD|SVB/.test(q)).join(' ') || 'aucune'}`);
 });
 
-test('Reconnexion eISCP sans fiche immédiate : protocole conservé et lecture rapide', { todo: 'phase 1' }, async t => {
+test('Reconnexion eISCP sans fiche immédiate : protocole conservé et lecture rapide', async t => {
   const store = { cfg: { commandDelay: 30 } };
   let r = rig({ store, eiscpDev: createEiscpDevice() });
   r.avr.gapMs = 8;
