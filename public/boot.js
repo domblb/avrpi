@@ -94,7 +94,8 @@ App.render = function render() { _render(); updateBanners(); rememberAvr?.(); };
 const overlay = $('#connectOverlay'), msg = $('#connMsg'), connHelp = $('#connHelp');
 const connState = $('#connState'), connDetail = $('#connDetail'), connWhy = $('#connWhy'), connActions = $('#connActions');
 // lastTarget : dernier récepteur visé (bouton « Reconnecter ») ; lostHost : adresse qui vient d'échouer (voir rememberAvr)
-var lastTarget = null, lostHost = null;   // var : render() peut appeler rememberAvr avant cette ligne
+// moveNotice : la recherche a mené à une autre adresse ; « retrouvé » n'est dit qu'une fois la MAC comparée (rememberAvr)
+var lastTarget = null, lostHost = null, moveNotice = false;   // var : render() peut appeler rememberAvr avant cette ligne
 let wasConnected = false, retrying = false;
 connWhy.innerHTML = icon('alert');
 function setMsg(t, err) { msg.textContent = t || ''; msg.className = 'muted msg' + (err ? ' err' : ''); }
@@ -111,7 +112,7 @@ function setConnState(p) {
   $('#btnReconnect').hidden = !lastTarget;
 }
 connWhy.onclick = () => showDetail(connDetail.hidden);
-$('#btnReconnect').onclick = () => { if (lastTarget) connect(lastTarget.host, lastTarget.port); };
+$('#btnReconnect').onclick = () => { if (lastTarget) connect(lastTarget.host, lastTarget.port, lastTarget.proto); };
 // Pourquoi la connexion échoue : conclusion du diagnostic (lib/discovery-core.js) et quoi faire, d'après les pannes
 // les plus signalées par les utilisateurs de récepteurs Pioneer (adresse qui change, carte réseau figée, port occupé).
 const DIAG_HELP = {
@@ -129,13 +130,22 @@ const DIAG_HELP = {
     "Ferme les autres applis ou systèmes qui le pilotent (autre télécommande, domotique) : le port 8102 n'accepte qu'une connexion à la fois.",
     "Sinon débranche-le du secteur quelques minutes pour relancer sa carte réseau.",
   ]],
+  // Port eISCP (60128 ou port annoncé par ECN) : confirmé par une trame eISCP réelle, ou seulement ouvert et muet
+  eiscpOk: ['Pioneer récents (eISCP)', [
+    "L'appareil s'est mis en veille ou le Wi-Fi a décroché. L'appli se reconnecte seule.",
+  ]],
+  eiscpSilent: ['Le récepteur tarde à répondre : il sort peut-être de veille…', [
+    "Allume le récepteur avec sa télécommande ou sa face avant : si sa veille réseau est désactivée, il est injoignable une fois éteint.",
+    "Sinon débranche-le du secteur quelques minutes pour relancer sa carte réseau.",
+  ]],
 };
+const diagKey = (d) => (d?.verdict === 'eiscp' ? (d.eiscpVerified ? 'eiscpOk' : 'eiscpSilent') : d?.verdict);
 const PORT_STATE = { open: 'ouvert mais muet', refused: 'fermé', none: 'sans réponse' };
 let diagFor = null, diagBusy = false;
 function hideDiag() { connHelp.innerHTML = ''; }
 // Résultat du test : sa conclusion devient le titre de la ligne d'état, les conseils et les ports vont dans le détail
 function showDiag(d) {
-  const help = d && DIAG_HELP[d.verdict];
+  const help = d && DIAG_HELP[diagKey(d)];
   if (!help) { hideDiag(); return; }
   if (connState.hidden) setConnState({ title: help[0], sub: d.host });
   else $('#connTitle').textContent = help[0];
@@ -165,13 +175,16 @@ App.on('status', (d) => {
   $('#app').inert = !on;   // sous l'écran de connexion, plus rien n'est atteignable (clavier, lecteur d'écran)
   clearTimeout(plainTimer);
   retrying = d.retry !== false;
-  if (d.host && !d.demo) lastTarget = { host: d.host, port: d.port || null };
+  // Le protocole choisi (eISCP annoncé sur un autre port que 60128) reste attaché au même récepteur et au même port
+  if (d.host && !d.demo) lastTarget = { host: d.host, port: d.port || null, proto: lastTarget?.host === d.host && (!lastTarget.port || lastTarget.port === d.port) ? lastTarget.proto || null : null };
   if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; setConnState(null); outage.ok(); return; }
   // Coupure involontaire : l'appli se reconnecte seule ; déconnexion demandée : texte d'accueil
   if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
   if (d.status === 'connecting') { if (connState.hidden) setMsg(`Connexion à ${d.host}…`); else $('#connSub').textContent = `Connexion à ${d.host}…`; }
   // Ampli qui redémarre son réseau juste après l'allumage : ni alerte ni diagnostic, l'appli retente toutes les 3 s
-  if (d.status === 'disconnected' && d.error && d.host && !d.demo) {
+  // Fermeture propre (sans erreur) par un ampli qui vient de se mettre en veille : même annonce que la coupure, elle ne
+  // passe pas pour une simple reconnexion silencieuse
+  if (d.status === 'disconnected' && (d.error || d.standbyDrop) && d.host && !d.demo) {
     if (d.rebooting) { setConnState({ title: 'Le récepteur redémarre son réseau', sub: d.host, advice: "Certains modèles coupent leur réseau une à deux minutes après l'allumage. L'appli se reconnecte seule dès qu'il revient.", raw: d.error }); lostHost = d.host; return; }
     // Ampli mis en veille qui a quitté le réseau peu après (VSX-1122 : sa veille réseau ne se lit pas) : ce n'est pas une
     // panne, c'est son réglage « Network Standby ». Ni alerte ni diagnostic ; l'appli se reconnecte dès qu'il revient.
@@ -222,17 +235,22 @@ App.on('progress', (p) => { if (p.phase === 'found' && p.device) addFound(p.devi
 function addFound(d) {
   if (!d?.host || shown.has(d.host)) return;
   shown.add(d.host);
-  const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.source === 'silent' ? null : d.port) },
-    h('span', {}, h('b', { text: d.name || d.host }), h('div', { class: 'muted' }, `${d.host}${d.port ? ":" + d.port : ""}${d.port === 60128 ? " · eISCP" : ""}${d.source ? " · " : ""}`, Diag.foundBy(d.source))), h('span', { class: 'badge ok', text: 'Se connecter' }));
+  // Candidat muet : port cherché de nouveau (vérification) ; annonce ECN ou port eISCP vérifié : protocole eISCP, même
+  // sur un autre port que 60128 (l'annonce ECN est dite comme une annonce SSDP : « s'est annoncé sur le réseau »)
+  const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.source === 'silent' ? null : d.port, d.source === 'silent' ? null : protoOf(d)) },
+    h('span', {}, h('b', { text: d.name || d.host }), h('div', { class: 'muted' }, `${d.host}${d.port ? ":" + d.port : ""}${isEiscpDev(d) ? " · eISCP" : ""}${d.source ? " · " : ""}`, Diag.foundBy(d.source))), h('span', { class: 'badge ok', text: 'Se connecter' }));
   foundEl.append(h('li', {}, b));
 }
 let connectionChoice = 0;
-async function connect(host, port) {
+// Récepteur eISCP (annonce ECN, port vérifié, protocole mémorisé ou port 60128) : son protocole suit le choix
+function isEiscpDev(d) { return !!d && (d.eiscp === true || d.proto === 'eiscp' || d.port === 60128); }
+function protoOf(d) { return isEiscpDev(d) ? 'eiscp' : null; }
+async function connect(host, port, proto) {
   const mine = ++connectionChoice;
-  lastTarget = { host, port: port || null };
+  lastTarget = { host, port: port || null, proto: proto === 'eiscp' ? 'eiscp' : null };
   if (connState.hidden) setMsg(`Connexion à ${host}…`); else { setMsg(''); $('#connSub').textContent = `Connexion à ${host}…`; }
   hideDiag(); diagFor = null;
-  try { await App.api('/api/connect', { host, port }); } catch (e) {
+  try { await App.api('/api/connect', lastTarget.proto ? { host, port, proto: lastTarget.proto } : { host, port }); } catch (e) {
     if (mine !== connectionChoice) return;
     // Rien ne répond comme un récepteur à cette adresse : même ligne d'état qu'une coupure, avec le test en détail
     if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; lostHost = host; showDiag(e.data.diag); }
@@ -254,8 +272,9 @@ async function discover() {
     else {
       plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
       if (found.length === 1 && found[0].source !== 'silent' && before === connectionChoice && App.status !== 'connected' && !App.demo) {
-        if (lostHost && found[0].host !== lostHost) App.toast(`Récepteur retrouvé à une nouvelle adresse : ${found[0].host}`);
-        connect(found[0].host, found[0].port);
+        // Même modèle ou seul récepteur trouvé ne prouvent pas que c'est le même ampli : annoncé après comparaison des MAC
+        moveNotice = !!lostHost && found[0].host !== lostHost;
+        connect(found[0].host, found[0].port, protoOf(found[0]));
       }
     }
   } catch (e) { setMsg(e.message, true); }
@@ -274,8 +293,8 @@ function showRecent() {
     const forget = h('button', { class: 'btn small', type: 'button', text: '✕', style: 'width:auto;flex:none;padding:10px 12px', title: 'Oublier', 'aria-label': 'Oublier',
       onclick: (e) => { e.stopPropagation(); store.set('recentAvrs', store.get('recentAvrs', []).filter((x) => x.host !== d.host)); showRecent(); } });
     recentEl.append(h('li', { style: 'display:flex;gap:6px;align-items:center' },
-      h('button', { class: 'btn', style: 'flex:1', onclick: () => connect(d.host, d.port) },
-        h('span', {}, h('b', { text: d.name || (d.model ? `Pioneer ${d.model}` : d.host) }), h('div', { class: 'muted', text: `${d.host}${d.port ? ':' + d.port : ''}${d.port === 60128 ? ' · eISCP' : ''}` })),
+      h('button', { class: 'btn', style: 'flex:1', onclick: () => connect(d.host, d.port, protoOf(d)) },
+        h('span', {}, h('b', { text: d.name || (d.model ? `Pioneer ${d.model}` : d.host) }), h('div', { class: 'muted', text: `${d.host}${d.port ? ':' + d.port : ''}${isEiscpDev(d) ? ' · eISCP' : ''}` })),
         h('span', { class: 'badge ok', text: 'Se connecter' })), forget));
   }
 }
@@ -285,14 +304,23 @@ function rememberAvr() {
   if (App.status !== 'connected' || App.demo || !App.host || !s?.model) return;
   // Modèle d'ampli pour l'étude de compatibilité (une fois par jour et par modèle, voir Diag.ampQuery)
   Diag.ampPing(store, s, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' }));
-  const d = { host: App.host, port: App.port || null, model: s.model, name: s.friendlyName || '' };
+  const hex = String(s.mac || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
+  const mac = /^[0-9A-F]{12}$/.test(hex) && !/^(?:0{12}|F{12})$/.test(hex) ? hex : null;
+  // MAC gardée dans la liste de cet appareil seulement (jamais affichée ni jointe à un rapport) : elle seule dit qu'un
+  // ampli à une autre adresse est le même
+  const d = { host: App.host, port: App.port || null, model: s.model, name: s.friendlyName || '', ...(mac ? { mac } : {}), ...(s.protocol === 'eiscp' ? { proto: 'eiscp' } : {}) };
   const key = JSON.stringify(d);
   if (key === recentKey) return;
   recentKey = key;
-  // Même ampli retrouvé à une autre adresse après un échec sur l'ancienne : l'ancienne entrée est remplacée
-  const moved = (x) => lostHost && x.host === lostHost && x.host !== d.host && x.model === d.model && (x.name || '') === d.name;
-  store.set('recentAvrs', [d, ...store.get('recentAvrs', []).filter((x) => x.host !== d.host && !moved(x))].slice(0, 6));
-  lostHost = null;
+  // Même ampli retrouvé à une autre adresse après un échec sur l'ancienne : l'ancienne entrée est remplacée. Même modèle
+  // et même nom ne suffisent pas (deux amplis identiques) ; sans MAC, les deux entrées restent.
+  const list = store.get('recentAvrs', []);
+  const moved = (x) => !!mac && !!lostHost && x.host === lostHost && x.host !== d.host && x.mac === mac;
+  const found = list.some(moved);
+  store.set('recentAvrs', [d, ...list.filter((x) => x.host !== d.host && !moved(x))].slice(0, 6));
+  if (found && moveNotice) App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.host}`);
+  // Sans MAC (pas encore lue), la comparaison attend : l'adresse perdue reste notée
+  if (mac) { lostHost = null; moveNotice = false; }
 }
 App.on('status', (d) => { if (d.status !== 'connected') showRecent(); });
 showRecent();

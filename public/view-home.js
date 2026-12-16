@@ -26,8 +26,13 @@ function inputIcon(name) {
   if (/USB|iPod|ADAPTER|NETWORK|MEDIA|H\.M\.G|FAVOR/i.test(name)) return 'usb';
   return 'plug';
 }
-// Entrées proposées pour une zone : celles du récepteur que la zone accepte (toutes si aucune ne correspond)
-const zoneInputs = (zid) => { const all = App.inputIds(), ok = all.filter((id) => Zones.SOURCES[zid].includes(id)); return ok.length ? ok : all; };
+// Entrées proposées pour une zone : celles du récepteur que la zone accepte (toutes si aucune ne correspond).
+// Ampli eISCP avec fiche NRI : celles que la fiche donne à cette zone (state.zoneInputs), moins les entrées masquées.
+const zoneInputs = (zid) => {
+  const own = App.state?.zoneInputs?.[zid];
+  if (Array.isArray(own)) { const hidden = new Set(App.hiddenInputs()); return own.filter((id) => !hidden.has(id)).sort(); }
+  const all = App.inputIds(), ok = all.filter((id) => Zones.SOURCES[zid].includes(id)); return ok.length ? ok : all;
+};
 
 /* ---------- Cadran de volume ---------- */
 function VolumeDial(onChange) {
@@ -296,8 +301,10 @@ function ZoneQuickCard(z) {
       const b = mk('Graves', 'z2BassSet'), t = mk('Aigus', 'z2TrebleSet');
       const note = h('p', { class: 'muted', style: 'margin:0;font-size:12px', hidden: true });
       let said = null;
-      const box = h('div', { class: 'stack', hidden: true }, h('div', { class: 'row between' }, h('b', { text: 'Tonalité' }), h('label', { class: 'switch' }, sw, h('i'))), b.row, t.row, note);
+      const toggle = h('label', { class: 'switch' }, sw, h('i'));
+      const box = h('div', { class: 'stack', hidden: true }, h('div', { class: 'row between' }, h('b', { text: 'Tonalité' }), toggle), b.row, t.row, note);
       return { box, update(s) { const has = s.z2.tone !== null; box.hidden = !has; if (!has) return; sw.checked = !!s.z2.tone;
+        toggle.hidden = s.protocol === 'eiscp';
         // Réglage refusé par l'ampli : dit ici tant que rien n'a changé (configuration d'enceintes, valeur acceptée…)
         const refusal = Zones.toneNote(App.z2ToneRefused, s, App.meta);
         if (!refusal) App.z2ToneRefused = null;

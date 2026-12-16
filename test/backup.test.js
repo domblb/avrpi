@@ -100,7 +100,10 @@ test('niveaux et égaliseur envoyés par l\'appli : mêmes bornes, deux chiffres
 // moment-là, les niveaux d'origine doivent revenir à la connexion suivante au même ampli.
 function soloRig(shared, host = '10.0.0.5') {
   const sent = [];
-  const avr = Object.assign(new EventEmitter(), { state: newState(), status: 'connected', host, send(c) { sent.push(c); } });
+  const avr = Object.assign(new EventEmitter(), {
+    state: { ...newState(), power: true, levelsMode: 'ILV' }, status: 'connected', host,
+    live: { mac: host === '10.0.0.5' ? '020000000001' : '020000000002', model: 'VSX-921', block: ORIGINAL.length, settled: true }, send(c) { sent.push(c); },
+  });
   const store = { getConfig: () => shared.config, saveConfig: (c) => { shared.config = c; }, loadPresets: () => [], savePresets() {} };
   return { engine: createEngine({ avr, store, discoverFn: async () => [], identifyFn: async () => null }), sent, avr };
 }

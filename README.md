@@ -7,6 +7,18 @@ Android app, plus a web version with no dependencies: Node.js 18 or later is all
 
 ## What's new
 
+### 1.5.6 – Preview
+
+The next Android package is `AVRpi-1.5.6.apk`. [Download the current stable release](https://github.com/domblb/avrpi/releases/latest).
+
+- **Volume and presets.** On recent Pioneer, Onkyo and Integra receivers, the app checks your limit even when the receiver has not reported its volume scale. If an older or imported preset skips the volume, save it again once the volume appears.
+- **Finding your receiver.** Android can now pick up eISCP announcements. AVRpi checks that the receiver answers and remembers its control port.
+- **Standby and Basic mode.** AVRpi stops retrying sound settings refused in Basic mode and skips an unnecessary network search after standby.
+- **Zones and speakers.** Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels.
+- **Confirmed by owners.** VSX-1122, SC-LX57 and SC-LX59.
+
+The [1.5.6 release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.6) will be available when the release is published.
+
 ### 1.5.5 – 15 December 2026
 
 **[Download AVRpi-1.5.5.apk](https://github.com/domblb/avrpi/releases/latest)** · [release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.5)

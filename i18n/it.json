@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "Il ricevitore è in modalità di funzionamento Base",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In questa modalità rifiuta la maggior parte delle regolazioni del suono. Scegli «Esperto» in Installazione › Gestione dell'amplificatore › Modalità di funzionamento, oppure nel menu del ricevitore.",
  "Le récepteur a coupé son réseau en veille": "Il ricevitore ha spento la rete in standby",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Probabilmente lo standby di rete è disattivato: riaccendilo con il telecomando o dal pannello frontale, l'app si riconnette da sola. Per poterlo accendere dall'app, attiva «Network Standby» nel menu Network Setup del ricevitore."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Probabilmente lo standby di rete è disattivato: riaccendilo con il telecomando o dal pannello frontale, l'app si riconnette da sola. Per poterlo accendere dall'app, attiva «Network Standby» nel menu Network Setup del ricevitore.",
+ "Récupérer les niveaux avant Solo": "Recupera i livelli prima di Solo",
+ "Restaurer les niveaux ?": "Ripristinare i livelli?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Identità non confermata. Continua solo se questo è il ricevitore su cui hai usato Solo l’ultima volta.",
+ "Aucune réponse eISCP": "Nessuna risposta eISCP",
+ "Restauration en cours": "Ripristino in corso",
+ "Restauration indisponible": "Ripristino non disponibile",
+ "Une sauvegarde Solo est en attente": "C’è un salvataggio Solo in sospeso",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Volume ignorato. Salva di nuovo il preset quando viene visualizzato il volume.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Volume non misurato. Salva di nuovo il preset quando viene visualizzato il volume.",
+ "Oublier la sauvegarde Solo": "Elimina salvataggio Solo",
+ "Oublier la sauvegarde Solo ?": "Eliminare il salvataggio Solo?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "I livelli salvati verranno eliminati. Quelli di questo ricevitore non cambieranno.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Questo salvataggio Solo appartiene a un altro ricevitore.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "I canali del ricevitore non corrispondono al salvataggio Solo.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Il salvataggio Solo è cambiato. Controlla di nuovo."
 }

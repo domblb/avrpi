@@ -19,7 +19,7 @@ async function open({ zones, nri, state = {}, cfg = {} } = {}) {
   const r = rig({ eiscpDev, store: { cfg: { commandDelay: 30, ...cfg } } });
   r.eiscpDev = eiscpDev;
   assert.equal((await r.post('/api/connect', { host: '192.0.2.1', port: 60128 })).status, 200);
-  await until(() => (nri === false ? r.avr.state.power != null : r.avr.state.volume != null), 8000);
+  await until(() => (nri === false || zones?.[1]?.volstep === null ? r.avr.state.power != null : r.avr.state.volume != null), 8000);
   await r.synced();
   return r;
 }
@@ -103,6 +103,7 @@ test('zone sans pas de volume dans la fiche : pas de 1 dB supposé, jamais plus 
   const r = await open({ zones: { 1: { volstep: null } }, state: { MVL: 0x28 }, cfg: { maxVolume: 185 } });
   assert.equal((await r.post('/api/cmd', { name: 'volumeSet', arg: 101 })).status, 200);
   await until(() => mvl(r).length === 1, 4000);
+  assert.equal(r.avr.state.volume, null, 'aucune valeur déduite ne peut être capturée');
   assert.deepEqual(mvl(r), ['MVL34'], 'floor((101 + 3) / 2) = 52 = 0x34');
   assert.equal((await r.post('/api/cmd', { name: 'volumeSet', arg: 185 })).status, 200);
   await until(() => mvl(r).length === 2, 4000);
@@ -283,4 +284,43 @@ test('échelle supposée : « + » s\'arrête au plafond (compte 82), « − » 
   await wait(50);
   assert.equal(k.dev.state.MVL, 0x51);
   k.end();
+});
+
+test('sans fiche, les plafonds personnalisés sont aussi imposés aux compteurs bruts', async (t) => {
+  const r = await open({ nri: false, state: { MVL: 62, ZVL: 62, ZPW: '01' }, cfg: { maxVolume: 121 } });
+  t.after(() => stop(r));
+  for (const name of ['volumeUp', 'z2VolUp']) {
+    for (let i = 0; i < 4; i++) {
+      const res = await r.post('/api/cmd', { name });
+      assert.equal(res.body.skipped, true);
+      await wait(50);
+    }
+  }
+  assert.equal(r.eiscpDev.state.MVL, 62);
+  assert.equal(r.eiscpDev.state.ZVL, 62);
+  assert.ok(!r.frames.some((x) => ['MVLUP', 'ZVLUP'].includes(x)));
+});
+
+test('pas absent puis fiche valide, ni ancienne capture ni import ne peuvent doubler le niveau', async (t) => {
+  const r = await open({ zones: { 1: { volstep: null } }, state: { MVL: 40 } });
+  t.after(() => stop(r));
+  const save = await r.post('/api/presets', { name: 'Soir', fields: ['volume', 'input'] });
+  assert.equal(save.body.volumeSkipped, true);
+  assert.equal(r.store.presets[0].data.volume, undefined);
+  const old = { name: 'Ancien', data: { volume: 77, mute: false, z2: { volume: 39 } } };
+  await r.post('/api/presets/import', { presets: [old] });
+  const [recent, legacy] = r.store.presets;
+  await r.post('/api/presets', { name: old.name, id: legacy.id, fields: ['volume','mute','z2'] });
+  r.raws.at(-1).emit('data', frame('!1NRI' + toLatin1(nriXml()) + '\x1a\r\n'));
+  await until(() => r.avr.state.volume === 37, 3000);
+  for (const id of [recent.id, legacy.id]) {
+    const res = await r.post(`/api/presets/${id}/apply`, {});
+    assert.equal(res.body.volumeSkipped, true);
+    assert.ok(!res.body.sent.some((x) => /(?:VL|ZV|MF)$/.test(x)));
+    assert.equal(r.eiscpDev.state.MVL, 40);
+  }
+  await r.post('/api/presets', { name: 'Soir', id: recent.id, fields: ['volume'] });
+  const after = await r.post(`/api/presets/${recent.id}/apply`, {});
+  assert.deepEqual(after.body.sent, ['037VL']);
+  assert.equal(r.eiscpDev.state.MVL, 40);
 });

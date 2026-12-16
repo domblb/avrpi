@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "De receiver staat in de bedieningsmodus Basis",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In deze modus weigert hij de meeste geluidsinstellingen. Kies „Expert” in Installatie › Beheer van de versterker › Bedieningsmodus, of in het menu van de receiver.",
  "Le récepteur a coupé son réseau en veille": "De receiver heeft zijn netwerk in stand-by uitgeschakeld",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Zijn netwerk-stand-by staat waarschijnlijk uit: zet hem weer aan met de afstandsbediening of het frontpaneel, de app maakt vanzelf weer verbinding. Om hem vanuit de app aan te kunnen zetten, schakel je „Network Standby” in via het menu Network Setup van de receiver."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Zijn netwerk-stand-by staat waarschijnlijk uit: zet hem weer aan met de afstandsbediening of het frontpaneel, de app maakt vanzelf weer verbinding. Om hem vanuit de app aan te kunnen zetten, schakel je „Network Standby” in via het menu Network Setup van de receiver.",
+ "Récupérer les niveaux avant Solo": "Niveaus van vóór Solo herstellen",
+ "Restaurer les niveaux ?": "Niveaus herstellen?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Identiteit niet bevestigd. Ga alleen verder als je Solo voor het laatst op deze receiver hebt gebruikt.",
+ "Aucune réponse eISCP": "Geen eISCP-antwoord",
+ "Restauration en cours": "Herstel bezig",
+ "Restauration indisponible": "Herstel niet beschikbaar",
+ "Une sauvegarde Solo est en attente": "Er staat een Solo-back-up klaar",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Volume overgeslagen. Sla de preset opnieuw op zodra het volume zichtbaar is.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Volume niet gemeten. Sla de preset opnieuw op zodra het volume zichtbaar is.",
+ "Oublier la sauvegarde Solo": "Solo-back-up verwijderen",
+ "Oublier la sauvegarde Solo ?": "Solo-back-up verwijderen?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "De opgeslagen niveaus worden verwijderd. De niveaus van deze receiver blijven hetzelfde.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Deze Solo-back-up hoort bij een andere receiver.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "De kanalen van deze receiver komen niet overeen met de Solo-back-up.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "De Solo-back-up is gewijzigd. Controleer opnieuw."
 }

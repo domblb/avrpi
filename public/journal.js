@@ -143,11 +143,12 @@ const Diag = (() => {
   }
   // Le même masquage partout où une adresse peut se glisser (trace, journal, pages relevées sur l'ampli) : la trace recopie
   // ce que dit l'ampli, dont sa MAC (« SVB… ») et son nom réseau (« SSO… »), et les erreurs de connexion citent les IP.
-  const IP_RE = /\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, MAC_RE = /\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi;
+  // MAC écrite sans séparateur (identifiant d'une annonce ECN eISCP, « 0009B0123456 ») : masquée de même.
+  const IP_RE = /\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, MAC_RE = /\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi, HEX_MAC_RE = /\b[0-9a-f]{12}\b/gi;
   function scrub(text, name) {
     let t = String(text ?? '');
     if (name && name.length > 2) t = t.split(name).join('(name masked)');
-    return t.replace(MAC_RE, (m) => maskMac(m)).replace(IP_RE, (m, net) => `${net}.x`);
+    return t.replace(MAC_RE, (m) => maskMac(m)).replace(HEX_MAC_RE, (m) => maskMac(m)).replace(IP_RE, (m, net) => `${net}.x`);
   }
   function scrubLine(text, name) {
     const t = String(text ?? '');
@@ -625,8 +626,9 @@ const Diag = (() => {
     return { ...buildProfile({ ...opts, works: true }), works: null, request: true, note: String(opts.note || '').slice(0, 2000) };
   }
 
-  // D'où vient un récepteur trouvé par la recherche (affiché sous son nom) : une phrase, pas le nom interne
-  const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
+  // D'où vient un récepteur trouvé par la recherche (affiché sous son nom) : une phrase, pas le nom interne. Une annonce
+  // ECN (eISCP) se dit comme une annonce UPnP.
+  const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
   return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };

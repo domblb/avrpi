@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "리시버가 기본 작동 모드입니다",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "이 모드에서는 대부분의 음향 설정을 거부합니다. 설치 › 앰프 관리 › 작동 모드 또는 리시버 자체 메뉴에서 “전문가”를 선택하세요.",
  "Le récepteur a coupé son réseau en veille": "리시버가 대기 중에 네트워크를 껐습니다",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "네트워크 대기가 꺼져 있는 것 같습니다: 리모컨이나 전면 패널로 다시 켜면 앱이 자동으로 다시 연결합니다. 앱에서 켤 수 있으려면 리시버의 Network Setup 메뉴에서 “Network Standby”를 켜세요."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "네트워크 대기가 꺼져 있는 것 같습니다: 리모컨이나 전면 패널로 다시 켜면 앱이 자동으로 다시 연결합니다. 앱에서 켤 수 있으려면 리시버의 Network Setup 메뉴에서 “Network Standby”를 켜세요.",
+ "Récupérer les niveaux avant Solo": "솔로 이전 레벨 복구",
+ "Restaurer les niveaux ?": "레벨을 복원할까요?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "기기를 확인할 수 없습니다. 마지막으로 솔로를 사용한 리시버와 같을 때만 계속하세요.",
+ "Aucune réponse eISCP": "eISCP 응답 없음",
+ "Restauration en cours": "복원 중",
+ "Restauration indisponible": "복원할 수 없음",
+ "Une sauvegarde Solo est en attente": "대기 중인 솔로 백업이 있습니다",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "볼륨을 건너뛰었습니다. 볼륨이 표시되면 프리셋을 다시 저장하세요.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "볼륨을 측정하지 못했습니다. 볼륨이 표시되면 프리셋을 다시 저장하세요.",
+ "Oublier la sauvegarde Solo": "솔로 백업 삭제",
+ "Oublier la sauvegarde Solo ?": "솔로 백업을 삭제할까요?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "저장한 레벨이 삭제됩니다. 이 리시버의 레벨은 바뀌지 않습니다.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "다른 리시버의 솔로 백업입니다.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "이 리시버의 채널이 솔로 백업과 일치하지 않습니다.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "솔로 백업이 변경되었습니다. 다시 확인하세요."
 }

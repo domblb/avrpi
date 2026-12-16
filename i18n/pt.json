@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "O recetor está no modo de funcionamento Básico",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "Neste modo recusa a maioria dos ajustes de som. Escolhe «Especialista» em Instalação › Gerenciamento do amplificador › Modo de funcionamento, ou no menu do recetor.",
  "Le récepteur a coupé son réseau en veille": "O recetor desligou a rede em espera",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "A espera de rede está provavelmente desativada: volta a ligá-lo com o comando ou no painel frontal, a app volta a ligar-se sozinha. Para o poderes ligar a partir da app, ativa «Network Standby» no menu Network Setup do recetor."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "A espera de rede está provavelmente desativada: volta a ligá-lo com o comando ou no painel frontal, a app volta a ligar-se sozinha. Para o poderes ligar a partir da app, ativa «Network Standby» no menu Network Setup do recetor.",
+ "Récupérer les niveaux avant Solo": "Recuperar níveis anteriores ao Solo",
+ "Restaurer les niveaux ?": "Restaurar níveis?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Identidade não confirmada. Continue apenas se este for o receptor em que usou o Solo pela última vez.",
+ "Aucune réponse eISCP": "Sem resposta eISCP",
+ "Restauration en cours": "Restauração em andamento",
+ "Restauration indisponible": "Restauração indisponível",
+ "Une sauvegarde Solo est en attente": "Há um backup do Solo pendente",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Volume ignorado. Salve a predefinição novamente quando o volume aparecer.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Volume não medido. Salve a predefinição novamente quando o volume aparecer.",
+ "Oublier la sauvegarde Solo": "Excluir backup do Solo",
+ "Oublier la sauvegarde Solo ?": "Excluir o backup do Solo?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Os níveis salvos serão apagados. Os níveis deste receptor não mudarão.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Este backup do Solo pertence a outro receptor.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Os canais deste receptor não correspondem ao backup do Solo.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "O backup do Solo mudou. Verifique novamente."
 }

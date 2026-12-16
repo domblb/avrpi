@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "レシーバーはベーシック操作モードです",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "このモードでは、ほとんどの音声設定を受け付けません。設置 › アンプの管理 › 操作モード、またはレシーバー本体のメニューで「エキスパート」を選んでください。",
  "Le récepteur a coupé son réseau en veille": "レシーバーがスタンバイ中にネットワークを切りました",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "ネットワークスタンバイがオフになっていると思われます：リモコンまたは前面パネルで電源を入れ直してください。アプリは自動的に再接続します。アプリから電源を入れられるようにするには、レシーバーの Network Setup メニューで「Network Standby」をオンにしてください。"
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "ネットワークスタンバイがオフになっていると思われます：リモコンまたは前面パネルで電源を入れ直してください。アプリは自動的に再接続します。アプリから電源を入れられるようにするには、レシーバーの Network Setup メニューで「Network Standby」をオンにしてください。",
+ "Récupérer les niveaux avant Solo": "ソロ前のレベルを復元",
+ "Restaurer les niveaux ?": "レベルを復元しますか？",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "機器を識別できません。最後にソロを使ったアンプと同じ場合のみ続けてください。",
+ "Aucune réponse eISCP": "eISCP の応答なし",
+ "Restauration en cours": "復元中",
+ "Restauration indisponible": "復元できません",
+ "Une sauvegarde Solo est en attente": "ソロのバックアップが保留中です",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "音量をスキップしました。音量の表示後にプリセットを再保存してください。",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "音量を測定できませんでした。音量の表示後にプリセットを再保存してください。",
+ "Oublier la sauvegarde Solo": "ソロのバックアップを削除",
+ "Oublier la sauvegarde Solo ?": "ソロのバックアップを削除しますか？",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "保存したレベルを削除します。このアンプのレベルは変わりません。",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "このソロのバックアップは別のアンプのものです。",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "このアンプのチャンネルがソロのバックアップと一致しません。",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "ソロのバックアップが変わりました。再度確認してください。"
 }

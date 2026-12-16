@@ -22,7 +22,8 @@ async function applyPreset(p) {
   // Écart compté en dB avec l'échelle du modèle (20 pas ne valent 10 dB qu'à 0,5 dB par pas). Volume actuel inconnu :
   // la hausse ne peut pas être mesurée, on demande en nommant le volume visé. Le volume annoncé est celui qui sera
   // réglé : le moteur plafonne celui du preset à la limite de sécurité.
-  const cur = App.state?.volume, to = p.data.volume === undefined ? undefined : Math.min(p.data.volume, App.meta.maxVolume ?? p.data.volume);
+  const eiscp = App.state?.protocol === 'eiscp';
+  const cur = App.state?.volume, to = p.data.volume === undefined || (eiscp && !p.verifiedVolumes?.main) ? undefined : Math.min(p.data.volume, App.meta.maxVolume ?? p.data.volume);
   const rise = (a, b) => Math.round((a - b) * 10) / 10;   // au dixième de dB : à 0,1 dB par pas, +10 dB se calculait 10,000000000000014
   const ask = [];
   if (to !== undefined && cur == null) ask.push(`Le volume actuel est inconnu. Le preset le réglera à ${App.volText(to)}.`);
@@ -30,7 +31,7 @@ async function applyPreset(p) {
   // Zone 2 : même question, sauf si le preset l'éteint (il n'écrit alors pas son volume). Zone que l'appli croit éteinte,
   // preset sans consigne d'allumage : le volume est écrit quand même, la question se pose donc aussi. Son volume y est
   // plafonné par le moteur, comme l'autre.
-  const z = p.data.z2, zs = App.state?.z2, zTo = z && z.volume != null ? Math.min(z.volume, Zones.ceiling(App.meta)) : undefined;
+  const z = p.data.z2, zs = App.state?.z2, zTo = z && z.volume != null && (!eiscp || p.verifiedVolumes?.z2) ? Math.min(z.volume, Zones.ceiling(App.meta)) : undefined;
   if (zTo !== undefined && z.power !== false) {
     const up = zs?.volume == null ? null : rise(Zones.db(zTo, App.meta), Zones.db(zs.volume, App.meta));
     if (up === null) ask.push(`Le volume actuel de la zone 2 est inconnu. Le preset le réglera à ${App.zoneText(zTo)}.`);
@@ -43,6 +44,7 @@ async function applyPreset(p) {
     if (r.complete === false) App.toast(`« ${p.name} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.`, true);
     // Sourdine que le preset devait retirer, gardée par le moteur : l'ampli n'a pas dit son volume, ou il l'a dit
     // au-dessus de celui du preset
+    else if (r.volumeSkipped) App.toast('Volume ignoré. Recapture ce preset quand le volume est affiché.', true);
     else if (r.muteKept && r.volumeUnknown) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.`, true);
     else if (r.muteKept) App.toast(`« ${p.name} » appliqué, mais le son reste coupé : le volume n'est pas descendu au niveau du preset.`, true);
     // Niveaux d'enceintes laissés de côté par le moteur : un niveau inconnu du preset comme de l'ampli (bloc ILV incomplet)
@@ -70,6 +72,7 @@ function presetDialog(existing) {
   // Modifier un preset part de ce qu'il contient : les cases par défaut lui faisaient perdre son volume, ou changeaient
   // une simple courbe d'égaliseur en preset complet. Les cases par défaut ne servent qu'à un nouveau preset.
   const defaults = existing ? new Set(Object.keys(existing.data || {})) : new Set(['input', 'mode', 'spk', 'params', 'levels', 'eq', 'tone', 'bass', 'treble']);
+  if (existing?.pendingVolume) defaults.add('volume');
   const name = h('input', { placeholder: 'ex. Film, Musique, Nuit…', maxlength: 40, value: existing?.name || '' });
   const checks = {};
   const rows = Object.entries(FIELD_LABELS).map(([f, label]) => {
@@ -97,7 +100,10 @@ function presetDialog(existing) {
         if (!name.value.trim()) { name.focus(); return; }
         const fields = Object.keys(checks).filter((f) => checks[f].checked);
         if (!fields.length) { App.toast('Coche au moins un réglage', true); return; }
-        await App.api('/api/presets', { id: existing?.id, name: name.value, fields }); d.close(); App.toast('Preset enregistré');
+        const result = await App.api('/api/presets', { id: existing?.id, name: name.value, fields });
+        d.close();
+        if (result.volumeSkipped) App.toast('Volume non mesuré. Recapture ce preset quand le volume est affiché.', true);
+        else App.toast('Preset enregistré');
       } })));
   d.showModal(); name.focus();
 }

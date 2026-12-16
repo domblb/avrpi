@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "",
  "Le récepteur a coupé son réseau en veille": "",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": ""
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "",
+ "Récupérer les niveaux avant Solo": "",
+ "Restaurer les niveaux ?": "",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "",
+ "Aucune réponse eISCP": "",
+ "Restauration en cours": "",
+ "Restauration indisponible": "",
+ "Une sauvegarde Solo est en attente": "",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "",
+ "Oublier la sauvegarde Solo": "",
+ "Oublier la sauvegarde Solo ?": "",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": ""
 }

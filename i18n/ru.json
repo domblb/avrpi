@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "Ресивер в режиме работы «Базовый»",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "В этом режиме он отклоняет большинство настроек звука. Выберите «Эксперт» в разделе Установка › Управление ресивером › Режим работы или в меню ресивера.",
  "Le récepteur a coupé son réseau en veille": "Ресивер отключил сеть в режиме ожидания",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Вероятно, сетевой режим ожидания выключен: включите ресивер пультом или с передней панели, приложение переподключится само. Чтобы включать его из приложения, активируйте «Network Standby» в меню Network Setup ресивера."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Вероятно, сетевой режим ожидания выключен: включите ресивер пультом или с передней панели, приложение переподключится само. Чтобы включать его из приложения, активируйте «Network Standby» в меню Network Setup ресивера.",
+ "Récupérer les niveaux avant Solo": "Вернуть уровни до режима «Соло»",
+ "Restaurer les niveaux ?": "Восстановить уровни?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Устройство не опознано. Продолжайте, только если на этом ресивере вы в последний раз включали «Соло».",
+ "Aucune réponse eISCP": "Нет ответа eISCP",
+ "Restauration en cours": "Идёт восстановление",
+ "Restauration indisponible": "Восстановление недоступно",
+ "Une sauvegarde Solo est en attente": "Ожидает восстановления копия уровней «Соло»",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Громкость пропущена. Сохраните пресет заново, когда появится значение громкости.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Громкость не измерена. Сохраните пресет заново, когда появится значение громкости.",
+ "Oublier la sauvegarde Solo": "Удалить копию «Соло»",
+ "Oublier la sauvegarde Solo ?": "Удалить копию «Соло»?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Сохранённые уровни будут удалены. Уровни этого ресивера не изменятся.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Эта копия «Соло» относится к другому ресиверу.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Каналы ресивера не совпадают с каналами в копии «Соло».",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Копия «Соло» изменилась. Проверьте ещё раз."
 }

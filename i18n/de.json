@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "Der Receiver ist im Betriebsmodus Basis",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In diesem Modus lehnt er die meisten Klangeinstellungen ab. Wähle „Expert“ unter Installation › Receiver-Verwaltung › Betriebsmodus oder im Menü des Receivers.",
  "Le récepteur a coupé son réseau en veille": "Der Receiver hat sein Netzwerk im Standby abgeschaltet",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Sein Netzwerk-Standby ist wahrscheinlich aus: Schalte ihn mit der Fernbedienung oder an der Front wieder ein, die App verbindet sich von selbst. Damit du ihn aus der App einschalten kannst, aktiviere „Network Standby“ im Menü Network Setup des Receivers."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Sein Netzwerk-Standby ist wahrscheinlich aus: Schalte ihn mit der Fernbedienung oder an der Front wieder ein, die App verbindet sich von selbst. Damit du ihn aus der App einschalten kannst, aktiviere „Network Standby“ im Menü Network Setup des Receivers.",
+ "Récupérer les niveaux avant Solo": "Pegel vor Solo wiederherstellen",
+ "Restaurer les niveaux ?": "Pegel wiederherstellen?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Identität unbestätigt. Fahre nur fort, wenn du Solo zuletzt auf diesem Receiver verwendet hast.",
+ "Aucune réponse eISCP": "Keine eISCP-Antwort",
+ "Restauration en cours": "Pegel werden wiederhergestellt",
+ "Restauration indisponible": "Wiederherstellung nicht verfügbar",
+ "Une sauvegarde Solo est en attente": "Eine Solo-Sicherung steht noch aus",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Lautstärke übersprungen. Speichere das Preset erneut, sobald die Lautstärke angezeigt wird.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Lautstärke nicht gemessen. Speichere das Preset erneut, sobald die Lautstärke angezeigt wird.",
+ "Oublier la sauvegarde Solo": "Solo-Sicherung verwerfen",
+ "Oublier la sauvegarde Solo ?": "Solo-Sicherung verwerfen?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Die gespeicherten Pegel werden gelöscht. Die Pegel dieses Receivers bleiben unverändert.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Diese Solo-Sicherung gehört zu einem anderen Receiver.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Die Kanäle dieses Receivers passen nicht zur Solo-Sicherung.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Die Solo-Sicherung hat sich geändert. Prüfe sie erneut."
 }

@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "Alıcı Temel çalışma modunda",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "Bu modda çoğu ses ayarını reddeder. Kurulum › Amfi yönetimi › Çalışma modu bölümünden veya alıcının kendi menüsünden “Uzman”ı seç.",
  "Le récepteur a coupé son réseau en veille": "Alıcı beklemedeyken ağını kapattı",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Ağ beklemesi büyük olasılıkla kapalı: alıcıyı kumandasıyla veya ön panelinden yeniden aç, uygulama kendiliğinden bağlanır. Uygulamadan açabilmek için alıcının Network Setup menüsünde “Network Standby”yi etkinleştir."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Ağ beklemesi büyük olasılıkla kapalı: alıcıyı kumandasıyla veya ön panelinden yeniden aç, uygulama kendiliğinden bağlanır. Uygulamadan açabilmek için alıcının Network Setup menüsünde “Network Standby”yi etkinleştir.",
+ "Récupérer les niveaux avant Solo": "Solo öncesi seviyeleri geri yükle",
+ "Restaurer les niveaux ?": "Seviyeler geri yüklensin mi?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Kimlik doğrulanamadı. Yalnızca Solo’yu en son bu alıcıda kullandıysanız devam edin.",
+ "Aucune réponse eISCP": "eISCP yanıtı yok",
+ "Restauration en cours": "Geri yükleniyor",
+ "Restauration indisponible": "Geri yükleme kullanılamıyor",
+ "Une sauvegarde Solo est en attente": "Bekleyen bir Solo yedeği var",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Ses seviyesi atlandı. Ses seviyesi göründüğünde ön ayarı yeniden kaydedin.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Ses seviyesi ölçülmedi. Ses seviyesi göründüğünde ön ayarı yeniden kaydedin.",
+ "Oublier la sauvegarde Solo": "Solo yedeğini sil",
+ "Oublier la sauvegarde Solo ?": "Solo yedeği silinsin mi?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Kayıtlı seviyeler silinecek. Bu alıcının seviyeleri değişmeyecek.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Bu Solo yedeği başka bir alıcıya ait.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Bu alıcının kanalları Solo yedeğiyle eşleşmiyor.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Solo yedeği değişti. Tekrar kontrol edin."
 }

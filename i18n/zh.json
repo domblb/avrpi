@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "接收机处于“基本”操作模式",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "在此模式下，它会拒绝大部分声音设置。请在 安装 › 功放管理 › 操作模式 中选择“专家”，或在接收机自身的菜单中设置。",
  "Le récepteur a coupé son réseau en veille": "接收机在待机时关闭了网络",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "它的网络待机可能已关闭：请用遥控器或前面板重新开机，应用会自动重新连接。若想从应用开机，请在接收机的 Network Setup 菜单中开启“Network Standby”。"
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "它的网络待机可能已关闭：请用遥控器或前面板重新开机，应用会自动重新连接。若想从应用开机，请在接收机的 Network Setup 菜单中开启“Network Standby”。",
+ "Récupérer les niveaux avant Solo": "恢复独奏前的电平",
+ "Restaurer les niveaux ?": "恢复电平？",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "设备身份未确认。请仅在此接收机是上次使用独奏功能的设备时继续。",
+ "Aucune réponse eISCP": "无 eISCP 响应",
+ "Restauration en cours": "正在恢复",
+ "Restauration indisponible": "无法恢复",
+ "Une sauvegarde Solo est en attente": "有待处理的独奏备份",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "已跳过音量。请在音量显示后重新保存此预设。",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "未测得音量。请在音量显示后重新保存此预设。",
+ "Oublier la sauvegarde Solo": "删除独奏备份",
+ "Oublier la sauvegarde Solo ?": "删除独奏备份？",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "已保存的电平将被删除。此接收机的电平不会改变。",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "此独奏备份属于另一台接收机。",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "此接收机的声道与独奏备份不匹配。",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "独奏备份已更改。请重新检查。"
 }

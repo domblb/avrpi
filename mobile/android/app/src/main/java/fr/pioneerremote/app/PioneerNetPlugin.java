@@ -399,6 +399,96 @@ public class PioneerNetPlugin extends Plugin {
         });
     }
 
+    /** Trame eISCP : en-tête « ISCP » de 16 octets (taille d'en-tête, taille des données, version 1) puis le message. */
+    private static byte[] iscpFrame(String body) {
+        byte[] b = body.getBytes(StandardCharsets.ISO_8859_1);
+        byte[] f = new byte[16 + b.length];
+        f[0] = 'I'; f[1] = 'S'; f[2] = 'C'; f[3] = 'P';
+        f[7] = 16;
+        f[8] = (byte) (b.length >>> 24); f[9] = (byte) (b.length >>> 16); f[10] = (byte) (b.length >>> 8); f[11] = (byte) b.length;
+        f[12] = 1;
+        System.arraycopy(b, 0, f, 16, b.length);
+        return f;
+    }
+
+    /**
+     * Découverte eISCP (Onkyo, Integra, Pioneer récents) : diffusion UDP de « ECNQSTN » sur le port 60128, comme le
+     * serveur (lib/discovery.js). Renvoie { responses: [{ host, data }] }, une réponse par appareil (texte brut en
+     * latin1), lue côté JS par parseEcn (lib/discovery-core.js) : modèle, port annoncé (60128 ou autre), région.
+     * L'identifiant (souvent la MAC) n'y est gardé qu'en mémoire, hors JSON, pour reconnaître l'ampli à une nouvelle
+     * adresse ; rien n'est journalisé ni écrit ici.
+     */
+    @PluginMethod
+    public void ecn(PluginCall call) {
+        final int timeout = Math.max(500, Math.min(call.getInt("timeout", 3000), 10000));
+        pool.execute(() -> {
+            WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            WifiManager.MulticastLock lock = null;
+            Set<String> seen = new HashSet<>();
+            JSArray out = new JSArray();
+            DatagramSocket sock = null;
+            try {
+                if (wifi != null) {
+                    lock = wifi.createMulticastLock("pioneer-ecn");
+                    lock.setReferenceCounted(false);
+                    lock.acquire();
+                }
+                sock = new DatagramSocket();
+                sock.setBroadcast(true);
+                sock.setSoTimeout(300);
+                byte[][] queries = { iscpFrame("!xECNQSTN\r"), iscpFrame("!pECNQSTN\r") };
+                // Diffusion générale et diffusion de chaque réseau local (certains routeurs ne relaient que la seconde)
+                Set<InetAddress> targets = new HashSet<>();
+                targets.add(InetAddress.getByName("255.255.255.255"));
+                try {
+                    for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                        if (!ni.isUp() || ni.isLoopback()) continue;
+                        for (java.net.InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                            if (ia.getBroadcast() != null) targets.add(ia.getBroadcast());
+                        }
+                    }
+                } catch (Exception ignored) { /* diffusion générale seulement */ }
+                long start = System.currentTimeMillis(), end = start + timeout;
+                boolean resent = false;
+                for (InetAddress t : targets) for (byte[] q : queries) {
+                    try { sock.send(new DatagramPacket(q, q.length, t, 60128)); } catch (Exception ignored) { }
+                }
+                byte[] buf = new byte[2048];
+                while (System.currentTimeMillis() < end) {
+                    if (!resent && System.currentTimeMillis() > start + 500) {
+                        for (InetAddress t : targets) for (byte[] q : queries) {
+                            try { sock.send(new DatagramPacket(q, q.length, t, 60128)); } catch (Exception ignored) { }
+                        }
+                        resent = true;
+                    }
+                    DatagramPacket p = new DatagramPacket(buf, buf.length);
+                    try {
+                        sock.receive(p);
+                    } catch (java.net.SocketTimeoutException e) {
+                        continue;
+                    }
+                    String text = new String(p.getData(), 0, p.getLength(), StandardCharsets.ISO_8859_1);
+                    // Sa propre question qui revient (diffusion) : ignorée ; une réponse par appareil
+                    if (!text.contains("ECN") || text.contains("ECNQSTN")) continue;
+                    String host = p.getAddress().getHostAddress();
+                    if (!seen.add(host)) continue;
+                    JSObject o = new JSObject();
+                    o.put("host", host);
+                    o.put("data", text);
+                    out.put(o);
+                }
+            } catch (Exception ignored) {
+                /* diffusion indisponible : SSDP et balayage TCP prennent le relais */
+            } finally {
+                if (sock != null) sock.close();
+                if (lock != null && lock.isHeld()) lock.release();
+            }
+            JSObject r = new JSObject();
+            r.put("responses", out);
+            call.resolve(r);
+        });
+    }
+
     private String fetch(String url) {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

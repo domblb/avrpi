@@ -42,8 +42,8 @@
 
 <!-- Dernière version : à mettre à jour à chaque sortie, avec la section « What's new » (un test le vérifie). -->
 <a class="release-bar" href="#whatsnew">
-  <span class="release-tag">New</span>
-  <span><strong>AVRpi 1.5.5</strong> A safety limit that holds in more cases, the right volume on 1 dB-step receivers, better reports from unknown models</span>
+  <span class="release-tag">Preview</span>
+  <span><strong>AVRpi 1.5.6</strong> Better receiver discovery on Android, volume limits and zone controls</span>
   <span class="release-more">What's new</span>
 </a>
 
@@ -105,19 +105,19 @@
     <h2 id="newsTitle">What's new</h2>
     <article class="release">
       <header>
-        <h3 class="release-ver">1.5.5</h3>
-        <p class="release-date">Latest version, <time datetime="2026-12-15">15 December 2026</time></p>
+        <h3 class="release-ver">1.5.6</h3>
+        <p class="release-date">Preview of the next release</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.5/AVRpi-1.5.5.apk" data-download>Download</a>
-          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.5">Release notes</a>
+          <a class="btn primary" href="https://github.com/domblb/avrpi/releases/download/v1.5.5/AVRpi-1.5.5.apk" data-download>Download stable 1.5.5</a>
+          <a class="btn" href="https://github.com/domblb/avrpi/releases/tag/v1.5.6" hidden>Release notes</a>
         </div>
       </header>
       <ul class="release-list">
-        <li><strong>Volume you can trust.</strong> The safety limit now also holds when the receiver stops reporting its volume, when you lower the limit while a change is on its way, and when a preset restores the sound: the mute is only lifted once the preset’s volume is confirmed.</li>
-        <li><strong>Recent Pioneer, Onkyo and Integra receivers (eISCP).</strong> The app reads the volume scale each receiver announces: models that count in 1 dB steps no longer show half the real volume. Reports from receivers not yet known now describe what they support, so they can be added sooner. The scale is asked again if the first answer is lost, the guided discovery tries listening modes these receivers know, and remote keys they don’t have are hidden (thanks to VSX-LX303 reports).</li></li>
-        <li><strong>Bass and treble.</strong> When the receiver’s tone control is bypassed, moving bass or treble switches it on first instead of being refused, and a setting the receiver refuses is no longer sent again and again (seen on an SC-LX56).</li>
-        <li><strong>Newly confirmed:</strong> SC-LX78, SC-LX56 and SC-1227; the VSX-824 joins the basic-control models.</li>
-        <li><strong>Zone 2.</strong> A preset turns the zone on before setting its source and volume, and the zone’s volume is read again after it is switched on.</li>
+        <li><strong>Volume and presets.</strong> On recent Pioneer, Onkyo and Integra receivers, the app checks your limit even when the receiver has not reported its volume scale. If an older or imported preset skips the volume, save it again once the volume appears.</li>
+        <li><strong>Finding your receiver.</strong> Android can now pick up eISCP announcements. AVRpi checks that the receiver answers and remembers its control port.</li>
+        <li><strong>Standby and Basic mode.</strong> AVRpi stops retrying sound settings refused in Basic mode and skips an unnecessary network search after standby.</li>
+        <li><strong>Zones and speakers.</strong> Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels.</li>
+        <li><strong>Confirmed by owners.</strong> VSX-1122, SC-LX57 and SC-LX59.</li>
       </ul>
     </article>
     <article class="release">
@@ -134,6 +134,7 @@
     <div class="faq news-older">
       <details>
         <summary>Earlier versions</summary>
+        <p><strong>1.5.5</strong>, 15 December 2026. Improved volume limits, 1 dB volume steps, tone controls and receiver reports.</p>
         <p><strong>1.5.4</strong>, 12 December 2026. Nothing left unread after a Wi-Fi drop, balance and speaker levels, Zone 2 bass and treble, receiver list checked against Pioneer’s own.</p>
         <p><strong>1.5.3</strong>, 11 December 2026. Finds your receiver when its address changes, remembers what it read and resumes after a Wi-Fi drop, receiver details, compatibility check, reports kept until sent, SC-LX58 and VSX-924 confirmed.</p>
         <p><strong>1.5.2</strong>, 9 December 2026. Reports reach the author again, share by e-mail, SC-LX87 confirmed.</p>

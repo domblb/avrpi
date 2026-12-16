@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "The receiver is in Basic operation mode",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In this mode it refuses most sound settings. Choose “Expert” in Installation › Receiver management › Operation mode, or in the receiver’s own menu.",
  "Le récepteur a coupé son réseau en veille": "The receiver switched off its network in standby",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Its network standby is probably off: switch it back on with its remote or front panel, and the app reconnects by itself. To be able to switch it on from the app, turn on “Network Standby” in the receiver’s Network Setup menu."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Its network standby is probably off: switch it back on with its remote or front panel, and the app reconnects by itself. To be able to switch it on from the app, turn on “Network Standby” in the receiver’s Network Setup menu.",
+ "Récupérer les niveaux avant Solo": "Recover pre-Solo levels",
+ "Restaurer les niveaux ?": "Restore levels?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Identity unconfirmed. Continue only if this is the receiver you last used Solo on.",
+ "Aucune réponse eISCP": "No eISCP response",
+ "Restauration en cours": "Restoring levels",
+ "Restauration indisponible": "Restore unavailable",
+ "Une sauvegarde Solo est en attente": "A Solo backup is pending",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Volume skipped. Capture this preset again when the volume is displayed.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Volume not measured. Capture this preset again when the volume is displayed.",
+ "Oublier la sauvegarde Solo": "Discard Solo backup",
+ "Oublier la sauvegarde Solo ?": "Discard the Solo backup?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "The saved levels will be deleted. This receiver’s levels will stay unchanged.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "This Solo backup belongs to a different receiver.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "This receiver’s channels do not match the Solo backup.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "The Solo backup has changed. Check again."
 }

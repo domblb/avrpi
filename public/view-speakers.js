@@ -148,6 +148,22 @@ function spkPick(x, y, spots, radius) {
   dSlider.addEventListener('change', () => { draggingLevel = false; });
   const solo = h('button', { class: 'btn', text: 'Isoler (maintenir)', title: 'Maintiens appuyé : les autres canaux descendent au minimum' });
   const restoreSolo = () => App.api('/api/solo', { restore: true }).catch(() => {});
+  // Sauvegarde Solo en attente : chaque choix vaut pour la sauvegarde et la liaison montrées (soloKey), que le moteur
+  // vérifie de nouveau. Rien n'est envoyé à un autre ampli, rien n'est effacé sans confirmation.
+  const soloAsk = async (body, title, text) => {
+    const key = App.state?.soloKey;
+    if (key && await confirmDialog(title, text)) App.api('/api/solo', { ...body, key }).catch(() => {});
+  };
+  const recover = h('button', { class: 'btn', hidden: true, text: 'Récupérer les niveaux avant Solo', onclick: () =>
+    soloAsk({ recover: true }, 'Restaurer les niveaux ?', 'Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.') });
+  const forget = h('button', { class: 'btn danger', hidden: true, text: 'Oublier la sauvegarde Solo', onclick: () =>
+    soloAsk({ discard: true }, 'Oublier la sauvegarde Solo ?', 'Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.') });
+  const SOLO_NOTES = {
+    host: "Cette sauvegarde Solo appartient à un autre ampli.",
+    plan: "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.",
+    pending: "Une sauvegarde Solo est en attente",
+  };
+  const soloNote = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px' });
   let soloOn = false;
   solo.addEventListener('pointerdown', (e) => { soloOn = true; solo.setPointerCapture(e.pointerId); App.api('/api/solo', { index: idxOf(selected) }).catch(() => {}); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) solo.addEventListener(ev, () => { if (soloOn) { soloOn = false; restoreSolo(); } });
@@ -156,7 +172,7 @@ function spkPick(x, y, spots, radius) {
   const detail = h('div', { class: 'card' },
     h('header', {}, dName, dBadges),
     h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('span', { class: 'muted', text: 'Niveau du canal' }), dVal), dSlider,
-      h('div', { class: 'row' }, h('button', { class: 'btn small', text: '0 dB', onclick: () => { dSlider.value = 50; dSlider.dispatchEvent(new Event('input')); dSlider.dispatchEvent(new Event('change')); } }), solo)),
+      h('div', { class: 'row' }, h('button', { class: 'btn small', text: '0 dB', onclick: () => { dSlider.value = 50; dSlider.dispatchEvent(new Event('input')); dSlider.dispatchEvent(new Event('change')); } }), solo), soloNote, recover, forget),
     h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Niveaux au pas de 0,5 dB (±12 dB). Active = le canal reçoit du signal dans le mode d\'écoute actuel.' }));
 
   /* --- commandes de la vue --- */
@@ -229,7 +245,11 @@ function spkPick(x, y, spots, radius) {
     dBadges.append(h('span', { class: `badge ${isActive(c) ? 'ok' : ''}`, text: !a ? 'état inconnu' : isActive(c) ? 'sortie active' : 'inactive' }));
     if (isInput(c)) dBadges.append(h('span', { class: 'badge', text: 'dans le signal source' }));
     if (!draggingLevel && lv != null) { dSlider.value = lv; rangeFill(dSlider); dVal.textContent = fmtDb(lv); }
-    solo.disabled = lv == null; dSlider.disabled = lv == null;
+    const soloWhy = App.state.soloBlocked ? SOLO_NOTES[App.state.soloBlocked] || SOLO_NOTES.host : App.state.soloPending ? SOLO_NOTES.pending : '';
+    recover.hidden = !App.state.soloPending || !!App.state.soloBlocked;
+    forget.hidden = soloNote.hidden = !soloWhy;
+    soloNote.textContent = soloWhy;
+    solo.disabled = lv == null || !!soloWhy; dSlider.disabled = lv == null;
 
     // Système d'enceintes (SPK)
     const sp = App.meta.params.SPK;

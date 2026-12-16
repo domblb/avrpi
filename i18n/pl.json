@@ -1116,5 +1116,20 @@
  "Le récepteur est en mode de fonctionnement Basic": "Amplituner jest w trybie pracy Podstawowy",
  "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "W tym trybie odrzuca większość ustawień dźwięku. Wybierz „Ekspert” w Instalacja › Zarządzanie wzmacniaczem › Tryb pracy albo w menu amplitunera.",
  "Le récepteur a coupé son réseau en veille": "Amplituner wyłączył sieć w trybie czuwania",
- "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Gotowość sieciowa jest prawdopodobnie wyłączona: włącz go ponownie pilotem lub z panelu przedniego, aplikacja połączy się sama. Aby móc włączać go z aplikacji, włącz „Network Standby” w menu Network Setup amplitunera."
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Gotowość sieciowa jest prawdopodobnie wyłączona: włącz go ponownie pilotem lub z panelu przedniego, aplikacja połączy się sama. Aby móc włączać go z aplikacji, włącz „Network Standby” w menu Network Setup amplitunera.",
+ "Récupérer les niveaux avant Solo": "Przywróć poziomy sprzed Solo",
+ "Restaurer les niveaux ?": "Przywrócić poziomy?",
+ "Identité non confirmée. Continue seulement si cet ampli est celui du dernier Solo.": "Nie potwierdzono tożsamości. Kontynuuj tylko wtedy, gdy to amplituner, na którym ostatnio użyto Solo.",
+ "Aucune réponse eISCP": "Brak odpowiedzi eISCP",
+ "Restauration en cours": "Trwa przywracanie",
+ "Restauration indisponible": "Przywracanie niedostępne",
+ "Une sauvegarde Solo est en attente": "Oczekuje kopia zapasowa Solo",
+ "Volume ignoré. Recapture ce preset quand le volume est affiché.": "Pominięto głośność. Zapisz ustawienie ponownie po wyświetleniu głośności.",
+ "Volume non mesuré. Recapture ce preset quand le volume est affiché.": "Nie zmierzono głośności. Zapisz ustawienie ponownie po wyświetleniu głośności.",
+ "Oublier la sauvegarde Solo": "Usuń kopię Solo",
+ "Oublier la sauvegarde Solo ?": "Usunąć kopię Solo?",
+ "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Zapisane poziomy zostaną usunięte. Poziomy tego amplitunera pozostaną bez zmian.",
+ "Cette sauvegarde Solo appartient à un autre ampli.": "Ta kopia Solo należy do innego amplitunera.",
+ "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Kanały tego amplitunera nie pasują do kopii Solo.",
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Kopia Solo uległa zmianie. Sprawdź ponownie."
 }

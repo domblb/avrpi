@@ -12,7 +12,7 @@ sharing of diagnostic reports and opening external links.
 
 ## Build the APK
 
-Requirements: Node 18+, JDK 17 or 21, Android SDK (platform 36, build-tools). `ANDROID_HOME` or `android/local.properties` (`sdk.dir=…`).
+Requirements: Node 22+, JDK 21, Android SDK (platform 36, build-tools). `ANDROID_HOME` or `android/local.properties` (`sdk.dir=…`).
 
 ```bash
 cd mobile
