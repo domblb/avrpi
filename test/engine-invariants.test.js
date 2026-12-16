@@ -1,6 +1,6 @@
 'use strict';
-// R?gles du moteur (voir le plan de fiabilisation) : actions d'une liaison sans effet sur une autre, relances, plafond de volume,
-// ?chelle eISCP, Solo confirm? par relecture, provenance des presets. Un cas reste ? todo ? tant que sa phase n'est pas livr?e.
+// Règles du moteur (voir le plan de fiabilisation) : actions d'une liaison sans effet sur une autre, relances, plafond de volume,
+// échelle eISCP, Solo confirmé par relecture, provenance des presets.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { rig, stop, wait, until, createDevice, createEiscpDevice } = require('./_rig');
@@ -77,7 +77,7 @@ test('Fiche rectifiée dans le même paquet que MVL : pas de capture à l’anci
   assert.equal(dev.state.MVL, 40, `écart ${(dev.state.MVL - 40) / 2} dB : ${r.frames.join(' ')}`);
 });
 
-test('Sauvegarde puis import : une capture sans mesure ne doit pas rétablir le son', { todo: 'phase 5' }, async t => {
+test('Sauvegarde puis import : une capture sans mesure ne doit pas rétablir le son', async t => {
   const dev = createEiscpDevice({ zones: { 1: { volstep: null } } });
   const r = await open(t, dev);
   await r.post('/api/presets', { name: 'Nuit', fields: ['volume', 'mute'] });
@@ -203,7 +203,7 @@ test('Solo commencé après retour au premier plan : pas de restauration manuell
   assert.deepEqual(other.state.levels, before, `récupération manuelle : HTTP ${result.status}`);
 });
 
-test('Solo : refus B00 puis fermeture avant la relance, les niveaux doivent rester récupérables', { todo: 'phase 4' }, async t => {
+test('Solo : refus B00 puis fermeture avant la relance, les niveaux doivent rester récupérables', async t => {
   const { first, start, isolate, dev, store } = await soloRig(t);
   await isolate();
   const handle = dev.handle;

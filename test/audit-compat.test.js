@@ -1,5 +1,5 @@
 'use strict';
-// Audit de compatibilit? (Solo, import CLV, zones LX303, tonalit? de zone 2, prise muette, WebView ancienne).
+// Audit de compatibilité (Solo, import CLV, zones LX303, tonalité de zone 2, prise muette, WebView ancienne).
 // Repose sur test/_dom.js et test/_rig.js du 13/12/2026. Aucune connexion réseau.
 // Les assertions expriment le résultat souhaité. Les échecs signalent les écarts.
 const test = require('node:test');

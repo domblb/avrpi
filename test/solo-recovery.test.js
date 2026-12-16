@@ -172,3 +172,44 @@ test('interface : sauvegarde bloquée ou en attente, Solo désactivé, choix env
   assert.equal(forget._.p.hidden, true);
   assert.equal(recover._.p.hidden, true);
 });
+
+// Fin de Solo refusée par l'ampli : la sauvegarde n'est effacée que sur des niveaux relus. Elle reste, se récupère à la
+// main, et n'est pas réécrite en boucle sur cette liaison.
+test('fin de Solo refusée pour de bon : sauvegarde gardée, une seule écriture, récupération à la main', async () => {
+  const dev = createDevice({ demo: true, profile: 'fy11' });
+  dev.state.levels = [...ORIGINAL];
+  let refuse = false;
+  const handle = dev.handle;
+  dev.handle = (c) => (refuse && /^\d{14,}ILV$/.test(c) ? ['E04'] : handle(c));   // refusée, rien d'appliqué
+  const store = storeWith();
+  const a = rig({ dev, store });
+  a.avr.connect('x', 8102); await a.synced();
+  assert.equal((await a.post('/api/solo', { index: 2 })).status, 200);
+  await until(() => dev.state.levels[0] === 26, 5000);
+  refuse = true;
+  const before = levelWrites(a).length;
+  await a.post('/api/solo', { restore: true });
+  await until(() => a.avr.state.soloPending === true, 16000);
+  assert.ok(store.cfg.soloBackup, 'gardée : niveaux jamais relus');
+  assert.equal(levelWrites(a).length - before, 1, 'pas de nouvelle écriture automatique');
+  assert.ok(a.avr.state.soloKey);
+  stop(a);
+});
+
+// Solo pressé avant que la liaison ait dit modèle et MAC : ils sont demandés d'abord. Relâché entre-temps, il ne démarre
+// pas ; un ampli qui ne les dit jamais garde une sauvegarde sans identité, récupérable seulement à la main.
+test('Solo relâché pendant l\'identification : rien ne démarre ; ampli sans identité : sauvegarde « host »', async () => {
+  const store = storeWith();
+  const a = rig({ store, reply: (c, l) => (c === '?RGD' || c === '?SVB' ? [] : l) });
+  a.avr.connect('x', 8102); await a.synced();
+  assert.equal(a.avr.live.model, undefined);
+  const pressed = a.post('/api/solo', { index: 2 });
+  await a.post('/api/solo', { restore: true });
+  assert.deepEqual((await pressed).body, { cancelled: true });
+  assert.deepEqual(levelWrites(a), []);
+  assert.equal(store.cfg.soloBackup, undefined);
+  assert.equal((await a.post('/api/solo', { index: 2 })).status, 200);
+  assert.equal(store.cfg.soloBackup.identity, 'host');
+  await a.post('/api/solo', { restore: true });
+  stop(a);
+});

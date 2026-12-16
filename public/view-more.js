@@ -252,7 +252,10 @@ function backupText() {
   const local = {};
   for (const k of LOCAL_KEYS) { const v = store.get(k); if (v !== undefined) local[k] = v; }
   const m = App.meta;
-  return JSON.stringify({ app: 'pioneer-remote', version: 1, date: new Date().toISOString(), presets: m.presets.map(({ name, data }) => ({ name, data })),
+  // Format 2 : chaque preset garde ce qui dit si son volume a été mesuré (verifiedVolumes, pendingVolume). Sans eux, une
+  // capture qui n'avait pas pu mesurer le volume d'un ampli eISCP retirait la sourdine une fois restaurée.
+  return JSON.stringify({ app: 'pioneer-remote', version: 2, date: new Date().toISOString(),
+    presets: m.presets.map(({ name, data, verifiedVolumes, pendingVolume }) => ({ name, data, ...(verifiedVolumes ? { verifiedVolumes } : {}), ...(pendingVolume ? { pendingVolume } : {}) })),
     config: { maxVolume: m.maxVolume, commandDelay: m.commandDelay, volumeScale: m.volumeScale, zoneScale: m.zoneScale }, local }, null, 1);
 }
 async function restoreBackup(text) {

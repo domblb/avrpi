@@ -1,5 +1,5 @@
 'use strict';
-// Audit de la 1.5.6 (veille, mode Basic, ECN, volume eISCP sans fiche) : simulateurs en m?moire.
+// Audit de la 1.5.6 (veille, mode Basic, ECN, volume eISCP sans fiche) : simulateurs en mémoire.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {rig,stop,wait,until,createEiscpDevice}=require('./_rig');
