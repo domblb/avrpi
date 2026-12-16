@@ -9,6 +9,11 @@ const { author } = require('./_auth');
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SHADES = ' .:-=+*#%@';
 const sum = (c) => Object.values(c).reduce((a, b) => a + b, 0);
+// "direct" = a request to /links.json without origin (browser tab, crawler, script): not an app launch. Kept apart from
+// the launch, device and install totals, and shown on its own.
+const DIRECT = 'direct';
+const apps = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== DIRECT));
+const directNote = (v) => (v ? `(not launches: direct=${v})` : '');
 const pairs = (c) => Object.entries(c).sort().map(([k, v]) => `${k}=${v}`).join('  ');
 const weekday = (d) => WEEKDAYS[(new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7];
 const validTz = (tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } };
@@ -54,32 +59,35 @@ module.exports = async (req, res) => {
   const hash = (i) => { const flat = out[i]?.result || [], c = {}; for (let j = 0; j + 1 < flat.length; j += 2) c[flat[j]] = +flat[j + 1]; return c; };
   const at = (p, i) => hash(PER_DAY.indexOf(p) * n + i);
   const rows = [], total = {}, countries = {}, hoursByDay = {};
+  let direct = 0;
   days.forEach((d, i) => {
-    const counts = at('opens', i), devices = sum(at('devices', i)), installs = sum(at('installs', i));
+    const all = at('opens', i), counts = apps(all), devices = sum(apps(at('devices', i))), installs = sum(apps(at('installs', i)));
+    const dayDirect = all[DIRECT] || 0;
+    direct += dayDirect;
     for (const [k, v] of Object.entries(counts)) total[k] = (total[k] || 0) + v;
     for (const [k, v] of Object.entries(at('countries', i))) countries[k] = (countries[k] || 0) + v;
     const hours = at('hours', i);
     if (Object.keys(hours).length) hoursByDay[d] = hours;
-    if (Object.keys(counts).length) rows.push({ day: d, weekday: weekday(d), total: sum(counts), ...(devices ? { devices } : {}), ...(installs ? { installs } : {}), counts });
+    if (Object.keys(all).length) rows.push({ day: d, weekday: weekday(d), total: sum(counts), ...(devices ? { devices } : {}), ...(installs ? { installs } : {}), ...(dayDirect ? { direct: dayDirect } : {}), counts });
   });
-  const monthly = months.map((m, i) => ({ month: m, ...hash(PER_DAY.length * n + i) })).filter((m) => Object.keys(m).length > 1);
+  const monthly = months.map((m, i) => ({ month: m, ...apps(hash(PER_DAY.length * n + i)) })).filter((m) => Object.keys(m).length > 1);
   // Phones per receiver model and month (compatibility study), most used first
   const amps = months.map((m, i) => ({ month: m, models: hash(PER_DAY.length * n + months.length + i) })).filter((a) => Object.keys(a.models).length);
   const grid = heatmap(hoursByDay, tz);
   if (query.format === 'text') {
     const byCount = Object.entries(countries).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join('  ');
     const lines = [
-      `total ${n}d  total=${sum(total)}  ${pairs(total)}`,
+      [`total ${n}d  total=${sum(total)}`, pairs(total), directNote(direct)].filter(Boolean).join('  '),
       ...monthly.map(({ month, ...c }) => `devices ${month}  total=${sum(c)}  ${pairs(c)}`),
       ...amps.map(({ month, models }) => `amps ${month}  total=${sum(models)}  ${Object.entries(models).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('  ')}`),
       byCount ? `countries ${n}d  ${byCount}` : '',
-      ...rows.map((r) => [`${r.day} ${r.weekday}  total=${r.total}`, r.devices ? `devices=${r.devices}` : '', r.installs ? `installs=${r.installs}` : '', pairs(r.counts)].filter(Boolean).join('  ')),
+      ...rows.map((r) => [`${r.day} ${r.weekday}  total=${r.total}`, r.devices ? `devices=${r.devices}` : '', r.installs ? `installs=${r.installs}` : '', pairs(r.counts), directNote(r.direct)].filter(Boolean).join('  ')),
       Object.keys(hoursByDay).length ? `\n${heatmapText(grid, tz)}` : '',
     ].filter(Boolean);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.status(200).send(lines.join('\n') + '\n');
     return;
   }
-  res.status(200).json({ days: n, total, monthly, amps, countries, tz, heatmap: grid, rows });
+  res.status(200).json({ days: n, total, direct, monthly, amps, countries, tz, heatmap: grid, rows });
 };
 module.exports.heatmap = heatmap;

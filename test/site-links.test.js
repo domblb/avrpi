@@ -200,3 +200,33 @@ test('stats: the key is accepted in the Authorization header too', () => withRed
   assert.strictEqual(await ask({ headers: { authorization: 'Bearer nope' } }), 404);
   assert.strictEqual(await ask({ query: { key: ['secret'] } }), 404);
 }));
+
+test('stats: requests without origin ("direct") are shown apart, outside the launch totals', () => withRedis((cmds) => cmds.map((c) => {
+  const k = c[1] || '';
+  if (k === `opens:${links.day()}`) return { result: ['android:1.5.4', '3', 'direct', '49'] };
+  if (k === `devices:${links.day()}`) return { result: ['android:1.5.4', '2', 'direct', '5'] };
+  if (k === `installs:${links.day()}`) return { result: ['android:1.5.4', '1', 'direct', '4'] };
+  if (k === `devices:${links.day().slice(0, 7)}`) return { result: ['android:1.5.4', '2', 'direct', '5'] };
+  return { result: [] };
+}), async () => {
+  const res = fakeRes();
+  await stats({ query: { key: 'secret', days: '1' } }, res);
+  assert.deepStrictEqual(res.body.total, { 'android:1.5.4': 3 }, 'launch totals hold app launches only');
+  assert.strictEqual(res.body.direct, 49);
+  assert.strictEqual(res.body.rows[0].total, 3);
+  assert.strictEqual(res.body.rows[0].direct, 49);
+  assert.strictEqual(res.body.rows[0].devices, 2);
+  assert.strictEqual(res.body.rows[0].installs, 1);
+  const txt = fakeRes();
+  await stats({ query: { key: 'secret', days: '1', format: 'text' } }, txt);
+  assert.match(txt.body, /^total 1d {2}total=3 {2}android:1\.5\.4=3 {2}\(not launches: direct=49\)\n/);
+  assert.match(txt.body, /\ndevices \d{4}-\d\d {2}total=2 {2}android:1\.5\.4=2\n/);
+  assert.match(txt.body, /\n\d{4}-\d\d-\d\d \w{3} {2}total=3 {2}devices=2 {2}installs=1 {2}android:1\.5\.4=3 {2}\(not launches: direct=49\)\n/);
+}));
+
+test('stats: a day with only "direct" requests still shows them', () => withRedis((cmds) => cmds.map((c) => ({ result: c[1] === `opens:${links.day()}` ? ['direct', '7'] : [] })), async () => {
+  const txt = fakeRes();
+  await stats({ query: { key: 'secret', days: '1', format: 'text' } }, txt);
+  assert.match(txt.body, /^total 1d {2}total=0 {2}\(not launches: direct=7\)\n/);
+  assert.match(txt.body, /\n\d{4}-\d\d-\d\d \w{3} {2}total=0 {2}\(not launches: direct=7\)\n/);
+}));
