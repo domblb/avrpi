@@ -169,11 +169,11 @@ test('journal : « merge » regroupe avec la dernière ligne de même titre, san
 
 test('erreur de connexion : un titre court par famille, le texte brut reste à part', () => {
   const kind = (e) => Diag.connectionProblem(e).kind;
-  assert.equal(kind('failed to connect to /192.168.3.62 (port 8102) from /192.168.3.37 (port 54820) after 5000ms: isConnected failed: EHOSTUNREACH (No route to host)'), 'unreachable');
-  assert.equal(kind('failed to connect to /192.168.3.62 (port 8102) from /192.168.3.37 (port 34536) after 5000ms'), 'unreachable');
-  assert.equal(kind('connect ETIMEDOUT 192.168.3.62:8102'), 'unreachable');
+  assert.equal(kind('failed to connect to /192.168.1.62 (port 8102) from /192.168.1.37 (port 54820) after 5000ms: isConnected failed: EHOSTUNREACH (No route to host)'), 'unreachable');
+  assert.equal(kind('failed to connect to /192.168.1.62 (port 8102) from /192.168.1.37 (port 34536) after 5000ms'), 'unreachable');
+  assert.equal(kind('connect ETIMEDOUT 192.168.1.62:8102'), 'unreachable');
   assert.equal(kind('timeout'), 'unreachable');
-  assert.equal(kind('connect ECONNREFUSED 192.168.3.62:23'), 'refused');
+  assert.equal(kind('connect ECONNREFUSED 192.168.1.62:23'), 'refused');
   assert.equal(kind('Software caused connection abort'), 'dropped');
   assert.equal(kind('read ECONNRESET'), 'dropped');
   assert.equal(kind('serveur local injoignable'), 'local');
@@ -190,23 +190,23 @@ test('coupure de connexion : rien au journal si elle est brève, une seule ligne
   const j = Diag.createJournal({ now: () => t });
   const o = Diag.createOutage({ journal: j, now: () => t, graceMs: 30000 });
   // Sortie de veille du téléphone : trois tentatives ratées puis ça repart
-  o.fail('Software caused connection abort', '192.168.3.62');
-  t += 8000; o.fail('failed to connect to /192.168.3.62 (port 8102) from /192.168.3.37 (port 34536) after 5000ms', '192.168.3.62');
-  t += 12000; o.fail('failed to connect to /192.168.3.62 (port 8102) from /192.168.3.37 (port 34124) after 5000ms', '192.168.3.62');
+  o.fail('Software caused connection abort', '192.168.1.62');
+  t += 8000; o.fail('failed to connect to /192.168.1.62 (port 8102) from /192.168.1.37 (port 34536) after 5000ms', '192.168.1.62');
+  t += 12000; o.fail('failed to connect to /192.168.1.62 (port 8102) from /192.168.1.37 (port 34124) after 5000ms', '192.168.1.62');
   t += 1000; o.ok();
   assert.equal(j.list().length, 0);
   // Ampli éteint : la coupure dure, une ligne et une seule
-  t += 100000; o.fail('timeout', '192.168.3.62');
-  for (let i = 0; i < 6; i++) { t += 20000; o.fail('connect EHOSTUNREACH 192.168.3.62:8102', '192.168.3.62'); }
+  t += 100000; o.fail('timeout', '192.168.1.62');
+  for (let i = 0; i < 6; i++) { t += 20000; o.fail('connect EHOSTUNREACH 192.168.1.62:8102', '192.168.1.62'); }
   assert.equal(j.list().length, 1);
   assert.equal(j.list()[0].n, 1);
   assert.equal(j.list()[0].title, Diag.connectionProblem('timeout').title);
-  assert.match(j.list()[0].raw, /192\.168\.3\.62/);
+  assert.match(j.list()[0].raw, /192\.168\.1\.62/);
   // La coupure se termine : la ligne reste, comme un fait passé (ni majeure, ni non lue)
   o.ok();
   assert.deepEqual([j.list().length, j.list()[0].sev, j.unread], [1, 'minor', 0]);
   // La coupure suivante est signalée à son tour ; finie, elle rejoint la précédente (une ligne, un compteur)
-  t += 5000; o.fail('timeout', '192.168.3.62'); t += 40000; o.fail('timeout', '192.168.3.62');
+  t += 5000; o.fail('timeout', '192.168.1.62'); t += 40000; o.fail('timeout', '192.168.1.62');
   assert.deepEqual([j.list().length, j.list()[0].sev, j.unread], [2, 'major', 1]);
   o.ok();
   assert.deepEqual([j.list().length, j.list()[0].n, j.unread], [1, 2, 0]);

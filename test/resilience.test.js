@@ -216,11 +216,11 @@ test('adresse MAC : lue sur la réponse « SVB », comparée sans ponctuation', 
   const probes = createProbes((host, port) => {
     const s = new EventEmitter();
     s.setEncoding = () => {}; s.destroy = () => {}; s.setTimeout = () => {};
-    s.write = (d) => { if (/\?SVB/.test(d)) setImmediate(() => s.emit('data', 'SVB00E036EF3788\r\n')); };
+    s.write = (d) => { if (/\?SVB/.test(d)) setImmediate(() => s.emit('data', 'SVB00E036AA0001\r\n')); };
     setImmediate(() => (host === '10.0.0.20' ? s.emit('connect') : s.emit('error', new Error('EHOSTUNREACH'))));
     return s;
   });
-  assert.equal(await probes.askMac('10.0.0.20', 23, 500), '00E036EF3788');
+  assert.equal(await probes.askMac('10.0.0.20', 23, 500), '00E036AA0001');
   assert.equal(await probes.askMac('10.0.0.21', 23, 500), null);
 });
 
@@ -229,13 +229,13 @@ test('ampli injoignable à son adresse : retrouvé ailleurs par sa MAC, l\'appli
   const asked = [];
   const { engine, config, setConfig } = engineOn(avr, {
     discoverFn: async () => ({ found: [{ host: 'old', port: 23 }, { host: 'other', port: 8102 }, { host: 'new', port: 23 }] }),
-    idFn: async (h) => { asked.push(h); return { mac: h === 'new' ? '00:E0:36:EF:37:88' : '00E036000001', model: 'VSX-1021' }; },
+    idFn: async (h) => { asked.push(h); return { mac: h === 'new' ? '00:E0:36:AA:00:01' : '00E036000001', model: 'VSX-1021' }; },
   });
   const events = [];
   engine.subscribe((ev, d) => { if (ev === 'relocated') events.push(d); });
   setConfig({ host: 'old', port: 23 });
   avr.connect('old', 23); await idle(avr);
-  await until(() => config().mac === '00E036EF3788');
+  await until(() => config().mac === '00E036AA0001');
   net.down = true; net.sock.destroy();
   await until(() => events.length, 3000);
   assert.deepEqual(asked, ['other', 'new']);

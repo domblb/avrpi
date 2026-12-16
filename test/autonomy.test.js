@@ -52,13 +52,13 @@ test('identité : MAC et modèle lus d\'une seule connexion (« ?SVB », « ?RGD
     const s = new EventEmitter();
     s.setEncoding = () => {}; s.destroy = () => {}; s.setTimeout = () => {};
     s.write = (d) => {
-      if (/\?SVB/.test(d) && host === 'a') setImmediate(() => s.emit('data', 'SVB00E036EF3788\r\n'));
+      if (/\?SVB/.test(d) && host === 'a') setImmediate(() => s.emit('data', 'SVB00E036AA0001\r\n'));
       if (/\?RGD/.test(d)) setImmediate(() => s.emit('data', 'RGD<001><VSX-924/SYXE8>\r\n'));
     };
     setImmediate(() => (host === 'none' ? s.emit('error', new Error('EHOSTUNREACH')) : s.emit('connect')));
     return s;
   });
-  assert.deepEqual(await probes.askIdentity('a', 23, 600), { mac: '00E036EF3788', model: 'VSX-924' });
+  assert.deepEqual(await probes.askIdentity('a', 23, 600), { mac: '00E036AA0001', model: 'VSX-924' });
   assert.deepEqual(await probes.askIdentity('b', 23, 600), { mac: null, model: 'VSX-924' }, 'pas de MAC (VSX-924) : le modèle suffit');
   assert.deepEqual(await probes.askIdentity('none', 23, 300), { mac: null, model: null });
 });
@@ -76,8 +76,8 @@ function relocation(t, { saved, found, ids }) {
   return { avr, net, ...e, searches, events };
 }
 test('adresse enregistrée injoignable : recherche dès le premier échec, ampli retrouvé par sa MAC', async (t) => {
-  const r = relocation(t, { saved: { mac: '00E036EF3788', model: 'VSX-1021' }, found: [{ host: 'x', port: 23 }, { host: 'new', port: 23 }],
-    ids: { x: { mac: '00E036000001', model: 'VSX-1021' }, new: { mac: '00E036EF3788', model: 'VSX-1021' } } });
+  const r = relocation(t, { saved: { mac: '00E036AA0001', model: 'VSX-1021' }, found: [{ host: 'x', port: 23 }, { host: 'new', port: 23 }],
+    ids: { x: { mac: '00E036000001', model: 'VSX-1021' }, new: { mac: '00E036AA0001', model: 'VSX-1021' } } });
   r.net.down = true;
   r.avr.connect('old', 23);   // démarrage de l'appli : l'adresse enregistrée ne répond plus
   await until(() => r.events.length, 3000);
@@ -103,7 +103,7 @@ test('deux amplis du même modèle : l\'appli ne choisit pas', async (t) => {
 });
 
 test('MAC connue et différente : même modèle, mais ce n\'est pas le même ampli', async (t) => {
-  const r = relocation(t, { saved: { mac: '00E036EF3788', model: 'VSX-924' }, found: [{ host: 'b', port: 23 }],
+  const r = relocation(t, { saved: { mac: '00E036AA0001', model: 'VSX-924' }, found: [{ host: 'b', port: 23 }],
     ids: { b: { mac: '00E036000001', model: 'VSX-924' } } });
   r.net.down = true; r.avr.connect('old', 23);
   await until(() => r.searches.length, 3000); await wait(200);
@@ -127,7 +127,7 @@ test('identité gardée : MAC et modèle mémorisés une fois connecté ; une au
   e.setConfig({ host: 'x', port: 23 });
   avr.connect('x', 23); await idle(avr);
   await until(() => e.config().mac && e.config().model);
-  assert.deepEqual([e.config().mac, e.config().model], ['00E036EF3788', avr.state.model]);
+  assert.deepEqual([e.config().mac, e.config().model], ['00E036AA0001', avr.state.model]);
   avr.connect = () => {};
   await e.engine.handle('POST', '/api/connect', { host: '10.0.0.50', port: 23 });
   assert.deepEqual([e.config().host, e.config().mac, e.config().model], ['10.0.0.50', undefined, undefined]);
