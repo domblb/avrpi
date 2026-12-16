@@ -14,7 +14,8 @@ The next Android package is `AVRpi-1.5.6.apk`. [Download the current stable rele
 - **Volume and presets.** On recent Pioneer, Onkyo and Integra receivers, the app checks your limit even when the receiver has not reported its volume scale. If an older or imported preset skips the volume, save it again once the volume appears.
 - **Finding your receiver.** Android can now pick up eISCP announcements. AVRpi checks that the receiver answers and remembers its control port.
 - **Standby and Basic mode.** AVRpi stops retrying sound settings refused in Basic mode and skips an unnecessary network search after standby.
-- **Zones and speakers.** Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels.
+- **Zones and speakers.** Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels, and keeps its backup until the receiver reports the original levels again.
+- **Reliability.** After switching receivers or reconnecting, nothing meant for the previous connection reaches the receiver. An older volume or input command is never sent again once you press − or choose another value, and the volume limit is checked again just before each step is sent.
 - **Confirmed by owners.** VSX-1122, SC-LX57 and SC-LX59.
 
 The [1.5.6 release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.6) will be available when the release is published.
@@ -194,6 +195,11 @@ Good to know:
 npm run fake         # fake receiver (TCP 8102 + SSDP) to try without hardware
 npm test             # protocol, parameters, discovery, API, presets, volume ceiling, error log, demo
 ```
+
+`test/fuzz-engine.test.js` replays random sequences of actions and faults (late, refused or missing replies, receiver
+switches) on simulated receivers and checks the engine rules; `npm test` runs 200 seeds. For a longer run:
+`FUZZ_SEEDS=5000 node --test test/fuzz-engine.test.js`. A failing seed can be replayed with `FUZZ_SEED=<seed>` and traced
+with `FUZZ_TRACE=1`.
 
 Variables: `PORT`, `HOST`, `PIONEER_CONFIG`, `PIONEER_PRESETS` (paths of the config / presets files).
 

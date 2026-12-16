@@ -125,3 +125,15 @@ test('allumage tout juste demandé : la consigne refusée pendant le démarrage 
   r.avr.send('04FN'); r.advance(30); r.data('E02'); r.advance(600);
   assert.deepEqual(r.sent.filter((c) => c === '04FN'), ['04FN', '04FN']);
 });
+
+test('journal : relance remplacée par une demande plus récente, bilan de la liaison à sa fermeture', (t) => {
+  const r = classic(t);
+  r.data('PWR0');
+  r.avr.send('101VL'); r.advance(20); r.data('E02');
+  r.avr.send('VD'); r.advance(600);
+  assert.deepEqual(r.sent.filter((c) => c === '101VL'), ['101VL'], 'la consigne remplacée ne repart pas');
+  assert.ok(r.infos.includes('retryDropped=superseded code=VL'), r.infos.join(' | '));
+  r.drop('offline');
+  assert.ok(r.infos.includes('linkStats sent=2 retried=0 dropped=1 refused=0'), r.infos.join(' | '));
+  assert.ok(r.infos.every((i) => !/sim/.test(i)), 'rien d\'identifiant au journal');
+});

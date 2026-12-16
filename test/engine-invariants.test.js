@@ -282,3 +282,50 @@ test('Reconnexion eISCP sans fiche immédiate : protocole conservé et lecture r
   assert.notEqual(r.avr.state.model, 'eISCP');
   assert.ok(largest < 60, `file de lecture : ${largest} questions`);
 });
+
+// Trouvés par la simulation de pannes (test/fuzz-engine.test.js, graines 3198 et 2061)
+test('Preset à la limite, écho en retard, puis consigne plus basse : « + » ne part pas de la seconde', async t => {
+  let cfg = { maxVolume: 121, commandDelay: 30 }, volume = 101;
+  class Socket extends EventEmitter {
+    constructor() { super(); setImmediate(() => this.emit('connect')); }
+    setEncoding() {} setTimeout() {} destroy() {}
+    write(d) {
+      const cmd = d.trim(), say = (s, ms) => setTimeout(() => this.emit('data', s + '\r'), ms);
+      if (cmd === '?P') say('PWR0', 2);
+      else if (cmd === '?V') say(`VOL${volume}`, 2);
+      else if (cmd === '121VL') { volume = 121; say('VOL121', 800); }   // appliquée, écho en retard
+      else if (cmd === 'VU') { volume += 2; say(`VOL${volume}`, 2); }
+      // 052VL : perdue, ni appliquée ni répondue
+    }
+  }
+  const avr = new Avr({ createSocket: () => new Socket() });
+  const engine = createEngine({ avr, store: { getConfig: () => cfg, saveConfig: (c) => { cfg = c; }, loadPresets: () => [] } });
+  t.after(() => avr.disconnect());
+  const cmd = (name, arg) => engine.handle('POST', '/api/cmd', { name, arg });
+  await engine.handle('POST', '/api/connect', { host: 'sim', port: 23 });
+  await until(() => avr.state.volume === 101, 3000);
+  await cmd('volumeSet', 121);
+  await wait(40);
+  await cmd('volumeSet', 52);
+  await wait(60);
+  const up = await cmd('volumeUp');
+  await wait(1200);
+  assert.ok(volume <= 121, `volume ${volume}, réponse ${JSON.stringify(up.body)}`);
+});
+
+test('eISCP, aucun compte reçu sur la liaison : une consigne restée sans réponse ne laisse pas passer « + »', async t => {
+  const dev = createEiscpDevice();
+  dev.state.MVL = 0x9A;   // −5 dB, au-dessus du plafond de −20 dB (bouton de l'ampli)
+  const stream = dev.stream;
+  dev.stream = () => { const io = stream(); return (s) => (/MVL/.test(s) ? '' : io(s)); };   // le volume ne répond jamais
+  const r = rig({ eiscpDev: dev, store: { cfg: { maxVolume: 121, commandDelay: 30 } } });
+  t.after(() => stop(r));
+  r.avr.gapMs = 5;
+  r.avr.connect('sim', 60128);
+  await until(() => r.avr.status === 'connected' && r.avr.state.power != null, 8000);
+  await r.post('/api/cmd', { name: 'volumeSet', arg: 89 });
+  await wait(100);
+  await r.post('/api/cmd', { name: 'volumeUp' });
+  await wait(300);
+  assert.ok(!r.frames.includes('MVLUP'), r.frames.join(' '));
+});
