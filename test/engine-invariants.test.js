@@ -41,7 +41,7 @@ test('Sans fiche : une ancienne consigne ne doit pas annuler six baisses confirm
   assert.equal(dev.state.MVL, 56, r.frames.join(' '));
 });
 
-test('Sans fiche : un appui avant le retour du preset ne dépasse jamais le plafond de -20 dB', { todo: 'phase 3' }, async t => {
+test('Sans fiche : un appui avant le retour du preset ne dépasse jamais le plafond de -20 dB', async t => {
   const dev = createEiscpDevice({ nri: false, zones: { 1: { volstep: 1 } } });
   const r = await open(t, dev);
   const raw = r.raws.at(-1), emit = raw.emit.bind(raw);
@@ -54,7 +54,7 @@ test('Sans fiche : un appui avant le retour du preset ne dépasse jamais le plaf
   assert.ok(dev.state.MVL <= 62, `${dev.state.MVL - 82} dB : ${r.frames.join(' ')}`);
 });
 
-test('Fiche rectifiée dans le même paquet que MVL : pas de capture à l’ancienne échelle', { todo: 'phase 3' }, async t => {
+test('Fiche rectifiée dans le même paquet que MVL : pas de capture à l’ancienne échelle', async t => {
   // Le pas physique reste 0,5 dB. La première fiche annonce à tort 1 dB.
   const dev = createEiscpDevice();
   dev.state.MVL = 40;
