@@ -173,6 +173,9 @@ App.on('status', (d) => {
   // Ampli qui redémarre son réseau juste après l'allumage : ni alerte ni diagnostic, l'appli retente toutes les 3 s
   if (d.status === 'disconnected' && d.error && d.host && !d.demo) {
     if (d.rebooting) { setConnState({ title: 'Le récepteur redémarre son réseau', sub: d.host, advice: "Certains modèles coupent leur réseau une à deux minutes après l'allumage. L'appli se reconnecte seule dès qu'il revient.", raw: d.error }); lostHost = d.host; return; }
+    // Ampli mis en veille qui a quitté le réseau peu après (VSX-1122 : sa veille réseau ne se lit pas) : ce n'est pas une
+    // panne, c'est son réglage « Network Standby ». Ni alerte ni diagnostic ; l'appli se reconnecte dès qu'il revient.
+    if (d.standbyDrop) { setConnState({ title: 'Le récepteur a coupé son réseau en veille', sub: d.host, advice: "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.", raw: d.error }); lostHost = d.host; return; }
   }
   if (d.status === 'disconnected' && d.error) {
     setMsg('');

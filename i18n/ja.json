@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "今後：新機能とほかのアンプ。Onkyo と Integra（eISCP プロトコル）はベータ版です。電源、音量、ミュート、入力、リスニングモード、ラジオ、ゾーンはすでに使えますが、スピーカーレベルはまだです。",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "ベータプログラムでは、特に Onkyo と Integra のアンプをお持ちのテスターを募集しています。どんな協力も歓迎です。",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "アップデートを簡単にするため、アプリはまもなく Google Play に登場します。その前にベータプログラムが始まります。登録できるようになったらアプリでお知らせします。テストへの協力を歓迎します。",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "今すぐ協力するには：設定 → このアプリについて → レポートを送信、またはガイド付きテスト。"
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "今すぐ協力するには：設定 → このアプリについて → レポートを送信、またはガイド付きテスト。",
+ "Mode de fonctionnement": "操作モード",
+ "Expert": "エキスパート",
+ "Basic": "ベーシック",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "操作モード：ベーシックモードでは、レシーバーはほとんどの音声設定（低音と高音、スピーカーレベル）を受け付けません。アプリから調整するにはエキスパートを選んでください。",
+ "Le récepteur est en mode de fonctionnement Basic": "レシーバーはベーシック操作モードです",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "このモードでは、ほとんどの音声設定を受け付けません。設置 › アンプの管理 › 操作モード、またはレシーバー本体のメニューで「エキスパート」を選んでください。",
+ "Le récepteur a coupé son réseau en veille": "レシーバーがスタンバイ中にネットワークを切りました",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "ネットワークスタンバイがオフになっていると思われます：リモコンまたは前面パネルで電源を入れ直してください。アプリは自動的に再接続します。アプリから電源を入れられるようにするには、レシーバーの Network Setup メニューで「Network Standby」をオンにしてください。"
 }

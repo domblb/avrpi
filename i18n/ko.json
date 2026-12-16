@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "다음 단계: 새로운 기능과 다른 리시버. Onkyo와 Integra(eISCP 프로토콜)는 베타 단계입니다. 전원, 볼륨, 음소거, 입력, 청취 모드, 라디오, 존은 이미 작동하며, 스피커 레벨은 아직 지원되지 않습니다.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "베타 프로그램에서 특히 Onkyo와 Integra 리시버 사용자를 테스터로 찾고 있습니다. 어떤 도움도 환영합니다.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "더 쉬운 업데이트를 위해 앱이 곧 Google Play에 출시됩니다. 그 전에 베타 프로그램이 열리며, 등록할 수 있게 되면 앱에서 알려 드립니다. 테스트에 대한 어떤 도움도 환영합니다.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "지금 바로 돕기: 설정 → 정보 → 보고서 보내기 또는 가이드 테스트."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "지금 바로 돕기: 설정 → 정보 → 보고서 보내기 또는 가이드 테스트.",
+ "Mode de fonctionnement": "작동 모드",
+ "Expert": "전문가",
+ "Basic": "기본",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "작동 모드: 기본 모드에서는 리시버가 대부분의 음향 설정(저음과 고음, 스피커 레벨)을 거부합니다. 앱에서 조정하려면 전문가를 선택하세요.",
+ "Le récepteur est en mode de fonctionnement Basic": "리시버가 기본 작동 모드입니다",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "이 모드에서는 대부분의 음향 설정을 거부합니다. 설치 › 앰프 관리 › 작동 모드 또는 리시버 자체 메뉴에서 “전문가”를 선택하세요.",
+ "Le récepteur a coupé son réseau en veille": "리시버가 대기 중에 네트워크를 껐습니다",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "네트워크 대기가 꺼져 있는 것 같습니다: 리모컨이나 전면 패널로 다시 켜면 앱이 자동으로 다시 연결합니다. 앱에서 켤 수 있으려면 리시버의 Network Setup 메뉴에서 “Network Standby”를 켜세요."
 }

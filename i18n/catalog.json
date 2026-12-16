@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": ""
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "",
+ "Mode de fonctionnement": "",
+ "Expert": "",
+ "Basic": "",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "",
+ "Le récepteur est en mode de fonctionnement Basic": "",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "",
+ "Le récepteur a coupé son réseau en veille": "",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": ""
 }

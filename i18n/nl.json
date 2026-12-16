@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Wat volgt: nieuwe functies en andere receivers. Onkyo en Integra (eISCP-protocol) zijn in bèta: aan/uit, volume, dempen, ingangen, luistermodi, radio en zones werken al, de luidsprekerniveaus nog niet.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Een bètaprogramma zoekt testers, vooral met Onkyo- en Integra-receivers: alle hulp is welkom.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "De app komt binnenkort naar Google Play, voor eenvoudigere updates. Eerst start een bètaprogramma: de app laat je weten wanneer je je kunt aanmelden, en alle hulp bij het testen is welkom.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Nu al helpen: Instellingen → Over → Rapport versturen, of Begeleide test."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Nu al helpen: Instellingen → Over → Rapport versturen, of Begeleide test.",
+ "Mode de fonctionnement": "Bedieningsmodus",
+ "Expert": "Expert",
+ "Basic": "Basis",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Bedieningsmodus: in de modus Basis weigert de receiver de meeste geluidsinstellingen (bas en hoge tonen, luidsprekerniveaus). Kies Expert om ze vanuit de app te regelen.",
+ "Le récepteur est en mode de fonctionnement Basic": "De receiver staat in de bedieningsmodus Basis",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In deze modus weigert hij de meeste geluidsinstellingen. Kies „Expert” in Installatie › Beheer van de versterker › Bedieningsmodus, of in het menu van de receiver.",
+ "Le récepteur a coupé son réseau en veille": "De receiver heeft zijn netwerk in stand-by uitgeschakeld",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Zijn netwerk-stand-by staat waarschijnlijk uit: zet hem weer aan met de afstandsbediening of het frontpaneel, de app maakt vanzelf weer verbinding. Om hem vanuit de app aan te kunnen zetten, schakel je „Network Standby” in via het menu Network Setup van de receiver."
 }

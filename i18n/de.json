@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Als Nächstes: neue Funktionen und weitere Receiver. Onkyo und Integra (eISCP-Protokoll) sind in der Beta: Ein/Aus, Lautstärke, Stummschaltung, Eingänge, Hörmodi, Radio und Zonen funktionieren bereits, die Lautsprecherpegel noch nicht.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Ein Betaprogramm sucht Tester, vor allem mit Onkyo- und Integra-Receivern: Jede Hilfe ist willkommen.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Die App kommt bald zu Google Play, für einfachere Updates. Vorher startet ein Betaprogramm: Die App sagt dir, wann du dich anmelden kannst, und jede Hilfe beim Testen ist willkommen.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Jetzt schon helfen: Einstellungen → Über → Bericht senden, oder Geführter Test."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Jetzt schon helfen: Einstellungen → Über → Bericht senden, oder Geführter Test.",
+ "Mode de fonctionnement": "Betriebsmodus",
+ "Expert": "Expert",
+ "Basic": "Basis",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Betriebsmodus: Im Modus Basis lehnt der Receiver die meisten Klangeinstellungen ab (Bässe und Höhen, Lautsprecherpegel). Wähle Expert, um sie in der App einzustellen.",
+ "Le récepteur est en mode de fonctionnement Basic": "Der Receiver ist im Betriebsmodus Basis",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In diesem Modus lehnt er die meisten Klangeinstellungen ab. Wähle „Expert“ unter Installation › Receiver-Verwaltung › Betriebsmodus oder im Menü des Receivers.",
+ "Le récepteur a coupé son réseau en veille": "Der Receiver hat sein Netzwerk im Standby abgeschaltet",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Sein Netzwerk-Standby ist wahrscheinlich aus: Schalte ihn mit der Fernbedienung oder an der Front wieder ein, die App verbindet sich von selbst. Damit du ihn aus der App einschalten kannst, aktiviere „Network Standby“ im Menü Network Setup des Receivers."
 }

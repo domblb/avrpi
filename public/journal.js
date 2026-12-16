@@ -73,7 +73,7 @@ const Diag = (() => {
   // de « allumer / éteindre » pendant que l'ampli change d'état). { label } : nom du réglage, null si inconnu (le code
   // brut est alors montré). Relevé dans des rapports : des alertes « 02TR », « C__60CLV », « ?ATS », « TPI ».
   const REJECT_LABELS = [[/^\d*BA$/, 'Graves'], [/^\d*TR$/, 'Aigus'], [/^P[OF]$/, 'Alimentation'], [/^T[PF][ID]$|^[A-G]\d{2}PR$|^\d+TP$/, 'Radio'],
-    [/^\d{2}FN$/, 'Entrée'], [/^\d{3}VL$|^V[UD]$/, 'Volume'], [/^\d{4}SR$/, "Mode d'écoute"], [/^M[OF]$/, 'Mute']];
+    [/^\d{2}FN$/, 'Entrée'], [/^\d{3}VL$|^V[UD]$/, 'Volume'], [/^\d{4}SR$/, "Mode d'écoute"], [/^M[OF]$/, 'Mute'], [/^\dTO$/, 'Tonalité']];
   const CLV_CHANNEL = { L__: 'FL', C__: 'C', R__: 'FR', SL_: 'SL', SR_: 'SR', SBL: 'SBL', SBR: 'SBR', SW_: 'SW', LH_: 'FHL', RH_: 'FHR', LW_: 'FWL', RW_: 'FWR' };
   function rejectedWhat({ cmd, code }, meta = {}) {
     const c = String(cmd || '');

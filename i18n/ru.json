@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Дальше: новые функции и другие ресиверы. Onkyo и Integra (протокол eISCP) в бета-версии: питание, громкость, отключение звука, входы, режимы прослушивания, радио и зоны уже работают, уровни колонок пока нет.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Бета-программа ищет тестировщиков, особенно с ресиверами Onkyo и Integra: любая помощь приветствуется.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Скоро приложение появится в Google Play, чтобы обновления стали проще. Сначала откроется бета-программа: приложение сообщит, когда можно будет записаться, и любая помощь в тестировании приветствуется.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Помочь уже сейчас: Настройки → О приложении → Отправить отчёт или Пошаговая проверка."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Помочь уже сейчас: Настройки → О приложении → Отправить отчёт или Пошаговая проверка.",
+ "Mode de fonctionnement": "Режим работы",
+ "Expert": "Эксперт",
+ "Basic": "Базовый",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Режим работы: в режиме «Базовый» ресивер отклоняет большинство настроек звука (НЧ и ВЧ, уровни колонок). Выберите «Эксперт», чтобы настраивать их из приложения.",
+ "Le récepteur est en mode de fonctionnement Basic": "Ресивер в режиме работы «Базовый»",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "В этом режиме он отклоняет большинство настроек звука. Выберите «Эксперт» в разделе Установка › Управление ресивером › Режим работы или в меню ресивера.",
+ "Le récepteur a coupé son réseau en veille": "Ресивер отключил сеть в режиме ожидания",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Вероятно, сетевой режим ожидания выключен: включите ресивер пультом или с передней панели, приложение переподключится само. Чтобы включать его из приложения, активируйте «Network Standby» в меню Network Setup ресивера."
 }

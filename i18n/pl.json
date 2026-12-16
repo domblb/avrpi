@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Dalej: nowe funkcje i kolejne amplitunery. Onkyo i Integra (protokół eISCP) są w fazie beta: zasilanie, głośność, wyciszenie, wejścia, tryby odsłuchu, radio i strefy już działają, poziomy głośników jeszcze nie.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Program beta szuka testerów, zwłaszcza z amplitunerami Onkyo i Integra: każda pomoc jest mile widziana.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Aplikacja wkrótce trafi do Google Play, aby aktualizacje były prostsze. Najpierw ruszy program beta: aplikacja powiadomi cię, kiedy będzie można się zapisać, a każda pomoc w testach jest mile widziana.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Aby pomóc już teraz: Ustawienia → O aplikacji → Wyślij raport lub Test z przewodnikiem."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Aby pomóc już teraz: Ustawienia → O aplikacji → Wyślij raport lub Test z przewodnikiem.",
+ "Mode de fonctionnement": "Tryb pracy",
+ "Expert": "Ekspert",
+ "Basic": "Podstawowy",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Tryb pracy: w trybie Podstawowy amplituner odrzuca większość ustawień dźwięku (bas i tony wysokie, poziomy głośników). Wybierz Ekspert, aby regulować je z aplikacji.",
+ "Le récepteur est en mode de fonctionnement Basic": "Amplituner jest w trybie pracy Podstawowy",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "W tym trybie odrzuca większość ustawień dźwięku. Wybierz „Ekspert” w Instalacja › Zarządzanie wzmacniaczem › Tryb pracy albo w menu amplitunera.",
+ "Le récepteur a coupé son réseau en veille": "Amplituner wyłączył sieć w trybie czuwania",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Gotowość sieciowa jest prawdopodobnie wyłączona: włącz go ponownie pilotem lub z panelu przedniego, aplikacja połączy się sama. Aby móc włączać go z aplikacji, włącz „Network Standby” w menu Network Setup amplitunera."
 }

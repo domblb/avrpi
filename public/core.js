@@ -308,6 +308,12 @@ function connectSSE() {
     if (Zones.toneRefused(r)) { App.z2ToneRefused = Zones.toneSnapshot(App.state); App.render(); return; }
     const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
     if (def) (App.rejected ||= {})[code2] = Date.now();
+    // Mode de fonctionnement Basic (« SSA2 », relevé sur un VSX-923, qui affiche alors « Basic Mode Now ») : l'ampli refuse
+    // les réglages du son. Le journal dit comment en sortir, plutôt que « indisponible pour l'instant ».
+    if (r.code === 'E02' && (App.state?.params?.SSA === 2 || /BASIC MODE/i.test(App.state?.display || ''))) {
+      App.problem({ title: 'Le récepteur est en mode de fonctionnement Basic', advice: "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.", raw: `${r.cmd} → ${r.code}` });
+      return;
+    }
     const what = Diag.rejectedWhat(r, App.meta);
     if (!what.skip) App.problem(Diag.rejectedEntry(r, what.label));
   });

@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Next: new features and other receivers. Onkyo and Integra (eISCP protocol) are in beta: power, volume, mute, inputs, listening modes, radio and zones already work, speaker levels not yet.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "A beta programme is looking for testers, especially with Onkyo and Integra receivers: any help is welcome.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "The app is coming to Google Play soon, for easier updates. A beta programme will open first: the app will tell you when you can sign up, and any help with testing is welcome.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "To help right now: Settings → About → Send a report, or Guided discovery."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "To help right now: Settings → About → Send a report, or Guided discovery.",
+ "Mode de fonctionnement": "Operation mode",
+ "Expert": "Expert",
+ "Basic": "Basic",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Operation mode: in Basic mode, the receiver refuses most sound settings (bass and treble, speaker levels). Choose Expert to adjust them from the app.",
+ "Le récepteur est en mode de fonctionnement Basic": "The receiver is in Basic operation mode",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "In this mode it refuses most sound settings. Choose “Expert” in Installation › Receiver management › Operation mode, or in the receiver’s own menu.",
+ "Le récepteur a coupé son réseau en veille": "The receiver switched off its network in standby",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Its network standby is probably off: switch it back on with its remote or front panel, and the app reconnects by itself. To be able to switch it on from the app, turn on “Network Standby” in the receiver’s Network Setup menu."
 }

@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "接下来：新功能和更多功放。Onkyo 和 Integra（eISCP 协议）处于测试阶段：开关机、音量、静音、输入、聆听模式、收音机和分区已经可用，扬声器电平尚不支持。",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "测试计划正在招募测试者，尤其是使用 Onkyo 和 Integra 功放的用户：欢迎任何帮助。",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "应用即将上架 Google Play，让更新更简单。在此之前会先开放测试计划：可以报名时应用会通知你，欢迎任何测试方面的帮助。",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "现在就想帮忙：设置 → 关于 → 发送报告，或引导检测。"
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "现在就想帮忙：设置 → 关于 → 发送报告，或引导检测。",
+ "Mode de fonctionnement": "操作模式",
+ "Expert": "专家",
+ "Basic": "基本",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "操作模式：在“基本”模式下，接收机会拒绝大部分声音设置（低音和高音、音箱电平）。选择“专家”即可在应用中调整。",
+ "Le récepteur est en mode de fonctionnement Basic": "接收机处于“基本”操作模式",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "在此模式下，它会拒绝大部分声音设置。请在 安装 › 功放管理 › 操作模式 中选择“专家”，或在接收机自身的菜单中设置。",
+ "Le récepteur a coupé son réseau en veille": "接收机在待机时关闭了网络",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "它的网络待机可能已关闭：请用遥控器或前面板重新开机，应用会自动重新连接。若想从应用开机，请在接收机的 Network Setup 菜单中开启“Network Standby”。"
 }

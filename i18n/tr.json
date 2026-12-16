@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "Sırada: yeni özellikler ve başka alıcılar. Onkyo ve Integra (eISCP protokolü) beta aşamasında: açma/kapama, ses, sessiz, girişler, dinleme modları, radyo ve bölgeler zaten çalışıyor, hoparlör seviyeleri henüz değil.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Bir beta programı, özellikle Onkyo ve Integra alıcıları için test eden arıyor: her türlü yardım memnuniyetle karşılanır.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "Uygulama, daha kolay güncellemeler için yakında Google Play'e geliyor. Önce bir beta programı açılacak: kaydolabileceğin zaman uygulama sana haber verecek; test için her türlü yardım memnuniyetle karşılanır.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Hemen yardım etmek için: Ayarlar → Hakkında → Rapor gönder veya Rehberli keşif."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Hemen yardım etmek için: Ayarlar → Hakkında → Rapor gönder veya Rehberli keşif.",
+ "Mode de fonctionnement": "Çalışma modu",
+ "Expert": "Uzman",
+ "Basic": "Temel",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Çalışma modu: Temel modda alıcı çoğu ses ayarını reddeder (bas ve tiz, hoparlör seviyeleri). Uygulamadan ayarlamak için Uzman'ı seç.",
+ "Le récepteur est en mode de fonctionnement Basic": "Alıcı Temel çalışma modunda",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "Bu modda çoğu ses ayarını reddeder. Kurulum › Amfi yönetimi › Çalışma modu bölümünden veya alıcının kendi menüsünden “Uzman”ı seç.",
+ "Le récepteur a coupé son réseau en veille": "Alıcı beklemedeyken ağını kapattı",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "Ağ beklemesi büyük olasılıkla kapalı: alıcıyı kumandasıyla veya ön panelinden yeniden aç, uygulama kendiliğinden bağlanır. Uygulamadan açabilmek için alıcının Network Setup menüsünde “Network Standby”yi etkinleştir."
 }

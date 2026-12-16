@@ -1108,5 +1108,13 @@
  "La suite : de nouvelles fonctions et d'autres amplis. Les Onkyo et Integra (protocole eISCP) sont en bêta : marche, volume, sourdine, entrées, modes d'écoute, radio et zones fonctionnent déjà, pas encore les niveaux d'enceintes.": "A seguir: novas funções e outros receivers. Onkyo e Integra (protocolo eISCP) estão em beta: ligar, volume, silêncio, entradas, modos de audição, rádio e zonas já funcionam; os níveis das colunas ainda não.",
  "Un programme bêta cherche des testeurs, surtout pour les Onkyo et Integra : toute aide sera la bienvenue.": "Um programa beta procura testadores, sobretudo com receivers Onkyo e Integra: toda a ajuda é bem-vinda.",
  "L'appli arrive bientôt sur Google Play, pour des mises à jour plus simples. Un programme bêta s'ouvrira avant : l'appli te préviendra quand on pourra s'inscrire, et toute aide pour tester sera la bienvenue.": "A aplicação chega em breve ao Google Play, para atualizações mais simples. Antes abrirá um programa beta: a aplicação avisará quando for possível inscrever-se, e toda a ajuda para testar é bem-vinda.",
- "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Para ajudar já: Ajustes → Sobre → Enviar um relatório, ou Descoberta guiada."
+ "Pour aider dès maintenant : Réglages → À propos → Envoyer un rapport, ou Découverte guidée.": "Para ajudar já: Ajustes → Sobre → Enviar um relatório, ou Descoberta guiada.",
+ "Mode de fonctionnement": "Modo de funcionamento",
+ "Expert": "Especialista",
+ "Basic": "Básico",
+ "Mode de fonctionnement : en mode Basic, l'ampli refuse la plupart des réglages du son (graves et aigus, niveaux des enceintes). Choisis Expert pour les régler depuis l'appli.": "Modo de funcionamento: no modo Básico, o recetor recusa a maioria dos ajustes de som (graves e agudos, níveis das caixas). Escolhe Especialista para os ajustar na app.",
+ "Le récepteur est en mode de fonctionnement Basic": "O recetor está no modo de funcionamento Básico",
+ "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.": "Neste modo recusa a maioria dos ajustes de som. Escolhe «Especialista» em Instalação › Gerenciamento do amplificador › Modo de funcionamento, ou no menu do recetor.",
+ "Le récepteur a coupé son réseau en veille": "O recetor desligou a rede em espera",
+ "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.": "A espera de rede está provavelmente desativada: volta a ligá-lo com o comando ou no painel frontal, a app volta a ligar-se sozinha. Para o poderes ligar a partir da app, ativa «Network Standby» no menu Network Setup do recetor."
 }
