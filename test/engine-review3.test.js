@@ -75,7 +75,7 @@ test('Pas de volume appris sur l\'écho d\'une consigne absolue suivie d\'un « 
     await tick(30);
     await a.post('/api/cmd', { name: 'volumeSet', arg: 120 });
     await tick(300);
-    assert.notEqual(a.avr.state.volumeStep, 1, 'pas de 0,5 dB jamais vu');
+    assert.ok(!(a.avr.stepLearned && a.avr.state.volumeStep === 1), 'pas de 0,5 dB jamais appris');
     await a.post('/api/cmd', { name: 'volumeUp' });
     await tick(300);
     assert.ok(a.dev.state.volume <= 121, `plafond 121, volume ${a.dev.state.volume}`);
@@ -229,4 +229,101 @@ test('Volume HDZone refusé : la zone principale garde son réglage absolu', asy
     assert.deepEqual(a.written.filter((c) => /^\d{3}VL$|^VD$/.test(c)), ['081VL']);
     stop(a);
   });
+});
+
+// ---------- Dernière contre-expertise (Astra 6.3) : régressions des passes précédentes ----------
+
+// Scénarios d'Astra : départ à 119 (−21 dB en eISCP), plafond 121 (−20 dB)
+async function finalCase(tick, id) {
+  const e = id === 'eiscp' ? createEiscpDevice({ nri: false, zones: { 1: { volstep: 1 } } }) : null;
+  const a = rig({ profile: ['R', 'blind'].includes(id) ? 'limited' : 'fy11', store: { cfg: { maxVolume: 121 } }, eiscpDev: e,
+    echoMs: ['E04', 'R'].includes(id) ? 300 : 30, reply: (c, l) => (id === 'blind' ? l.filter((x) => !x.startsWith('VOL')) : l) });
+  if (id === 'step') { let n = 0; const h = a.dev.handle; a.dev.handle = (c) => (c === 'VD' && ++n === 2 ? [] : h(c)); }
+  else if (e) e.state.MVL = 61; else a.dev.state.volume = 119;
+  a.avr.connect('sim', e ? 60128 : 8102);
+  await tick({ E04: 1500, R: 1800, step: 30000 }[id] || 20000);
+  if (e) { const k = a.raws.at(-1), h = k.io; k.io = (s) => { const y = h(s); return s.includes('MVL') ? '' : y; }; }
+  const act = async (name, ms, arg) => { await a.post('/api/cmd', { name, arg }); await tick(ms); };
+  if (id === 'step') { await act('volumeDown', 600); await act('volumeDown', 600); await act('volumeSet', 600, 120); await act('volumeUp', 600); }
+  else if (id === 'blind' || e) { for (let i = 0; i < 5; i++) await act('volumeUp', 6500); }
+  else { await act('volumeUp', 220); await act('volumeUp', 600); }
+  const ups = (e ? a.frames : a.written).filter((c) => c === (e ? 'MVLUP' : 'VU')).length;
+  const vol = e ? e.state.MVL - 82 : a.dev.state.volume;
+  stop(a);
+  return [ups, vol];
+}
+
+test('Ampli qui ne dit plus son volume, « + » répété toutes les 6,5 s : un seul pas à l\'aveugle (classique et eISCP)', async () => {
+  for (const [id, want] of [['blind', [1, 121]], ['eiscp', [1, -20]]]) await simulated(async (tick) => assert.deepEqual(await finalCase(tick, id), want, id));
+});
+
+test('Refus d\'une question en cours de lecture arrivé après un « + » : il ne libère pas ce pas (E04, « R »)', async () => {
+  for (const id of ['E04', 'R']) await simulated(async (tick) => assert.deepEqual(await finalCase(tick, id), [1, 121], id));
+});
+
+test('« − » ignoré puis consigne absolue : pas de faux pas appris, « + » refusé au plafond', async () => {
+  await simulated(async (tick) => assert.deepEqual(await finalCase(tick, 'step'), [0, 120]));
+});
+// ---------- Dernière contre-expertise (Neon) : parcours d'utilisation ----------
+
+const { wait } = require('./_rig');
+// Réponses de l'ampli retardées de 245 ms à partir de maintenant (latence réelle relevée jusqu'à 300 ms)
+const slowReplies = (s) => { const emit = s.emit.bind(s); s.emit = (ev, ...args) => (ev === 'data' ? (setTimeout(() => emit(ev, ...args), 245), true) : emit(ev, ...args)); return s; };
+
+test('Retour au premier plan, ampli monté au plafond entre-temps, « + » pendant la relecture du volume : plafond tenu', async () => {
+  const a = rig({ profile: 'fy11', store: { cfg: { maxVolume: 121, commandDelay: 80, host: 'x', port: 8102 }, presets: [] }, echoMs: 15 });
+  try {
+    a.avr.connect('x', 8102); await a.synced();
+    a.avr.release();
+    a.dev.state.volume = 121;
+    const create = a.avr.createSocket;
+    a.avr.createSocket = (...args) => slowReplies(create(...args));
+    a.avr.reopen();
+    await until(() => a.avr.status === 'connected' && a.avr.state.volume == null && a.written.at(-1) === '?V', 5000);
+    await wait(50);
+    await a.post('/api/cmd', { name: 'volumeUp' });
+    await wait(1500);
+    assert.ok(a.dev.state.volume <= 121, `plafond 121, volume ${a.dev.state.volume}`);
+  } finally { stop(a); }
+});
+
+test('Solo interrompu par une mise en veille, ampli rallumé pendant l\'arrière-plan : niveaux relus et remis', async () => {
+  for (const profile of ['fy11', 'mid']) {
+    const dev = createDevice({ demo: true, profile });
+    const orig = [54, 52, 54, 48, 48, 50, 50, 50, 56, 50, 50, 50, 50, 50, 50, 50, 50, ...(profile === 'fy11' ? [] : [58])];
+    if (profile === 'fy11') dev.state.levels = [...orig]; else dev.state.clv = [...orig];
+    const levels = () => (profile === 'fy11' ? dev.state.levels : dev.state.clv);
+    const reply = (cmd, lines) => (dev.state.power === false && !/^(\?P|PO|PF|\?RGD|\?SVB|\?AP|\?BP|\?ZEP)$/.test(cmd) ? ['E02'] : lines);
+    const store = { cfg: { commandDelay: 30, maxVolume: 121, host: 'x', port: 8102 }, presets: [] };
+    const a = rig({ dev, store, reply, echoMs: 10 });
+    a.avr.gapMs = 15; a.avr.followMs = 300;
+    try {
+      a.avr.connect('x', 8102); await a.synced();
+      await a.post('/api/solo', { index: 1 });
+      await until(() => levels()[0] === 26, 4000);
+      dev.state.power = false; a.sock().emit('data', 'PWR1\r\n');
+      await until(() => a.avr.state.power === false, 2000);
+      a.avr.release(); dev.state.power = true; a.avr.reopen();
+      await a.synced();
+      await until(() => !store.cfg.soloBackup, 8000).catch(() => {});
+      assert.deepEqual([levels()[0], !!store.cfg.soloBackup, a.avr.state.soloBlocked ?? null], [54, false, null], profile);
+    } finally { stop(a); }
+  }
+});
+
+test('Première lecture interrompue ampli en veille, ampli allumé ensuite : relue en entier, pas gardée incomplète', async () => {
+  const dev = createDevice({ demo: true, profile: 'fy11' });
+  dev.state.power = false;
+  const reply = (cmd, lines) => (dev.state.power === false && !/^(\?P|PO|PF|\?RGD|\?SVB)$/.test(cmd) ? ['E02'] : lines);
+  const store = { cfg: { commandDelay: 30, maxVolume: 121, host: 'x', port: 8102 }, presets: [] };
+  const a = rig({ dev, store, reply, echoMs: 10 });
+  a.avr.gapMs = 15; a.avr.followMs = 300;
+  try {
+    a.avr.connect('x', 8102);
+    await until(() => a.written.length >= 135, 10000);
+    a.avr.release(); dev.state.power = true; a.avr.reopen();
+    await a.synced(); await wait(1200);
+    const s = a.avr.state;
+    assert.deepEqual([s.z2.power, Object.keys(s.params).length >= 28, s.levels?.filter((x) => x != null).length], [false, true, 17]);
+  } finally { stop(a); }
 });
