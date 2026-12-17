@@ -58,8 +58,16 @@ const scenePlan = (sc) => Scenes.plan(sc, App.state, App.meta, (c) => App.unsupp
 async function applyScene(sc) {
   const todo = scenePlan(sc).filter((x) => x.from !== x.value);
   if (!todo.length) { App.toast(`« ${sc.name} » est déjà en place`); return; }
-  for (const x of todo) await App.set(x.code, x.value);
-  App.toast(`« ${sc.name} » appliqué · commandes envoyées : ${todo.length}`);
+  // Seuls les réglages acceptés sont comptés. Connexion perdue : les suivants ne partiraient pas, l'ambiance n'est pas
+  // annoncée appliquée ; un réglage refusé (déjà signalé) n'empêche pas les autres.
+  let sent = 0;
+  for (const x of todo) {
+    try { await App.api('/api/set', { code: x.code, value: String(x.value), confirm: false }); sent++; }
+    catch (e) {
+      if (e.data?.offline) { App.toast(`« ${sc.name} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.`, true); return; }
+    }
+  }
+  if (sent) App.toast(`« ${sc.name} » appliqué · commandes envoyées : ${sent}`);
 }
 
 function presetDialog(existing) {
@@ -186,6 +194,11 @@ function presetDialog(existing) {
     h('div', { class: 'row between' }, 'Échelle de volume des zones', h('button', { class: 'btn small', type: 'button', text: 'Standard Pioneer', onclick: () => applyZoneScale({ max: 81, zero: 81, step: 1 }) })),
     h('div', { class: 'row' }, zsMax, zsZero, zsStep, h('button', { class: 'btn small', type: 'button', text: 'Appliquer', onclick: () => applyZoneScale() })),
     h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Zones 2 et 3 : valeur max, valeur de 0 dB et dB par pas. Standard : 81 · 81 · 1. La limite de sécurité s'applique aussi aux zones." }));
+  // Échelles réglables pour les amplis classiques seulement : en eISCP le moteur garde les échelles standard (le pont y
+  // convertit tout), une échelle saisie n'y changerait rien
+  const volScaleRow = h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Échelle de volume', h('button', { class: 'btn small', type: 'button', text: 'Standard Pioneer', onclick: () => App.api('/api/config', { volumeScale: { max: 185, zero: 161, step: 0.5 } }).then(() => App.toast('Échelle standard rétablie')).catch(() => {}) })),
+    h('div', { class: 'row' }, scMax, scZero, scStep, h('button', { class: 'btn small', type: 'button', text: 'Appliquer', onclick: applyScale })),
+    h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Valeur max de la commande de volume, valeur correspondant à 0 dB, et dB par pas. Standard : 185 · 161 · 0,5 (VSX récents)." }));
   // Touches de volume du téléphone : zone pilotée (seulement les zones que l'ampli a)
   const keyZone = h('select', { 'aria-label': 'Zone pilotée par les boutons de volume', style: 'max-width:200px', onchange: () => store.set('volumeKeysZone', keyZone.value) });
   const keyZoneRow = h('div', { class: 'param', hidden: true }, h('div', {}, 'Zone pilotée'), keyZone);
@@ -202,9 +215,7 @@ function presetDialog(existing) {
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Compatibilité' }), h('span', { class: 'badge', text: 'autres modèles' })),
         h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Délai entre commandes', delayTxt), delayIn,
           h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Augmente-le si ton ampli ignore des commandes (certains modèles exigent plus de 100 ms)." })),
-        h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Échelle de volume', h('button', { class: 'btn small', type: 'button', text: 'Standard Pioneer', onclick: () => App.api('/api/config', { volumeScale: { max: 185, zero: 161, step: 0.5 } }).then(() => App.toast('Échelle standard rétablie')).catch(() => {}) })),
-          h('div', { class: 'row' }, scMax, scZero, scStep, h('button', { class: 'btn small', type: 'button', text: 'Appliquer', onclick: applyScale })),
-          h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Valeur max de la commande de volume, valeur correspondant à 0 dB, et dB par pas. Standard : 185 · 161 · 0,5 (VSX récents)." })),
+        volScaleRow,
         zoneScaleRow),
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Langue / Language' })), langSel),
       window.PIONEER_NATIVE?.native ? (() => {
@@ -230,8 +241,9 @@ function presetDialog(existing) {
     if (ik !== infoKey) { infoKey = ik; info.innerHTML = ''; info.append(...rows.map(([k, v]) => row(k, v))); }
     if (!saveDelay.busy) { delayIn.value = App.meta.commandDelay || 80; rangeFill(delayIn); delayTxt.textContent = `${delayIn.value} ms`; }
     if (document.activeElement !== scMax && document.activeElement !== scZero && document.activeElement !== scStep) { const sc = App.volScale(); scMax.value = sc.max; scZero.value = sc.zero; scStep.value = sc.step; }
-    const zc = App.caps(s);
-    zoneScaleRow.hidden = !(zc.zone2 || zc.zone3);
+    const zc = App.caps(s), eiscp = s.protocol === 'eiscp';
+    volScaleRow.hidden = eiscp;
+    zoneScaleRow.hidden = eiscp || !(zc.zone2 || zc.zone3);
     if (!zoneScaleRow.hidden && ![zsMax, zsZero, zsStep].includes(document.activeElement)) { const zs = Zones.scale(App.meta); zsMax.value = zs.max; zsZero.value = zs.zero; zsStep.value = zs.step; }
     const kz = Zones.keyZones(s);
     keyZoneRow.hidden = kz.length < 2;

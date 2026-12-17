@@ -466,3 +466,70 @@ test('Connexion par adresse, port eISCP 60129 vérifié par le diagnostic : prot
   assert.equal(avr.proto, 'eiscp');
   assert.equal(store.cfg.proto, 'eiscp');
 });
+
+// ---------- Troisième contre-expertise (GPT 6.3 Astra) ----------
+
+test('eISCP : une échelle de zone réglée pour un ampli classique n\'y vaut pas, la limite affichée est celle envoyée', async () => {
+  const configs = [];
+  for (const zero of [81, 91]) {
+    const dev = createEiscpDevice(); dev.state.ZPW = '01';
+    const a = rig({ eiscpDev: dev });
+    a.engine.subscribe((e, p) => { if (e === 'config') configs.push(p); });
+    await a.post('/api/config', { zoneScale: { max: 99, zero, step: 1 }, volumeScale: { max: 185, zero: 171, step: 0.5 }, maxVolume: 121 });
+    await a.post('/api/connect', { host: 'sim', port: 60128 });
+    await until(() => a.avr.state.z2?.volume != null, 4000);
+    const m = a.engine.snapshot(), n = m.zoneMaxVolume;
+    assert.deepEqual([m.zoneScale, m.volumeScale], [{ max: 81, zero: 81, step: 1 }, { max: 185, zero: 161, step: 0.5 }], `zéro ${zero}`);
+    assert.equal(n, 61, '-20 dB');
+    assert.equal((await a.post('/api/cmd', { name: 'z2VolSet', arg: n })).status, 200);
+    await until(() => a.frames.some((f) => f.startsWith('ZVL') && f !== 'ZVLQSTN'), 2000);
+    assert.equal(dev.state.ZVL / 2 - 82, -20, 'l\'ampli reçoit la limite affichée');
+    assert.deepEqual(configs.at(-1).zoneScale, { max: 81, zero: 81, step: 1 }, 'l\'écran est prévenu');
+    stop(a);
+  }
+});
+
+test('Annonce ECN choisie avant la fin de la recherche : identité gardée, l\'ampli est retrouvé à une autre adresse', async () => {
+  const ad = (h) => parseEcn(h, frame('!1ECNVSX-LX303/60128/DX/0009B0123456\x1a\r\n'));
+  const first = ad('A');
+  let end, scans = 0, dev = null;
+  const b = rig({ eiscpDev: createEiscpDevice(), extra: { discoverFn: async ({ onProgress }) => {
+    if (scans++) return { found: [ad('B')] };
+    onProgress({ phase: 'found', device: first });
+    await new Promise((r) => { end = r; });
+    return { found: [first] };
+  } } });
+  b.engine.subscribe((e, p) => { if (e === 'progress' && p.device) dev = JSON.parse(JSON.stringify(p.device)); });
+  const scan = b.post('/api/discover'); await wait(0);
+  await b.post('/api/connect', { host: dev.host, port: dev.port, proto: 'eiscp' });
+  await until(() => b.avr.state.power === true, 3000);
+  end(); await scan;
+  assert.equal(b.store.cfg.mac, '0009B0123456', 'identité mémorisée');
+  b.raws[0].emit('error', new Error('ETIMEDOUT')); b.raws[0].emit('close');
+  await until(() => b.store.cfg.host === 'B', 8000);
+  stop(b);
+});
+
+test('Démo demandée puis ampli choisi pendant son démarrage : le choix le plus récent l\'emporte', async () => {
+  let finish, closed = 0;
+  const c = rig({ extra: { startDemo: () => new Promise((r) => { finish = () => r({ host: 'demo.local', port: 0, close() { closed++; } }); }) } });
+  const old = c.post('/api/demo', { on: true });
+  const last = await c.post('/api/connect', { host: 'x', port: 8102 });
+  finish();
+  assert.deepEqual((await old).body, { superseded: true });
+  assert.equal(last.status, 200);
+  assert.deepEqual([c.avr.host, c.engine.isDemo(), c.store.cfg.host, closed], ['x', false, 'x', 1]);
+  stop(c);
+});
+
+test('Ambiance appliquée pendant une coupure : pas annoncée appliquée, seuls les réglages acceptés sont comptés', async () => {
+  const d = rig(), codes = [];
+  const L = load(['core.js', 'view-more.js'], { extra: { AboutCard() {}, Scenes: require('../public/scenes'),
+    fetch: async (p, o) => { const r = await d.post(p, JSON.parse(o.body)); codes.push(r.status); return { ok: r.status === 200, status: r.status, json: async () => r.body }; } } });
+  L.ctx.meta = d.engine.snapshot();
+  await L.run(`App.state = { params: { ATH: 2, ATL: 2 }, model: 'VSX' }; App.meta = meta; var notices = []; App.toast = (t) => notices.push(t);
+    applyScene(Scenes.SCENES[2])`);
+  assert.deepEqual(codes, [409], 'arrêt à la première coupure');
+  assert.deepEqual(JSON.parse(L.run('JSON.stringify(notices)')), ['Non connecté', '« Musique » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.']);
+  stop(d);
+});

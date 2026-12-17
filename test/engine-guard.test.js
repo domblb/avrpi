@@ -172,3 +172,23 @@ test('recherche sur le réseau : un appareil qui annonce une adresse non http ne
     assert.deepEqual(found, []);
   } finally { open = false; await wait(150); fake.close(); }
 });
+
+// Relevé par la contre-expertise d'Astra : la réponse coupée ne finissait jamais (ni « end », ni erreur de la requête),
+// et la recherche partagée restait en attente pour toutes les demandes suivantes
+test('recherche sur le réseau : une description coupée en route ne bloque pas la recherche', async () => {
+  const dgram = require('node:dgram');
+  const net = require('node:net');
+  const { ssdp } = require('../lib/discovery');
+  const web = net.createServer((s) => s.once('data', () => s.end('HTTP/1.1 200 OK\r\nContent-Length: 200\r\nConnection: close\r\n\r\n<ro')));
+  await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const fake = dgram.createSocket('udp4');
+  await new Promise((r) => fake.bind(0, '127.0.0.1', r));
+  let open = true;
+  fake.on('error', () => {});
+  fake.on('message', (msg, rinfo) => { if (open) fake.send(`HTTP/1.1 200 OK\r\nLOCATION: http://127.0.0.1:${web.address().port}/desc.xml\r\n\r\n`, rinfo.port, rinfo.address, () => {}); });
+  try {
+    const done = ssdp({ timeout: 300, target: { address: '127.0.0.1', port: fake.address().port } });
+    const r = await Promise.race([done, wait(4500).then(() => 'en attente')]);
+    assert.deepEqual(r, []);
+  } finally { open = false; await wait(150); fake.close(); web.close(); }
+});

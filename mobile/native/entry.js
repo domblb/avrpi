@@ -43,8 +43,15 @@ const ecnFrom = (responses) => {
   return list;
 };
 const eiscpPorts = (h) => eiscpPortsFor(h, { announced: ecnPorts, saved: store.getConfig() });
+const avr = new Avr({ createSocket });
+// Android 16+ : accès au réseau local (permission d'exécution ; ignorée sur les versions antérieures). Demandée une fois,
+// au lancement, et attendue avant toute connexion ou recherche : avec l'API 37, une tentative partie avant l'accord échoue
+// (l'ampli mémorisé passait pour injoignable). Refusée ou indisponible : on essaie quand même, l'échec est alors expliqué.
+let permission = null;
+const localNetwork = () => (permission ||= plugin ? plugin.requestPermissions().catch(() => null) : Promise.resolve(null));
 async function discoverFn({ onProgress = () => {} } = {}) {
   if (!plugin) return { found: [] };
+  await localNetwork();
   return discoverWith({
     ssdp: async () => ((await plugin.ssdp({ timeout: 3000 })).responses || []).map((r) => deviceFromXml(r.host, r.xml)).filter(Boolean),
     ecn: typeof plugin.ecn === 'function' ? async () => ecnFrom((await plugin.ecn({ timeout: 3000 })).responses) : null,
@@ -55,7 +62,6 @@ async function discoverFn({ onProgress = () => {} } = {}) {
   });
 }
 
-const avr = new Avr({ createSocket });
 // Port eISCP annoncé (60129…) : il ne comprend pas « ?P ». Le réveil d'un port muet y repose la question eISCP.
 const wakeFn = (h, p) => (eiscpPorts(h).includes(p) ? probes.askEiscp(h, p, 5000).then((r) => r.ok) : probes.wake(h, p));
 const engine = createEngine({ avr, store, discoverFn,
@@ -110,8 +116,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const c0 = store.getConfig();
   const newer = (a, b) => (a.at || 0) > (b?.at || 0) || ((a.at || 0) === (b?.at || 0) && (a.rev || 0) > (b?.rev || 0));
   if (k?.host && k.host === c0.host && newer(k, c0.cache)) write('pioneer.config', { ...c0, cache: k });
+  await localNetwork();
   const c = store.getConfig();
-  if (c.host && c.port) avr.connect(c.host, c.port, c.proto);
-  // Android 16+ : accès au réseau local (permission d'exécution ; ignorée sur les versions antérieures)
-  if (plugin) plugin.requestPermissions().catch(() => {});
+  if (c.host && c.port && avr.status === 'disconnected' && !avr.host) avr.connect(c.host, c.port, c.proto);
 });

@@ -1,10 +1,26 @@
 'use strict';
 // Moteur de l'APK sans réseau : Avr + moteur partagé sur le récepteur simulé en mémoire (mobile/native/socket.js).
+// Comme dans l'APK (mobile/build-web.js, alias de « node:events ») : le code partagé et la prise native tournent ici avec
+// l'EventEmitter minimal de la WebView, pas celui de Node. Une méthode qui lui manquait (listenerCount) ne cassait que
+// sur le téléphone.
+const Module = require('node:module');
+const path = require('node:path');
+const STUB = path.join(__dirname, '..', 'mobile', 'native', 'stubs', 'events.js');
+const SHARED = [path.join(__dirname, '..', 'lib') + path.sep, path.join(__dirname, '..', 'mobile', 'native') + path.sep];
+const load0 = Module._load;
+Module._load = function (request, parent, ...rest) {
+  if ((request === 'node:events' || request === 'events') && SHARED.some((d) => parent?.filename?.startsWith(d))) return load0.call(this, STUB, parent, ...rest);
+  return load0.call(this, request, parent, ...rest);
+};
 const test = require('node:test');
 const assert = require('node:assert');
 const { Avr } = require('../lib/avr');
 const { createEngine } = require('../lib/engine');
 const { createSocketFactory, startDemo, DEMO_HOST } = require('../mobile/native/socket');
+
+test('APK : le code partagé tourne avec l\'EventEmitter de la WebView', () => {
+  assert.ok(new Avr({ createSocket: createSocketFactory(null) }) instanceof require(STUB).EventEmitter);
+});
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (fn, ms = 15000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error('délai dépassé'); await wait(50); } };
@@ -166,4 +182,37 @@ test('prise native : une fermeture sur erreur dit l\'erreur avant de se fermer',
   s.destroy(new Error('timeout'));
   await wait(5);
   assert.deepStrictEqual(seen, ['error timeout', 'close']);
+});
+
+// Relevé par la contre-expertise d'Astra : l'ampli mémorisé était appelé avant la réponse à la demande d'accès au réseau
+// local (Android 16+, obligatoire avec l'API 37 : la tentative faite avant l'accord échoue)
+test('Android : ampli mémorisé appelé seulement après la réponse à la demande d\'accès au réseau local', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const file = path.join(__dirname, '..', 'mobile', 'native', 'entry.js');
+  const local = Module.createRequire(file);
+  const log = [];
+  let launch = null, answer = null;
+  const plugin = {
+    addListener() {}, loadCache: async () => null,
+    requestPermissions() { log.push('demande'); return new Promise((r) => { answer = r; }); },
+    connect() { log.push('connexion'); return new Promise(() => {}); },
+    close: async () => {},
+  };
+  const win = { fetch() {}, addEventListener: (k, f) => { if (k === 'DOMContentLoaded') launch = f; } };
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+    module: { exports: {} }, Buffer, URL, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask,
+    Response: class { constructor(body, init) { this.body = body; this.status = init?.status; } },
+    require: (n) => (n === '@capacitor/core' ? { registerPlugin: () => plugin, Capacitor: { isNativePlatform: () => true } } : local(n)),
+    window: win, document: { hidden: false, addEventListener() {} }, location: { href: 'http://localhost/' },
+    localStorage: { getItem: (k) => (k === 'pioneer.config' ? '{"host":"192.0.2.7","port":8102}' : null), setItem() {} },
+  });
+  const started = launch();
+  try {
+    await wait(30);
+    assert.deepStrictEqual(log, ['demande'], 'aucune connexion avant la réponse');
+    answer({ localNetwork: 'granted' });
+    await started; await wait(30);
+    assert.deepStrictEqual(log, ['demande', 'connexion']);
+  } finally { await win.fetch('/api/disconnect', { method: 'POST', body: '{}' }); }
 });

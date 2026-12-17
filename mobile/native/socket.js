@@ -97,8 +97,10 @@ function createSocketFactory(plugin) {
 }
 
 function startDemo(profile) {
-  demoDevice = createDevice({ demo: true, profile });
-  return Promise.resolve({ host: DEMO_HOST, port: 0, proto: demoDevice.eiscp ? 'eiscp' : null, close: () => { demoDevice = null; } });
+  // Fermé seulement s'il est encore le simulateur en place : une démo abandonnée ne coupe pas celle qui l'a remplacée
+  const dev = createDevice({ demo: true, profile });
+  demoDevice = dev;
+  return Promise.resolve({ host: DEMO_HOST, port: 0, proto: dev.eiscp ? 'eiscp' : null, close: () => { if (demoDevice === dev) demoDevice = null; } });
 }
 
 module.exports = { createSocketFactory, startDemo, DEMO_HOST };

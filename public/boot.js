@@ -173,6 +173,8 @@ App.on('status', (d) => {
   const on = d.status === 'connected';
   overlay.hidden = on;
   $('#app').inert = !on;   // sous l'écran de connexion, plus rien n'est atteignable (clavier, lecteur d'écran)
+  // WebView sans « inert » (avant Chrome 102) : au moins masqué au lecteur d'écran
+  if (typeof HTMLElement === 'function' && !('inert' in HTMLElement.prototype)) $('#app').toggleAttribute('aria-hidden', !on);
   clearTimeout(plainTimer);
   retrying = d.retry !== false;
   // Le protocole choisi (eISCP annoncé sur un autre port que 60128) reste attaché au même récepteur et au même port
