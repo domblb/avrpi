@@ -213,3 +213,41 @@ test('Solo relâché pendant l\'identification : rien ne démarre ; ampli sans i
   await a.post('/api/solo', { restore: true });
   stop(a);
 });
+
+// Relevés par la relecture de Neon
+test('Solo par enceinte (CLV) : une enceinte relue ne vaut pas pour une autre, la sauvegarde reste', async () => {
+  const dev = createDevice({ demo: true, profile: 'mid' });
+  let phase = 'solo';
+  const handle = dev.handle;
+  // Avant gauche : isolée sans écho (l'appli la croit encore à son niveau), puis sa remise refusée
+  dev.handle = (c) => {
+    if (!/^L__\d{2}CLV$/.test(c)) return handle(c);
+    if (phase === 'solo') { handle(c); return []; }
+    return ['E04'];
+  };
+  const store = storeWith();
+  const a = rig({ dev, store });
+  a.avr.connect('x', 8102); await a.synced();
+  assert.equal(a.avr.state.levelsMode, 'CLV');
+  assert.equal((await a.post('/api/solo', { index: 1 })).status, 200);
+  await until(() => dev.state.clv[0] === 26, 5000);
+  phase = 'restore';
+  await a.post('/api/solo', { restore: true });
+  await until(() => a.avr.state.soloPending === true || !store.cfg.soloBackup, 16000);
+  assert.ok(store.cfg.soloBackup, 'gardée : l\'avant gauche n\'a jamais été relu à son niveau');
+  stop(a);
+});
+
+test('ampli à une autre adresse, même MAC, remise automatique refusée : récupérable à la main', async () => {
+  const dev = createDevice({ demo: true, profile: 'fy11' });
+  dev.state.levels = ORIGINAL.map((v, i) => (i === 2 ? v : 26));   // resté isolé
+  const handle = dev.handle;
+  dev.handle = (c) => (/^\d{14,}ILV$/.test(c) ? ['E04'] : handle(c));
+  const store = storeWith(backup({ host: '10.0.0.9' }));   // même MAC que l'ampli simulé
+  const a = rig({ dev, store });
+  a.avr.connect('x', 8102); await a.synced();
+  await until(() => a.avr.state.soloPending === true || a.avr.state.soloBlocked, 20000);
+  assert.equal(a.avr.state.soloBlocked ?? null, null);
+  assert.equal(a.avr.state.soloPending, true);
+  stop(a);
+});

@@ -329,3 +329,18 @@ test('eISCP, aucun compte reçu sur la liaison : une consigne restée sans répo
   await wait(300);
   assert.ok(!r.frames.includes('MVLUP'), r.frames.join(' '));
 });
+
+// Relevé par la relecture de Neon
+test('Solo pressé pendant l\'identification, autre ampli choisi : rien ne démarre ni n\'est gardé', async t => {
+  const store = { cfg: { commandDelay: 30, host: 'x', port: 8102 } };
+  const r = rig({ store, reply: (c, l) => (c === '?RGD' || c === '?SVB' ? [] : l) });
+  t.after(() => stop(r));
+  r.avr.connect('x', 8102); await r.synced();
+  const pressed = r.post('/api/solo', { index: 2 });
+  await wait(100);
+  await r.post('/api/connect', { host: 'y', port: 8102 });
+  assert.deepEqual((await pressed).body, { cancelled: true });
+  await wait(300);
+  assert.deepEqual(r.written.filter((c) => /^\d{14,}ILV$/.test(c)), []);
+  assert.equal(store.cfg.soloBackup, undefined);
+});

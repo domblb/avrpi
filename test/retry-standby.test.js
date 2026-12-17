@@ -137,3 +137,38 @@ test('journal : relance remplacée par une demande plus récente, bilan de la li
   assert.ok(r.infos.includes('linkStats sent=2 retried=0 dropped=1 refused=0'), r.infos.join(' | '));
   assert.ok(r.infos.every((i) => !/sim/.test(i)), 'rien d\'identifiant au journal');
 });
+
+// Relevés par la relecture de Neon
+test('relance après silence en attente dans la file : remplacée par un « − » demandé entre-temps', (t) => {
+  const r = classic(t);
+  r.data('PWR0');
+  r.avr.send('121VL'); r.advance(1190);
+  r.avr.send('?FL', { low: true }); r.advance(20);   // la relance arrive pendant que « ?FL » attend sa réponse
+  r.avr.send('VD'); r.advance(1500);
+  assert.deepEqual(r.sent.filter((c) => c === '121VL' || c === 'VD'), ['121VL', 'VD']);
+});
+
+test('relance après refus en attente, limite abaissée : la consigne part ramenée au plafond', (t) => {
+  const r = classic(t);
+  r.data('PWR0');
+  r.avr.send('151VL'); r.advance(20); r.data('B00');
+  r.avr.capVolume('volume', 125); r.advance(600);
+  assert.deepEqual(r.sent.filter((c) => /VL$/.test(c)), ['151VL', '125VL']);
+});
+
+test('zone 2 tout juste allumée, zone principale en veille : sa consigne refusée est reprise', (t) => {
+  const r = classic(t);
+  r.data('PWR1'); r.data('APR1');
+  r.avr.send('APO'); r.advance(20);
+  r.avr.send('04ZS'); r.advance(20); r.data('E02'); r.advance(600);
+  assert.deepEqual(r.sent.filter((c) => c === '04ZS'), ['04ZS', '04ZS']);
+});
+
+test('zone 2 éteinte après un refus, juste après son allumage : sa consigne n\'est pas reprise', (t) => {
+  const r = classic(t);
+  r.data('PWR0'); r.data('APR0');
+  r.avr.send('APO'); r.advance(20);
+  r.avr.send('04ZS'); r.advance(20); r.data('E02');
+  r.avr.send('APF'); r.advance(20); r.data('APR1'); r.advance(600);
+  assert.deepEqual(r.sent.filter((c) => c === '04ZS'), ['04ZS']);
+});
