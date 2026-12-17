@@ -357,7 +357,7 @@ test('lancement : même ampli lu il y a moins d\'un jour → état repris, seule
 test('lecture gardée mais un autre modèle répond à cette adresse : tout est relu', async (t) => {
   const { avr } = link(t);
   const e = engineOn(avr);
-  e.setConfig({ host: 'x', port: 23, cache: { v: 3, host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
+  e.setConfig({ host: 'x', port: 23, cache: { v: 4, host: 'x', model: 'SC-LX87', at: Date.now(), state: { model: 'SC-LX87', power: true, names: { '01': 'Ancien' } } } });
   const sent = [];
   avr.on('sent', (c) => { if (c.startsWith('?')) sent.push(c); });
   avr.connect('x', 23);

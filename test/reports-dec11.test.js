@@ -157,7 +157,7 @@ test('lecture gardée : celle d\'une autre version de l\'appli, ou sans modèle,
   avr.emit('read', { ...newState(), power: true });           // lecture finie sans modèle : pas gardée
   assert.equal(config.cache.v, undefined);
   avr.emit('read', state);
-  assert.equal(config.cache.v, 3);
+  assert.equal(config.cache.v, 4);
   assert.equal(avr.cacheFor('x').model, 'VSX-923');
   void engine; void e2;
 });

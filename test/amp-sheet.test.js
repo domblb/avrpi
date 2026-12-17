@@ -142,7 +142,7 @@ test('moteur : sauvegarde immédiate de la lecture en cours à la demande', asyn
 // Un réglage changé ensuite n'y allait pas, et un arrêt brutal de la WebView le perdait.
 test('moteur : lecture gardée mise à jour, révision suivante (la copie native du téléphone la suit)', () => {
   const avr = new Avr({ createSocket: () => { throw new Error('pas de réseau'); } });
-  let config = { host: 'x', port: 23, cache: { v: 3, host: 'x', port: 23, eiscp: false, model: 'VSX-923', at: 1000, state: { model: 'VSX-923', input: '25' } } };
+  let config = { host: 'x', port: 23, cache: { v: 4, host: 'x', port: 23, eiscp: false, model: 'VSX-923', at: 1000, state: { model: 'VSX-923', input: '25' } } };
   const engine = createEngine({ avr, identifyFn: async () => null, discoverFn: async () => [],
     store: { getConfig: () => config, saveConfig: (c) => { config = c; }, loadPresets: () => [], savePresets: () => {} } });
   avr.host = 'x'; avr.readDone = true; avr.status = 'connected'; avr.state.model = 'VSX-923'; avr.state.input = '19';
