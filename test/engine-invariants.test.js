@@ -344,3 +344,72 @@ test('Solo pressé pendant l\'identification, autre ampli choisi : rien ne déma
   assert.deepEqual(r.written.filter((c) => /^\d{14,}ILV$/.test(c)), []);
   assert.equal(store.cfg.soloBackup, undefined);
 });
+
+// Relevés par la contre-expertise d'Astra : horloge simulée, réponses rendues dans l'ordre par le faux ampli
+async function ordered(t, { profile = 'fy11', eiscpDev = null, echoMs = 15, cfg = {}, volume = 91, handle = null, before = null } = {}) {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_700_000_000_000 });
+  const tick = async (ms) => { for (let i = 0; i < ms; i += 5) { t.mock.timers.tick(5); await 0; await 0; } };
+  const r = rig({ profile, eiscpDev, echoMs, store: { cfg: { maxVolume: 121, commandDelay: 30, ...cfg }, presets: [{ id: 'p', data: { volume: 79, mute: false } }] } });
+  t.after(() => stop(r));
+  const s = r.dev.state, h = r.dev.handle;
+  if (!eiscpDev) { s.volume = volume; s.mute = true; }
+  before?.(s);
+  r.dev.handle = (c) => (c === '?SVB' ? ['SVB0200000000AA'] : handle ? handle(c, h) : h(c));
+  r.avr.connect('a', eiscpDev ? 60128 : 23);
+  await tick(80000);
+  r.written.length = r.frames.length = 0;
+  return { r, s, tick, cmd: (name, arg) => r.post('/api/cmd', { name, arg }) };
+}
+
+test('Preset qui rend le son, consigne plus haute pas encore confirmée : la sourdine reste', async t => {
+  const { r, s, tick, cmd } = await ordered(t, { echoMs: 80, cfg: { maxVolume: 161 }, volume: 61, handle: (c, h) => (c === '079VL' ? [] : h(c)) });
+  await cmd('volumeSet', 151); await tick(10);
+  let res = null;
+  void r.post('/api/presets/p/apply', {}).then((x) => { res = x.body; });
+  await tick(15000);
+  assert.equal(s.mute, true, `${s.volume} ${r.written.join(' ')}`);
+  assert.equal(res?.muteKept, true, JSON.stringify(res));
+});
+
+test('Remise d\'un Solo refusée, réponse de niveaux d\'avant en retard : la sauvegarde reste', async t => {
+  const { r, s, tick } = await ordered(t, { echoMs: 300, handle: (c, h) => (c === '50'.repeat(17) + 'ILV' ? ['E04'] : h(c)) });
+  void r.post('/api/probe', { queries: ['?ILV'] }); await tick(100);
+  await r.post('/api/solo', { index: 0 }); await tick(100);
+  await r.post('/api/solo', { restore: true });
+  await tick(15000);
+  assert.deepEqual(s.levels.slice(0, 3), [50, 26, 26]);
+  assert.ok(r.store.cfg.soloBackup, r.written.join(' '));
+});
+
+test('Commandes réduites : « + » puis consigne à la limite, le pas automatique ne la franchit pas', async t => {
+  const { r, s, tick, cmd } = await ordered(t, { profile: 'limited', echoMs: 50, cfg: { commandDelay: 80 }, volume: 119 });
+  await cmd('volumeUp'); await tick(30); await cmd('volumeSet', 121);
+  await tick(15000);
+  assert.ok(s.volume <= 121, `${s.volume} : ${r.written.join(' ')}`);
+});
+
+test('eISCP zone 2 sans fiche : l\'écho d\'une consigne ne libère pas le pas encore en route', async t => {
+  const e = createEiscpDevice({ nri: false, zones: { 2: { volstep: 1 } } });
+  e.state.ZPW = '01';
+  const { r, tick, cmd } = await ordered(t, { eiscpDev: e, echoMs: 0 });
+  const k = r.raws.at(-1), io = k.io;
+  k.io = (x) => { const y = io(x); if (y) setTimeout(() => k.emit('data', y), 100); return ''; };
+  await cmd('z2VolSet', 60); await tick(40); await cmd('z2VolUp'); await tick(70); await cmd('z2VolUp');
+  await tick(15000);
+  assert.ok(e.state.ZVL <= 62, `${e.state.ZVL} : ${r.frames.join(' ')}`);
+});
+
+test('Volume absolu refusé, « − » pressé pendant sa confirmation : rien ne repart vers l\'ancienne consigne', async t => {
+  const { r, s, tick, cmd } = await ordered(t, { handle: (c, h) => (c === '121VL' ? ['E04'] : h(c)) });
+  await cmd('volumeSet', 121); await tick(100); await cmd('volumeDown');
+  await tick(15000);
+  assert.equal(s.volume, 89, r.written.join(' '));
+});
+
+test('HDZone : l\'écho XV répond à la consigne, le volume changé sur l\'ampli n\'est pas écrasé', async t => {
+  const { r, s, tick, cmd } = await ordered(t, { profile: 'modern', before: (st) => { st.hdz.power = true; } });
+  await cmd('hdzVolSet', 60); await tick(300);
+  s.hdz.volume = 20; r.sock().emit('data', 'XV20\r\n');
+  await tick(15000);
+  assert.equal(s.hdz.volume, 20, r.written.join(' '));
+});
