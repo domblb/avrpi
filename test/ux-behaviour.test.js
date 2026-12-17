@@ -1086,6 +1086,19 @@ test('preset : sourdine gardée parce que l\'ampli n\'a pas dit son volume, le m
   assert.deepEqual(JSON.parse(L.run('JSON.stringify(__toasts)')), [["« Soir » appliqué, mais le son reste coupé : l'ampli n'a pas dit son volume.", true]]);
 });
 
+// Relevé par la contre-expertise de Neon : le moteur n'écrit pas un volume eISCP encore à mesurer ; l'écran annonçait
+// pourtant la hausse et demandait de la confirmer
+test('preset eISCP au volume encore à mesurer : aucune hausse annoncée, il est appliqué sans question', async () => {
+  const p = preset(null, 40);
+  p.L.run(`App.state = { ...App.state, protocol: 'eiscp' };`);
+  const run = (extra) => { p.L.run(`applyPreset(${JSON.stringify({ id: 'p1', name: 'Nuit', data: { volume: 120 }, verifiedVolumes: { main: true }, ...extra })})`); return tick(); };
+  await run({ pendingVolume: true });
+  assert.notEqual(p.L.dlg.open, true, 'pas de confirmation');
+  assert.equal(p.applied(), 1);
+  await run({});
+  assert.equal(p.L.dlg.open, true, 'volume mesuré : la hausse est annoncée');
+});
+
 // ---------- Revue Codex du 14 décembre 2026, suite : quatre défauts moindres ----------
 
 // Faux flux d'événements du moteur : say(type, données) joue un événement comme le ferait le serveur local

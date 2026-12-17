@@ -29,8 +29,10 @@ class NativeSocket extends EventEmitter {
     clearTimeout(this.timer); this.timer = null;
     if (ms > 0) this.timer = setTimeout(() => this.emit('timeout'), ms);
   }
-  write(data) { if (this.id !== null && !this.closed) this.plugin.write({ id: this.id, data }).catch(() => this.destroy()); }
-  destroy() { this._end(); }
+  // Écriture refusée ou fermeture demandée avec une erreur (délai dépassé, port eISCP muet) : l'erreur est dite avant la
+  // fermeture, comme une prise Node. Sans elle, la coupure passait pour volontaire (ni recherche d'adresse, ni diagnostic).
+  write(data) { if (this.id !== null && !this.closed) this.plugin.write({ id: this.id, data }).catch((e) => this.destroy(new Error(e?.message || 'écriture impossible'))); }
+  destroy(err) { if (err && !this.closed && this.listenerCount('error')) this.emit('error', err); this._end(); }
   _release() { if (this.id !== null) { NativeSocket.all.delete(this.id); this.plugin.close({ id: this.id }).catch(() => {}); } }
   _end() {
     if (this.closed) return;

@@ -154,3 +154,16 @@ test('arrière-plan : rien si l\'appli revient avant le délai, en démo, ou si 
   bo.hidden(); await wait(50); bo.visible();
   assert.deepEqual([quick.calls, demo.calls, off.calls], [[], [], []]);
 });
+
+// Prise native Android : une fermeture demandée avec une erreur (délai dépassé, port eISCP muet) la dit avant de se
+// fermer, comme une prise Node ; sans elle, la coupure passait pour volontaire (ni recherche d'adresse, ni diagnostic)
+test('prise native : une fermeture sur erreur dit l\'erreur avant de se fermer', async () => {
+  const plugin = { addListener() {}, connect: async () => ({ id: 7 }), write: async () => {}, close: async () => {} };
+  const s = createSocketFactory(plugin)('192.0.2.1', 23);
+  const seen = [];
+  s.on('error', (e) => seen.push('error ' + e.message)); s.on('close', () => seen.push('close'));
+  await new Promise((r) => s.on('connect', r));
+  s.destroy(new Error('timeout'));
+  await wait(5);
+  assert.deepStrictEqual(seen, ['error timeout', 'close']);
+});

@@ -165,10 +165,19 @@ function spkPick(x, y, spots, radius) {
   };
   const soloNote = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px' });
   let soloOn = false;
-  solo.addEventListener('pointerdown', (e) => { soloOn = true; solo.setPointerCapture(e.pointerId); App.api('/api/solo', { index: idxOf(selected) }).catch(() => {}); });
+  // Refusé (remise en cours, sauvegarde en attente) : rien à relâcher, une seule alerte
+  solo.addEventListener('pointerdown', (e) => { soloOn = true; solo.setPointerCapture(e.pointerId); App.api('/api/solo', { index: idxOf(selected) }).catch(() => { soloOn = false; }); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) solo.addEventListener(ev, () => { if (soloOn) { soloOn = false; restoreSolo(); } });
   window.addEventListener('blur', () => { if (soloOn) { soloOn = false; restoreSolo(); } });
-  window.addEventListener('pagehide', () => { if (soloOn) navigator.sendBeacon?.('/api/solo', new Blob([JSON.stringify({ restore: true })], { type: 'application/json' })); });
+  // Appli passée en arrière-plan ou fermée bouton tenu : niveaux remis tout de suite. Dans l'APK, seul fetch atteint le
+  // moteur (sendBeacon partait vers le serveur de fichiers de l'appli) ; sur le Web, sendBeacon survit à la fermeture.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && soloOn) { soloOn = false; restoreSolo(); } });
+  window.addEventListener('pagehide', () => {
+    if (!soloOn) return;
+    soloOn = false;
+    if (window.PIONEER_NATIVE?.native) restoreSolo();
+    else navigator.sendBeacon?.('/api/solo', new Blob([JSON.stringify({ restore: true })], { type: 'application/json' }));
+  });
   const detail = h('div', { class: 'card' },
     h('header', {}, dName, dBadges),
     h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('span', { class: 'muted', text: 'Niveau du canal' }), dVal), dSlider,
@@ -239,7 +248,11 @@ function spkPick(x, y, spots, radius) {
     const c = selected, lv = levelOf(c);
     // Deux nœuds de texte : le nom du canal (« Avant G ») est ainsi traduit seul
     const chName = App.meta.channelNames[c] || c;
-    if (dName.dataset.ch !== c + chName) { dName.dataset.ch = c + chName; dName.replaceChildren(`${c} · `, chName); capName.replaceChildren(`${c} · `, chName); }
+    if (dName.dataset.ch !== c + chName) {
+      dName.dataset.ch = c + chName;
+      // replaceChildren : Chrome 86 et plus (WebView ancienne)
+      for (const el of [dName, capName]) { el.textContent = ''; el.append(`${c} · `, chName); }
+    }
     capLvl.textContent = lv == null ? '' : fmtDb(lv);
     dBadges.innerHTML = '';
     dBadges.append(h('span', { class: `badge ${isActive(c) ? 'ok' : ''}`, text: !a ? 'état inconnu' : isActive(c) ? 'sortie active' : 'inactive' }));
@@ -249,7 +262,8 @@ function spkPick(x, y, spots, radius) {
     recover.hidden = !App.state.soloPending || !!App.state.soloBlocked;
     forget.hidden = soloNote.hidden = !soloWhy;
     soloNote.textContent = soloWhy;
-    solo.disabled = lv == null || !!soloWhy; dSlider.disabled = lv == null;
+    // Remise des niveaux d'un Solo en cours (relecture jusqu'à une dizaine de secondes) : pas de nouveau Solo d'ici là
+    solo.disabled = lv == null || !!soloWhy || !!App.state.soloRestoring; dSlider.disabled = lv == null;
 
     // Système d'enceintes (SPK)
     const sp = App.meta.params.SPK;

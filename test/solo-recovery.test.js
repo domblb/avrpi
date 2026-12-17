@@ -214,6 +214,25 @@ test('Solo relâché pendant l\'identification : rien ne démarre ; ampli sans i
   stop(a);
 });
 
+// Relevé par la contre-expertise de Neon
+test('interface : Solo désactivé pendant la remise des niveaux ; appli en arrière-plan bouton tenu : niveaux remis', async () => {
+  const L = load(['core.js', 'view-speakers.js']);
+  L.run(`App.meta.channels = ['FL', 'C', 'FR', 'SL', 'SR', 'SW']; App.meta.channelNames = {}; App.status = 'connected';
+    App.state = { model: 'X', mode: '0001', levels: [56, 44, 56, 50, 50, 60], audio: null, ssc: {}, spk: 0, params: {}, soloRestoring: true };`);
+  const App = L.run('App'), view = App.views.speakers;
+  view.update(App.state);
+  const solo = L.find(view.el, (d) => d.tag === 'button' && d.p.textContent === 'Isoler (maintenir)');
+  assert.equal(solo._.p.disabled, true, 'remise en cours');
+  L.run('App.state = { ...App.state, soloRestoring: false };');
+  view.update(App.state);
+  assert.equal(solo._.p.disabled, false);
+  solo.fire('pointerdown', { pointerId: 1 }); await tick();
+  L.ctx.document.hidden = true;
+  L.fireDoc('visibilitychange'); await tick();
+  const calls = L.calls.filter((c) => c.path === '/api/solo').map((c) => c.body);
+  assert.deepEqual(calls, [{ index: 0 }, { restore: true }]);
+});
+
 // Relevés par la relecture de Neon
 test('Solo par enceinte (CLV) : une enceinte relue ne vaut pas pour une autre, la sauvegarde reste', async () => {
   const dev = createDevice({ demo: true, profile: 'mid' });

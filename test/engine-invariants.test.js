@@ -413,3 +413,56 @@ test('HDZone : l\'écho XV répond à la consigne, le volume changé sur l\'ampl
   await tick(15000);
   assert.equal(s.hdz.volume, 20, r.written.join(' '));
 });
+
+// Relevés par la contre-expertise de Neon
+test('Recapture eISCP, volume inconnu : un volume à mesurer le reste, un volume mesuré reste valable', async t => {
+  const r = rig({ eiscpDev: createEiscpDevice({ nri: false }) });
+  t.after(() => stop(r));
+  r.avr.gapMs = 5;
+  r.avr.connect('sim', 60128); await r.synced();
+  assert.equal(r.avr.state.volume, null);
+  // Capturé sans volume mesurable, puis recapturé sans la case volume (indisponible à l'écran tant qu'il est inconnu)
+  await r.post('/api/presets', { name: 'Nuit', fields: ['input', 'mute', 'volume'] });
+  const nuit = r.store.presets.find((p) => p.name === 'Nuit');
+  assert.equal(nuit.pendingVolume, true);
+  await r.post('/api/presets', { id: nuit.id, name: 'Nuit', fields: ['input', 'mute'] });
+  assert.equal(r.store.presets.find((p) => p.id === nuit.id).pendingVolume, true, 'sa sortie de sourdine attend toujours un volume');
+  // Volume mesuré lors d'une capture précédente, gardé par la recapture
+  r.store.presets.push({ id: 'film', name: 'Film', data: { input: '25', volume: 117, mute: false }, verifiedVolumes: { main: true, z2: false } });
+  await r.post('/api/presets', { id: 'film', name: 'Film', fields: ['input', 'mute', 'volume'] });
+  const film = r.store.presets.find((p) => p.id === 'film');
+  assert.equal(film.pendingVolume, undefined);
+  assert.equal(film.verifiedVolumes.main, true);
+  const res = await r.post('/api/presets/film/apply', {});
+  assert.ok(!res.body.volumeSkipped, JSON.stringify(res.body));
+});
+
+function bareEngine(t, cfg, extra) {
+  const store = { cfg };
+  class S extends EventEmitter { setEncoding() {} setTimeout() {} write() {} destroy() {} }
+  const avr = new Avr({ createSocket: () => new S() });
+  const engine = createEngine({ avr, store: { getConfig: () => store.cfg, saveConfig: (c) => { store.cfg = c; }, loadPresets: () => [] }, discoverFn: async () => [], identifyFn: async () => null, ...extra });
+  t.after(() => { avr.wanted = false; avr.disconnect(); });
+  return { avr, engine, store };
+}
+
+test('Recherche d\'une nouvelle adresse abandonnée en arrière-plan : reprise au retour au premier plan', async t => {
+  let scans = 0;
+  const { avr } = bareEngine(t, { host: '192.0.2.20', port: 23, mac: '020000000001', model: 'VSX-921' }, { discoverFn: async () => { scans++; return []; }, idFn: async () => ({}) });
+  avr.connect('192.0.2.20', 23);
+  avr.setStatus('disconnected', { error: 'ETIMEDOUT' }); await wait(20);
+  assert.equal(scans, 1);
+  avr.release(); avr.reopen();
+  avr.setStatus('disconnected', { error: 'ETIMEDOUT' }); await wait(20);
+  assert.equal(scans, 2);
+});
+
+test('Connexion par adresse, port eISCP 60129 vérifié par le diagnostic : protocole eISCP', async t => {
+  const { avr, engine, store } = bareEngine(t, {}, {
+    diagnoseFn: async (host) => ({ host, verdict: 'eiscp', port: 60129, eiscpVerified: true, ports: [{ port: 60129, state: 'open', answers: true, eiscp: true }] }),
+  });
+  assert.equal((await engine.handle('POST', '/api/connect', { host: '192.0.2.50' })).status, 200);
+  assert.equal(avr.port, 60129);
+  assert.equal(avr.proto, 'eiscp');
+  assert.equal(store.cfg.proto, 'eiscp');
+});

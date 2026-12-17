@@ -5,7 +5,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Avr } = require('./lib/avr');
-const { discover, identify, diagnose, wake, askIdentity, upnpMac, netProbe } = require('./lib/discovery');
+const { discover, identify, diagnose, wake, askEiscp, askIdentity, upnpMac, netProbe, CONTROL_PORTS } = require('./lib/discovery');
+const { eiscpPortsFor } = require('./lib/discovery-core');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
 const { startFake } = require('./fake-avr');
@@ -27,7 +28,7 @@ async function nodeDemo(profile) {
   return { host: '127.0.0.1', port: fake.tcpPort(), proto: fake.eiscp ? 'eiscp' : null, close: () => fake.close() };
 }
 
-function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = identify, diagnoseFn = diagnose, wakeFn = wake, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
+function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, diagnoseFn = null, wakeFn = null, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
   // Fichier impossible à écrire : le réglage était accepté puis oublié aussitôt, la configuration étant relue du fichier à
   // chaque usage (une limite de volume ne s'appliquait donc jamais). Il est alors gardé en mémoire jusqu'à l'arrêt du
   // serveur, et le problème est écrit une fois par fichier dans la console.
@@ -39,6 +40,18 @@ function createServer({ avr = new Avr(), discoverFn = discover, identifyFn = ide
     warned.add(file);
     console.error(`AVRpi: cannot write ${file}. Settings are kept until the server stops, then lost.`);
   };
+  // Ports eISCP annoncés par ECN à la dernière recherche (60129…) ou mémorisés pour cette adresse : testés aussi par
+  // l'identification, le diagnostic et le réveil, comme dans l'APK (mobile/native/entry.js)
+  let announced = new Map();
+  const eiscpPorts = (h) => eiscpPortsFor(h, { announced, saved: kept.config || loadConfig(configFile) });
+  discoverFn ||= async (opts) => {
+    const r = await discover(opts);
+    announced = new Map((r?.found || []).filter((d) => d.source === 'ecn').map((d) => [d.host, d.port]));
+    return r;
+  };
+  identifyFn ||= (h) => identify(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) });
+  diagnoseFn ||= (h) => diagnose(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) });
+  wakeFn ||= (h, p) => (eiscpPorts(h).includes(p) ? askEiscp(h, p, 5000).then((r) => r.ok) : wake(h, p));
   const engine = createEngine({
     avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
     store: {

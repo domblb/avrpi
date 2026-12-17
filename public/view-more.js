@@ -23,7 +23,7 @@ async function applyPreset(p) {
   // la hausse ne peut pas être mesurée, on demande en nommant le volume visé. Le volume annoncé est celui qui sera
   // réglé : le moteur plafonne celui du preset à la limite de sécurité.
   const eiscp = App.state?.protocol === 'eiscp';
-  const cur = App.state?.volume, to = p.data.volume === undefined || (eiscp && !p.verifiedVolumes?.main) ? undefined : Math.min(p.data.volume, App.meta.maxVolume ?? p.data.volume);
+  const cur = App.state?.volume, to = p.data.volume === undefined || (eiscp && (p.pendingVolume || !p.verifiedVolumes?.main)) ? undefined : Math.min(p.data.volume, App.meta.maxVolume ?? p.data.volume);
   const rise = (a, b) => Math.round((a - b) * 10) / 10;   // au dixième de dB : à 0,1 dB par pas, +10 dB se calculait 10,000000000000014
   const ask = [];
   if (to !== undefined && cur == null) ask.push(`Le volume actuel est inconnu. Le preset le réglera à ${App.volText(to)}.`);

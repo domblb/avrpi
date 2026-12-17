@@ -137,3 +137,25 @@ test('moteur : sauvegarde immédiate de la lecture en cours à la demande', asyn
   assert.deepEqual([config.cache.host, config.cache.state.input, config.cache.remaining.includes('?RGB02')], ['x', '25', true]);
   avr.disconnect();
 });
+
+// Relevé par la contre-expertise de Neon : la copie native du téléphone n'était refaite qu'à une nouvelle lecture (at).
+// Un réglage changé ensuite n'y allait pas, et un arrêt brutal de la WebView le perdait.
+test('moteur : lecture gardée mise à jour, révision suivante (la copie native du téléphone la suit)', () => {
+  const avr = new Avr({ createSocket: () => { throw new Error('pas de réseau'); } });
+  let config = { host: 'x', port: 23, cache: { v: 3, host: 'x', port: 23, eiscp: false, model: 'VSX-923', at: 1000, state: { model: 'VSX-923', input: '25' } } };
+  const engine = createEngine({ avr, identifyFn: async () => null, discoverFn: async () => [],
+    store: { getConfig: () => config, saveConfig: (c) => { config = c; }, loadPresets: () => [], savePresets: () => {} } });
+  avr.host = 'x'; avr.readDone = true; avr.status = 'connected'; avr.state.model = 'VSX-923'; avr.state.input = '19';
+  engine.flushCache();
+  assert.deepEqual([config.cache.at, config.cache.rev, config.cache.state.input], [1000, 1, '19']);
+  avr.state.input = '04';
+  engine.flushCache();
+  assert.deepEqual([config.cache.at, config.cache.rev, config.cache.state.input], [1000, 2, '04']);
+  avr.status = 'disconnected'; avr.disconnect();
+});
+
+test('Android : copie native refaite à chaque révision de la lecture gardée, et reprise au lancement si plus récente', () => {
+  const entry = src('mobile/native/entry.js');
+  assert.match(entry, /const tag = c\?\.cache\?\.at \? `\$\{c\.cache\.at\}\.\$\{c\.cache\.rev \|\| 0\}`/);
+  assert.match(entry, /\(a\.at \|\| 0\) === \(b\?\.at \|\| 0\) && \(a\.rev \|\| 0\) > \(b\?\.rev \|\| 0\)/);
+});

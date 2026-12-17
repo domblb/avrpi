@@ -47,7 +47,7 @@ const partsOf = new WeakMap();
 function setParts(el, ...parts) {
   const list = parts.flat().filter((p) => p != null && p !== '').map(String), key = list.join('\u0001');
   if (partsOf.get(el) === key && el.childNodes.length === list.length) return;
-  partsOf.set(el, key); el.replaceChildren(...list);
+  partsOf.set(el, key); el.textContent = ''; el.append(...list);   // replaceChildren : Chrome 86 et plus
 }
 
 const ICONS = {
@@ -91,7 +91,7 @@ const App = {
   meta: { inputs: {}, modes: {}, params: {}, channels: [], channelNames: {}, eqBands: [], maxVolume: 161, presets: [] },
   learned: store.get('learnedModes', {}), pendingLearn: null, handlers: {},
 
-  on(ev, fn) { (this.handlers[ev] ||= []).push(fn); },
+  on(ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); },
   emit(ev, data) { for (const fn of this.handlers[ev] || []) fn(data); },
 
   // Niveaux des enceintes connus ? Sinon : lecture demandée tout de suite, et l'utilisateur le sait (rien n'est écrit)
@@ -307,7 +307,7 @@ function connectSSE() {
     // Tonalité de la zone 2 refusée pour l'instant : dit sous le réglage (carte de la zone), pas au journal
     if (Zones.toneRefused(r)) { App.z2ToneRefused = Zones.toneSnapshot(App.state); App.render(); return; }
     const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];
-    if (def) (App.rejected ||= {})[code2] = Date.now();
+    if (def) (App.rejected = App.rejected || {})[code2] = Date.now();
     // Mode de fonctionnement Basic (« SSA2 », relevé sur un VSX-923, qui affiche alors « Basic Mode Now ») : l'ampli refuse
     // les réglages du son. Le journal dit comment en sortir, plutôt que « indisponible pour l'instant ».
     if (r.code === 'E02' && (App.state?.params?.SSA === 2 || /BASIC MODE/i.test(App.state?.display || ''))) {
@@ -557,7 +557,7 @@ App.echoWait = function echoWait() { return Math.max(1800, 3 * (this.meta.comman
 App.set = function set(code, value, confirm) {
   this.markWrite();
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
-  const seq = (this.setSeq ||= {}), mine = seq[code] = (seq[code] || 0) + 1;
+  const seq = (this.setSeq = this.setSeq || {}), mine = seq[code] = (seq[code] || 0) + 1;
   if (def && !def.writeOnly && !def.readOnly) {
     setTimeout(() => {
       if (seq[code] !== mine) return;

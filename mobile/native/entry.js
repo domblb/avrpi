@@ -18,13 +18,15 @@ const probes = createProbes(createSocket);
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
 // La WebView n'écrit son stockage sur le disque qu'avec retard : si Android ferme l'appli juste après, la lecture gardée
-// était perdue et tout était relu. Elle est donc copiée aussi dans le stockage natif, écrit sur-le-champ.
-let cacheAt = 0;
+// était perdue et tout était relu. Elle est donc copiée aussi dans le stockage natif, écrit sur-le-champ : à chaque
+// nouvelle lecture (at) et à chaque mise à jour de la lecture gardée (rev, réglage changé depuis).
+let cacheTag = '';
 const store = {
   getConfig: () => read('pioneer.config', {}),
   saveConfig: (c) => {
     write('pioneer.config', c);
-    if (c?.cache?.at && c.cache.at !== cacheAt) { cacheAt = c.cache.at; plugin?.saveCache?.({ value: JSON.stringify(c.cache) }).catch(() => {}); }
+    const tag = c?.cache?.at ? `${c.cache.at}.${c.cache.rev || 0}` : '';
+    if (tag && tag !== cacheTag) { cacheTag = tag; plugin?.saveCache?.({ value: JSON.stringify(c.cache) }).catch(() => {}); }
   },
   loadPresets: () => { const l = read('pioneer.presets', []); return Array.isArray(l) ? l : []; }, savePresets: (l) => write('pioneer.presets', l),
 };
@@ -106,7 +108,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   let k = null;
   try { k = saved?.value ? JSON.parse(saved.value) : null; } catch { k = null; }
   const c0 = store.getConfig();
-  if (k?.host && k.host === c0.host && (k.at || 0) > (c0.cache?.at || 0)) write('pioneer.config', { ...c0, cache: k });
+  const newer = (a, b) => (a.at || 0) > (b?.at || 0) || ((a.at || 0) === (b?.at || 0) && (a.rev || 0) > (b?.rev || 0));
+  if (k?.host && k.host === c0.host && newer(k, c0.cache)) write('pioneer.config', { ...c0, cache: k });
   const c = store.getConfig();
   if (c.host && c.port) avr.connect(c.host, c.port, c.proto);
   // Android 16+ : accès au réseau local (permission d'exécution ; ignorée sur les versions antérieures)
