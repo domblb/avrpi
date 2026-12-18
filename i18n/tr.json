@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Kayıtlı seviyeler silinecek. Bu alıcının seviyeleri değişmeyecek.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "Bu Solo yedeği başka bir alıcıya ait.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Bu alıcının kanalları Solo yedeğiyle eşleşmiyor.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "Solo yedeği değişti. Tekrar kontrol edin."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Solo yedeği değişti. Tekrar kontrol edin.",
+ "Le menu de réglage du récepteur est ouvert": "Alıcının ayar menüsü açık",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "Bu menü ekrandayken alıcı ses ayarlarını reddeder. Menüyü kumandasındaki HOME MENU veya RETURN tuşuyla ya da Uzaktan kumanda sekmesindeki “⌂ Ana menü” ile kapat, sonra yeniden dene."
 }

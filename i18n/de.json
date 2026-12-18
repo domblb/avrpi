@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Die gespeicherten Pegel werden gelöscht. Die Pegel dieses Receivers bleiben unverändert.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "Diese Solo-Sicherung gehört zu einem anderen Receiver.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Die Kanäle dieses Receivers passen nicht zur Solo-Sicherung.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "Die Solo-Sicherung hat sich geändert. Prüfe sie erneut."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Die Solo-Sicherung hat sich geändert. Prüfe sie erneut.",
+ "Le menu de réglage du récepteur est ouvert": "Das Einstellungsmenü des Receivers ist geöffnet",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "Solange dieses Menü angezeigt wird, lehnt der Receiver Klangeinstellungen ab. Schließe es mit der Taste HOME MENU oder RETURN seiner Fernbedienung oder mit „⌂ Hauptmenü“ im Tab Fernbedienung und versuche es dann erneut."
 }

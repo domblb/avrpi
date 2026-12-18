@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Сохранённые уровни будут удалены. Уровни этого ресивера не изменятся.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "Эта копия «Соло» относится к другому ресиверу.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Каналы ресивера не совпадают с каналами в копии «Соло».",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "Копия «Соло» изменилась. Проверьте ещё раз."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Копия «Соло» изменилась. Проверьте ещё раз.",
+ "Le menu de réglage du récepteur est ouvert": "Открыто меню настройки ресивера",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "Пока это меню на экране, ресивер отклоняет настройки звука. Закрой его кнопкой HOME MENU или RETURN на его пульте или кнопкой «⌂ Главное меню» на вкладке «Пульт», затем повтори."
 }

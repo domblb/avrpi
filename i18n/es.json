@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Se borrarán los niveles guardados. Los de este receptor no cambiarán.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "Esta copia de Solo pertenece a otro receptor.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Los canales de este receptor no coinciden con la copia de Solo.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "La copia de Solo ha cambiado. Compruébala de nuevo."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "La copia de Solo ha cambiado. Compruébala de nuevo.",
+ "Le menu de réglage du récepteur est ouvert": "El menú de configuración del receptor está abierto",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "Mientras este menú esté en pantalla, el receptor rechaza los ajustes de sonido. Ciérralo con la tecla HOME MENU o RETURN de su mando, o con «⌂ Menú principal» en la pestaña Mando a distancia, y vuelve a intentarlo."
 }

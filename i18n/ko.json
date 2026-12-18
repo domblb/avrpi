@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "저장한 레벨이 삭제됩니다. 이 리시버의 레벨은 바뀌지 않습니다.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "다른 리시버의 솔로 백업입니다.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "이 리시버의 채널이 솔로 백업과 일치하지 않습니다.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "솔로 백업이 변경되었습니다. 다시 확인하세요."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "솔로 백업이 변경되었습니다. 다시 확인하세요.",
+ "Le menu de réglage du récepteur est ouvert": "리시버의 설정 메뉴가 열려 있습니다",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "이 메뉴가 표시되는 동안 리시버는 음향 설정을 거부합니다. 리시버 리모컨의 HOME MENU 또는 RETURN 버튼이나 리모컨 탭의 “⌂ 메인 메뉴”로 메뉴를 닫은 뒤 다시 시도하세요."
 }

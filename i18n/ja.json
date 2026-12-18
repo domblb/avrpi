@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "保存したレベルを削除します。このアンプのレベルは変わりません。",
  "Cette sauvegarde Solo appartient à un autre ampli.": "このソロのバックアップは別のアンプのものです。",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "このアンプのチャンネルがソロのバックアップと一致しません。",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "ソロのバックアップが変わりました。再度確認してください。"
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "ソロのバックアップが変わりました。再度確認してください。",
+ "Le menu de réglage du récepteur est ouvert": "レシーバーの設定メニューが開いています",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "このメニューが表示されている間、レシーバーは音の設定を受け付けません。レシーバーのリモコンの HOME MENU または RETURN ボタン、または「リモコン」タブの「⌂ メインメニュー」でメニューを閉じてから、もう一度お試しください。"
 }

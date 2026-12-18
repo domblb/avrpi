@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "已保存的电平将被删除。此接收机的电平不会改变。",
  "Cette sauvegarde Solo appartient à un autre ampli.": "此独奏备份属于另一台接收机。",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "此接收机的声道与独奏备份不匹配。",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "独奏备份已更改。请重新检查。"
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "独奏备份已更改。请重新检查。",
+ "Le menu de réglage du récepteur est ouvert": "接收机的设置菜单已打开",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "设置菜单显示期间，接收机会拒绝声音设置。请用其遥控器上的 HOME MENU 或 RETURN 键关闭菜单，或在“遥控器”标签页中点“⌂ 主菜单”，然后重试。"
 }

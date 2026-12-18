@@ -65,7 +65,8 @@ test('préréglage : une valeur hors de la plage d\'un réglage (Effect à 00) n
   assert.ok(!cmds.includes('00ATT'), cmds.join(' '));
   assert.ok(!cmds.some((c) => /ATM$/.test(c)), 'LFE Attenuator : code 9 inconnu');
   assert.ok(!cmds.some((c) => /IS$/.test(c)), 'Phase Control : code 7 inconnu');
-  for (const c of ['3ATP', '50ATR', '97ATE', '1ATW']) assert.ok(cmds.includes(c), `${c} : ${cmds.join(' ')}`);
+  // Center Width sur deux chiffres depuis les rapports du 18 décembre (voir reports-dec18.test.js)
+  for (const c of ['03ATP', '50ATR', '97ATE', '1ATW']) assert.ok(cmds.includes(c), `${c} : ${cmds.join(' ')}`);
   assert.ok(buildCommands({ params: { ATT: 9 } }).includes('09ATT'), 'Effect 90 reste écrit');
 });
 

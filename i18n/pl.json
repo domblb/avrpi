@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "Zapisane poziomy zostaną usunięte. Poziomy tego amplitunera pozostaną bez zmian.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "Ta kopia Solo należy do innego amplitunera.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "Kanały tego amplitunera nie pasują do kopii Solo.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "Kopia Solo uległa zmianie. Sprawdź ponownie."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "Kopia Solo uległa zmianie. Sprawdź ponownie.",
+ "Le menu de réglage du récepteur est ouvert": "Menu ustawień amplitunera jest otwarte",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "Dopóki to menu jest wyświetlane, amplituner odrzuca ustawienia dźwięku. Zamknij je przyciskiem HOME MENU lub RETURN na jego pilocie albo przyciskiem „⌂ Menu główne” na karcie Pilot, a potem spróbuj ponownie."
 }

@@ -304,6 +304,15 @@ function connectSSE() {
       App.render();
       return;
     }
+    // Menu de réglage du récepteur ouvert sur son afficheur (relevé sur un SC-LX87 resté dans Input Setup) : il refuse les
+    // réglages du son tant qu'il reste affiché. Le curseur revenait à la valeur de l'ampli sans un mot (refus au journal
+    // seulement) : dit à l'écran, une fois par geste, avec la façon d'en sortir.
+    if (r.code === 'E02' && r.menu) {
+      const title = 'Le menu de réglage du récepteur est ouvert';
+      App.problem({ title, advice: "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.", raw: `${r.cmd} → ${r.code}` });
+      if (Date.now() - (App.menuToastAt || 0) > 8000) { App.menuToastAt = Date.now(); App.toast(title, true); }
+      return;
+    }
     // Tonalité de la zone 2 refusée pour l'instant : dit sous le réglage (carte de la zone), pas au journal
     if (Zones.toneRefused(r)) { App.z2ToneRefused = Zones.toneSnapshot(App.state); App.render(); return; }
     const code2 =/^\d+([A-Z]+)$/.exec(r.cmd)?.[1], def = App.meta.params?.[code2];

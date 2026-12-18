@@ -1131,5 +1131,7 @@
  "Les niveaux sauvegardés seront effacés. Les niveaux de cet ampli resteront inchangés.": "The saved levels will be deleted. This receiver’s levels will stay unchanged.",
  "Cette sauvegarde Solo appartient à un autre ampli.": "This Solo backup belongs to a different receiver.",
  "Les canaux de cet ampli ne correspondent pas à la sauvegarde Solo.": "This receiver’s channels do not match the Solo backup.",
- "La sauvegarde Solo a changé. Vérifie de nouveau.": "The Solo backup has changed. Check again."
+ "La sauvegarde Solo a changé. Vérifie de nouveau.": "The Solo backup has changed. Check again.",
+ "Le menu de réglage du récepteur est ouvert": "The receiver's setup menu is open",
+ "Tant que ce menu est affiché, le récepteur refuse les réglages du son. Ferme-le avec la touche HOME MENU ou RETURN de sa télécommande, ou avec « ⌂ Menu principal » dans l'onglet Télécommande, puis recommence.": "While this menu is displayed, the receiver refuses sound settings. Close it with the HOME MENU or RETURN button on its remote, or with “⌂ Main menu” in the Remote control tab, then try again."
 }
