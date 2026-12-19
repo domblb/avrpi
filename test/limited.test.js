@@ -20,7 +20,8 @@ function make(profile, intercept = () => null) {
     write(d) {
       const cmd = d.trim(); written.push(cmd);
       const lines = intercept(cmd) || dev.handle(cmd);
-      setTimeout(() => this.emit('data', lines.map((l) => l + '\r\n').join('')), 5);
+      // Rien à répondre : rien n'arrive (une trame vide passait pour une réponse)
+      if (lines.length) setTimeout(() => this.emit('data', lines.map((l) => l + '\r\n').join('')), 5);
     }
     destroy() { setTimeout(() => this.emit('close'), 0); }
   }
@@ -214,5 +215,41 @@ test('VSX-827 simulé : commandes réduites sans zone 2, « PWR2 » en veille', 
   avr.send('PO');
   await until(() => s.power === true);
   assert.deepEqual(written.slice(0, 2), ['', 'PO']);
+  avr.disconnect();
+});
+
+// Micro-chaîne réseau XC-HM72 (rapports du 19 décembre) : marche, volume, sourdine, entrée et modèle répondent ; tout le
+// reste reste muet, sans « R » ni « E04 ». Lue comme un ampli complet, sa lecture de 235 questions repartait à chaque
+// connexion et l'appli redemandait le mode d'écoute en boucle.
+const SILENT_DEVICE = (c) => (/^\?(P|V|M|F|RGD)$/.test(c) ? (c === '?RGD' ? ['RGD<001><XC-HM72/SYXE8><E0>'] : null) : c.startsWith('?') ? [] : null);
+
+test('commandes réduites : un appareil muet à presque tout est reconnu (XC-HM72)', async () => {
+  const { avr, written } = make('limited', SILENT_DEVICE);
+  avr.probeMs = 2000; avr.silentMs = 400;
+  avr.connect('x', 8102);
+  await until(() => avr.state.limited || avr.readDone, 10000);
+  assert.equal(avr.state.limited, true, 'reconnu malgré l\'absence de « R »');
+  assert.equal(avr.status, 'connected', 'la liaison reste ouverte');
+  await synced(avr);
+  assert.equal(avr.state.model, 'XC-HM72');
+  assert.equal(avr.state.mode, null);
+  written.length = 0;
+  avr.refresh(); await synced(avr);
+  // (plus un « ?P » de contrôle si le silence dure : l'appareil ne répond pas aux questions de zone 2)
+  assert.deepEqual(written.filter((c, i) => i < BASIC.length || c !== '?P'), BASIC, 'reconnexion : dix questions seulement');
+  avr.disconnect();
+});
+
+test('commandes réduites : une liaison muette n\'est pas prise pour un appareil réduit', async () => {
+  // Après l'entrée, plus rien du tout (ni « ?P ») : c'est la liaison qui est morte, pas l'appareil qui se tait
+  let dead = false;
+  const { avr } = make('fy11', (c) => { if (c === '?F') { dead = true; return null; } return dead ? [] : null; });
+  avr.probeMs = 300; avr.silentMs = 200;
+  let links = 0; avr.on('link', () => links++);
+  avr.connect('x', 8102);
+  await until(() => dead);
+  const first = links;
+  await until(() => links > first || avr.state.limited, 15000);
+  assert.equal(avr.state.limited, false);
   avr.disconnect();
 });
