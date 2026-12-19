@@ -195,3 +195,17 @@ test('volume : volume inconnu au moment de remonter, la remontée s\'arrête', a
   assert.equal(sent.filter((c) => c === 'volumeUp').length, 1, 'un seul pas de retour, pas de suite à l\'aveugle');
   assert.equal(r.restored, false);
 });
+
+// Rapport du 19 décembre (VSX-2021) : ampli en « STEREO (direct) » (0009), l'essai passait sur « STEREO » (0001), même
+// son et même afficheur : le testeur a répondu « non » à raison. Le mode d'essai doit se voir sur l'afficheur.
+test('modes : jamais d\'un stéréo à l\'autre', async () => {
+  for (const start of ['0001', '0009']) {
+    const sent = [], st = { mode: start, protocol: 'pioneer' };
+    const io = { speed: 0.01, state: () => st, connected: () => true,
+      cmd: async (name, arg) => { sent.push([name, arg]); if (name === 'modeSet') st.mode = arg; return true; } };
+    const r = await Guided.run('modes', io, {});
+    const target = sent.find(([n]) => n === 'modeSet')[1];
+    assert.ok(!['0001', '0009'].includes(target), `depuis ${start}, mode d'essai ${target}`);
+    assert.equal(r.echo, true); assert.equal(r.restored, true); assert.equal(st.mode, start);
+  }
+});

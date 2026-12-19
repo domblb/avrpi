@@ -114,7 +114,9 @@ const Guided = (() => {
         if (s.limited) { await io.cmd('modeSet', '0010'); return { echo: null, restored: null }; }
         // Ampli eISCP : ses propres codes (5000 + LMD) ; « 0001 », code Pioneer classique, y est refusé par le pont
         const [one, two] = s.protocol === 'eiscp' ? ['5000', '5001'] : ['0001', '0010'];
-        const was = s.mode, target = was === one ? two : one;
+        // « STEREO (direct) » (0009) sonne et s'affiche comme « STEREO » (0001) : depuis l'un des deux, l'essai passe sur
+        // l'autre mode (VSX-2021, 19 décembre : rien de visible, « non » à raison)
+        const was = s.mode, target = (was === one || (one === '0001' && was === '0009')) ? two : one;
         await io.cmd('modeSet', target);
         const changed = await until(io, (x) => x.mode && x.mode !== was, 3000);
         await hold(io);
