@@ -483,12 +483,14 @@ function fmtParamValue(def, v, code) {
   return `${def.min < 0 && v > 0 ? '+' : ''}${t}${def.unit ? ' ' + def.unit : ''}`;
 }
 
-function ParamRow(code, { compact = false } = {}) {
+// label, hint : libellé et explication sans jargon à la place de ceux du protocole (carte « Voix et basses »)
+function ParamRow(code, { compact = false, label: plainLabel = null, hint: plainHint = null } = {}) {
   const def = App.meta.params[code];
   const row = h('div', { class: 'param' });
-  const info = def.help ? InfoToggle(def.help.startsWith(`${def.label} : `) ? def.help.slice(def.label.length + 3) : def.help) : null;
-  const label = h('div', {}, def.label, info?.btn, def.risky ? h('span', { class: 'badge warn', style: 'margin-left:8px', text: 'installation' }) : null,
-    def.hint && !compact ? h('small', { text: def.hint }) : null);
+  const info = def.help && !plainHint ? InfoToggle(def.help.startsWith(`${def.label} : `) ? def.help.slice(def.label.length + 3) : def.help) : null;
+  const hint = plainHint || def.hint;
+  const label = h('div', {}, plainLabel || def.label, info?.btn, def.risky ? h('span', { class: 'badge warn', style: 'margin-left:8px', text: 'installation' }) : null,
+    hint && !compact ? h('small', { text: hint }) : null);
   row.append(label); if (info) row.append(info.box);
   let setUI = () => {}, dragging = false, lastRaw;
   // Écriture : les réglages d'installation demandent une confirmation (et reviennent à leur valeur si on annule).

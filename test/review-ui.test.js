@@ -86,7 +86,9 @@ test('aide : la recherche trouve aussi les mots de la langue affichée', async (
   assert.deepEqual(type('zzz'), []);
 });
 
-// ---------- Scènes sonores (carte « Emphase ») ----------
+// ---------- Carte « Voix et basses » ----------
+
+const cmds = (L) => L.calls.filter((c) => c.path === '/api/cmd').map((c) => c.body);
 
 function emphasis() {
   const L = load(['core.js', 'emphasis.js']), App = L.run('App');
@@ -95,28 +97,60 @@ function emphasis() {
     App.state = { model: 'VSX-921', levels: [50, 30, 50, 50, 50, 44], params: { ATH: 0, ATM: 0 }, bass: 0, tone: false };`);
   const card = L.run('EmphasisCard()');
   card.update(App.state);
+  const slider = (label) => L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === label);
+  // Pas au clavier : ni appui ni glissement, la valeur passe telle quelle
+  const move = async (label, v) => { const r = slider(label); r.value = v; r.fire('input'); r.fire('change'); await tick(200); };
   const tap = async (label) => { L.find(card.el, (d) => d.tag === 'button' && d.p.textContent === label).fire('click'); await tick(100); };
   // [centre, caisson] de la dernière écriture de niveaux
   const written = () => { const c = L.calls.filter((x) => x.path === '/api/levels').pop(); return c ? [c.body.values[1], c.body.values[5]] : null; };
-  return { L, App, card, tap, written };
+  return { L, App, card, slider, move, tap, written };
 }
 
-test('scènes sonores : sans autre changement, elles restent relatives au réglage d\'origine', async () => {
-  const { tap, written } = emphasis();
-  await tap('Dialogue'); assert.deepEqual(written(), [36, 44], 'centre +3 dB');
-  await tap('Graves'); assert.deepEqual(written(), [30, 50], 'centre revenu, caisson +3 dB');
-  await tap('Neutre'); assert.deepEqual(written(), [30, 44], 'réglage d\'origine');
+test('voix et basses : relatifs au réglage d\'origine, que « Réglage d\'origine » rétablit', async () => {
+  const { move, tap, written } = emphasis();
+  await move('Voix', 6); assert.deepEqual(written(), [36, 44], 'centre +3 dB depuis son réglage (−10 dB)');
+  await move('Basses', 6); assert.deepEqual(written(), [36, 50], 'caisson +3 dB, centre gardé');
+  await move('Voix', 0); assert.deepEqual(written(), [30, 50]);
+  await tap("Réglage d'origine"); assert.deepEqual(written(), [30, 44], 'réglage d\'origine');
 });
 
-test('scènes sonores : un calibrage refait depuis la dernière scène devient le réglage d\'origine', async () => {
-  // Le réglage d'origine, retenu à la première scène, n'était effacé que par « Neutre ». Une scène laissée active, puis
-  // un calibrage MCACC ou un réglage à la main : la scène suivante et « Neutre » réécrivaient les anciens niveaux.
-  const { App, card, tap, written } = emphasis();
-  await tap('Dialogue'); assert.deepEqual(written(), [36, 44]);
+test('voix et basses : un calibrage refait ailleurs devient le réglage d\'origine', async () => {
+  // Une fois la carte utilisée, un calibrage MCACC ou un réglage à la main : sans cela, le geste suivant et « Réglage
+  // d'origine » réécrivaient les anciens niveaux.
+  const { App, card, slider, move, tap, written } = emphasis();
+  await move('Voix', 6); assert.deepEqual(written(), [36, 44]);
   App.state = { ...App.state, levels: [50, 46, 50, 50, 50, 52] };   // calibrage refait : centre −2 dB, caisson +1 dB
+  App.lastWrite = 0;   // bien après la dernière écriture de la carte (pas l'écho de ses propres niveaux)
   card.update(App.state);
-  await tap('Graves'); assert.deepEqual(written(), [46, 58], 'centre : nouveau calibrage ; caisson : +3 dB depuis le nouveau');
-  await tap('Neutre'); assert.deepEqual(written(), [46, 52], 'retour au nouveau calibrage, pas à l\'ancien');
+  assert.equal(+slider('Voix').value, 0, 'curseurs revenus à 0 sur le nouveau réglage');
+  await move('Basses', 6); assert.deepEqual(written(), [46, 58], 'caisson +3 dB depuis le nouveau calibrage');
+  await tap("Réglage d'origine"); assert.deepEqual(written(), [46, 52], 'retour au nouveau calibrage, pas à l\'ancien');
+});
+
+test('voix et basses : rien n\'est écrit sur un niveau inconnu', async () => {
+  const { L, App, card, move, written } = emphasis();
+  App.state = { ...App.state, levels: [50, null, 50, 50, 50, 44] };
+  card.update(App.state);
+  assert.equal(L.find(card.el, (d) => d.a.class === 'emph-row')._.p.hidden, true, 'pas d\'enceinte du milieu connue : curseur Voix masqué');
+  await move('Basses', 2); assert.deepEqual(written(), [null, 46], 'le centre inconnu n\'est pas inventé');
+  App.state = { ...App.state, levels: null };
+  card.update(App.state);
+  const before = L.calls.length;
+  await move('Basses', 4);
+  assert.equal(L.calls.filter((c, i) => i >= before && c.path === '/api/levels').length, 0, 'niveaux pas encore lus : aucune écriture');
+});
+
+test('voix et basses : en mode Stéréo, la voix ne passe pas par l\'enceinte du milieu ; un geste pour passer en mode Film', async () => {
+  const { L, App, card } = emphasis();
+  App.meta.modes = { '0001': 'STEREO', '0006': 'AUTO SURROUND', '0010': 'STANDARD', '0013': 'PRO LOGIC2 MOVIE' };
+  const box = () => L.find(card.el, (d) => /emph-stereo/.test(d.a.class || ''))._.p;
+  App.state = { ...App.state, mode: '0001' }; card.update(App.state);
+  assert.equal(box().hidden, false, 'avertissement en Stéréo');
+  L.find(card.el, (d) => d.tag === 'button' && d.p.textContent === 'Passer en mode Film').fire('click');
+  await tick(100);
+  assert.deepEqual(cmds(L).at(-1), { name: 'modeSet', arg: '0013' });
+  App.state = { ...App.state, mode: '0013' }; card.update(App.state);
+  assert.equal(box().hidden, true, 'rien à dire hors Stéréo');
 });
 
 // ---------- Lien de soutien ----------
@@ -211,15 +245,6 @@ test('calibrage et distances : le second caisson et « SW1 » sont lus', () => {
   assert.deepEqual(parseLine('SSR01SW152'), { path: 'mcacc.01.SW', value: 1 });
   assert.deepEqual(parseLine('SSS01SW20000350'), { path: 'distances.01.SW2', value: '0000350' });
   assert.deepEqual(parseLine('SSR01TML50'), { path: 'mcacc.01.TML', value: 0 });
-});
-
-test('scènes sonores : centre ou caisson au niveau inconnu, rien n\'est écrit', async () => {
-  const { L, App, card, tap, written } = emphasis();
-  App.state = { ...App.state, levels: [50, null, 50, 50, 50, 44] };
-  card.update(App.state);
-  await tap('Dialogue');
-  assert.equal(written(), null, 'aucune écriture de niveaux');
-  assert.equal(L.mem['pr:emphBase:VSX-921'] ?? 'null', 'null', 'pas de réglage d\'origine inventé');
 });
 
 test('enceintes : un ampli à bloc de niveaux unique (VSX-1021) ne montre aucune enceinte de plafond', () => {

@@ -42,25 +42,27 @@ test('A3 enceintes : un appui sur la piste du curseur de niveau ne change rien, 
   assert.equal(lastLevels(L)?.[0], 61, 'le pas au clavier écrit');
 });
 
-test('A3 emphase : un appui sur la piste du centre ou du caisson ne change rien', async () => {
+test('A3 voix et basses : un appui sur la piste ne change rien', async () => {
   const L = load(['core.js', 'emphasis.js']), App = L.run('App');
   L.run(`App.meta.channels = ['FL', 'C', 'FR', 'SL', 'SR', 'SW']; App.status = 'connected';
     App.meta.params = { ATH: { type: 'enum', label: 'Dialog Enhancement', options: { 0: 'Off', 1: 'Flat' } }, ATM: { type: 'enum', label: 'LFE', options: { 0: '0 dB', 1: '-5 dB' } } };
     App.state = { model: 'VSX-921', levels: [50, 50, 50, 50, 50, 50], params: { ATH: 0, ATM: 0 }, bass: null, tone: false };`);
   const card = L.run('EmphasisCard()');
   card.update(App.state);
-  const center = asRange(L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Niveau du centre (voix)'));
-  const sub = asRange(L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Niveau du caisson'));
-  // Centre à 50 : bouton au milieu (x = 300). Appui au tout début de la piste → −12 dB mesuré avant correction
-  center.fire('pointerdown', { clientX: 4 }); center.value = 26; center.fire('input'); center.fire('pointerup'); center.fire('change');
-  sub.fire('pointerdown', { clientX: 596 }); sub.value = 74; sub.fire('input'); sub.fire('pointerup'); sub.fire('change');
+  // Curseurs « Voix » et « Basses » : −6 à +12 dB autour du réglage de l'ampli (0 = réglage actuel)
+  const offRange = (r) => { r.min = -12; r.max = 24; return r; };
+  const center = offRange(L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Voix'));
+  const sub = offRange(L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Basses'));
+  // Curseur à 0 : bouton au tiers (x = 200). Appui au tout début de la piste → −6 dB d'un coup sans la protection
+  center.fire('pointerdown', { clientX: 4 }); center.value = -12; center.fire('input'); center.fire('pointerup'); center.fire('change');
+  sub.fire('pointerdown', { clientX: 596 }); sub.value = 24; sub.fire('input'); sub.fire('pointerup'); sub.fire('change');
   await tick(200);
   assert.equal(levelCalls(L).length, 0, 'aucune écriture de niveau');
-  assert.deepEqual([+center.value, +sub.value], [50, 50]);
-  center.fire('pointerdown', { clientX: 300 }); center.fire('pointermove', { clientX: 320 }); center.value = 52; center.fire('input'); center.fire('pointerup'); center.fire('change');
+  assert.deepEqual([+center.value, +sub.value], [0, 0]);
+  center.fire('pointerdown', { clientX: 200 }); center.fire('pointermove', { clientX: 220 }); center.value = 2; center.fire('input'); center.fire('pointerup'); center.fire('change');
   await tick(200);
   assert.equal(lastLevels(L)?.[1], 52, 'glisser depuis le bouton écrit');
-  sub.value = 51; sub.fire('input'); sub.fire('change');   // clavier
+  sub.value = 1; sub.fire('input'); sub.fire('change');   // clavier
   await tick(200);
   assert.equal(lastLevels(L)?.[5], 51, 'le pas au clavier écrit');
 });

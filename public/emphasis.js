@@ -1,139 +1,144 @@
 'use strict';
-// Carte « Emphase » : mettre le dialogue ou les graves en avant.
-//   Dialogue : Dialog Enhancement (ATH) + niveau du canal centre (ILV)
-//   Graves   : niveau du caisson (ILV) + graves de la tonalité (BA) + atténuateur LFE (ATM)
+// Carte « Voix et basses » : deux curseurs, comme la fenêtre Emphasis d'iControlAV (Dialogue = enceinte centrale,
+// Bass = caisson), sans jargon. Refaite le 19 décembre : l'ancienne carte « Emphase » montrait cinq réglages techniques
+// (Dialog Enhancement, centre, caisson, graves de tonalité, LFE) et sa scène « Dialogue » ne montait le centre que de
+// 3 dB : les bruits restaient forts.
+//   Voix   : enceinte centrale de −6 à +12 dB ; au-delà de +6 dB, les autres enceintes (pas le caisson) baissent de
+//            la moitié du surplus, jusqu'à −3 dB : la voix ressort sans que le volume général grimpe.
+//   Basses : caisson de −6 à +12 dB.
+// Les curseurs partent du réglage de l'ampli au premier geste (souvent loin de 0 dB après MCACC : centre −12 dB vu sur
+// un VSX-921) ; « Réglage d'origine » le rétablit. Valeurs en demi-dB, comme les niveaux de l'ampli (50 = 0 dB).
+
+// Logique sans DOM (tests Node)
+const EmphasisCore = (() => {
+  const LO = 26, HI = 74, DUCK_FROM = 12;
+  const BASS = new Set(['SW', 'SW2']);
+  const lim = (v) => Math.max(LO, Math.min(HI, Math.round(v)));
+  // Niveaux à écrire depuis le réglage d'origine ; une enceinte absente (null) le reste
+  function levelsFor(base, channels, { voice = 0, bass = 0 }) {
+    const duck = voice > DUCK_FROM ? Math.round((voice - DUCK_FROM) / 2) : 0;
+    return base.map((v, i) => {
+      if (v == null) return null;
+      const c = channels[i];
+      if (c === 'C') return lim(v + voice);
+      if (BASS.has(c)) return lim(v + bass);
+      return lim(v - duck);
+    });
+  }
+  // Position des curseurs : écart entre l'ampli et le réglage d'origine retenu
+  function offsets(levels, base, channels) {
+    if (!base?.levels || !levels) return { voice: 0, bass: 0 };
+    const d = (c) => { const i = channels.indexOf(c); return levels[i] != null && base.levels[i] != null ? levels[i] - base.levels[i] : 0; };
+    return { voice: d('C'), bass: d('SW') };
+  }
+  // Un niveau a changé ailleurs depuis la dernière écriture de cette carte (onglet Enceintes, MCACC, façade)
+  function changedElsewhere(levels, base) {
+    if (!base?.set || !levels) return false;
+    return levels.some((v, i) => v != null && base.set[i] != null && v !== base.set[i]);
+  }
+  const isStereo = (mode, names) => /^stereo/i.test(String(names[mode] || ''));
+  // Mode qui envoie la voix sur l'enceinte centrale à partir d'une source stéréo, par ordre de préférence
+  const FILM = [/PRO ?LOGIC.*MOVIE/i, /Dolby Surround/i, /Neural:X/i, /^STANDARD$/i];
+  function filmMode(ids, names) {
+    for (const re of FILM) { const id = ids.find((x) => re.test(String(names[x] || ''))); if (id) return id; }
+    return null;
+  }
+  return { levelsFor, offsets, changedElsewhere, isStereo, filmMode, LO, HI };
+})();
+
 function EmphasisCard() {
-  const chIdx = (c) => App.meta.channels.indexOf(c);
-  const levelsNow = () => [...App.state.levels];
-  const dbText = (v) => `${(v - 50) / 2 > 0 ? '+' : ''}${((v - 50) / 2).toFixed(1)} dB`;
+  const E = EmphasisCore;
+  const chans = () => App.meta.channels;
+  const chIdx = (c) => chans().indexOf(c);
+  const baseKey = () => `emphBase2:${App.state?.model || ''}`;
+  const load = () => store.get(baseKey(), null);
+  const save = (b) => store.set(baseKey(), b);
+  store.set(`emphBase:${App.state?.model || ''}`, null);   // ancienne carte : réglage retenu sous un autre format
+  const dbText = (v) => { const d = v / 2; return d === 0 ? '0 dB' : `${d > 0 ? '+' : ''}${Number.isInteger(d) ? d : d.toFixed(1)} dB`; };
 
-  // Écrit les niveaux (ILV) en ne touchant qu'aux canaux demandés.
-  function setLevels(changes) {
-    if (!App.levelsReady()) return Promise.resolve();
-    const l = levelsNow();
-    // Jamais d'écriture sur un niveau inconnu, ni pour une enceinte que l'ampli n'a pas
-    for (const [c, v] of Object.entries(changes)) { const i = chIdx(c); if (i >= 0 && l[i] != null && v != null) l[i] = clamp(Math.round(v), 26, 74); }
-    // Scène en cours : on retient ce que l'appli a écrit (scène ou curseur de cette carte), pour reconnaître plus tard un
-    // niveau changé ailleurs.
-    const base = store.get(baseKey(), null);
-    if (base) {
-      base.set = { ...base.set };
-      for (const c of Object.keys(changes)) if (c in base) base.set[c] = l[chIdx(c)];
-      store.set(baseKey(), base);
-    }
+  const off = { voice: 0, bass: 0 };
+  // Valeur passée en argument : relue plus tard, elle pouvait avoir été remplacée par la réponse de l'ampli
+  const write = throttle((o) => {
+    if (!App.levelsReady()) return;
+    const cur = App.state.levels;
+    let b = load();
+    if (!b) b = { levels: [...cur] };
+    b.levels = b.levels.map((v, i) => v ?? cur[i]);   // enceinte lue depuis : son niveau actuel sert d'origine
+    const l = E.levelsFor(b.levels, chans(), o);
+    b.set = l; save(b);
     App.state.levels = l; App.markWrite();
-    return App.api('/api/levels', { values: l }).catch(() => {});
-  }
+    App.api('/api/levels', { values: l }).catch(() => {});
+  }, 140);
 
-  // Curseur de niveau d'un canal (±12 dB, pas de 0,5 dB). Sa ligne demande 320 px : faute de place à côté du libellé,
-  // elle passe dessous sur toute la largeur (sur ordinateur, le curseur ne faisait que 110 px dans une carte de 540).
-  function LevelSlider(chan, label, hint) {
-    const r = h('input', { type: 'range', min: 26, max: 74, step: 1, value: 50, 'aria-label': label, style: 'flex:1;min-width:110px' });
-    const val = h('b', { class: 'mono', style: 'min-width:64px;text-align:right' });
+  // Un curseur : titre, phrase simple, valeur, « moins / plus » sous la piste
+  function Slider(key, title, hint) {
+    const r = h('input', { type: 'range', min: -12, max: 24, step: 1, value: 0, 'aria-label': title, class: 'emph-range' });
+    const val = h('b', { class: 'mono emph-val', text: '0 dB' });
+    const extra = h('small', { class: 'emph-extra', hidden: true });
     let drag = false;
-    const send = throttle((v) => setLevels({ [chan]: v }), 140);
-    // Seul le bouton se saisit : un appui sur la piste envoyait d'un coup jusqu'à ±12 dB (le clavier reste libre)
     const stray = grabThumb(r);
-    r.addEventListener('input', () => { if (stray()) { rangeFill(r); return; } drag = true; rangeFill(r); val.textContent = dbText(+r.value); send(+r.value); });
+    r.addEventListener('input', () => {
+      if (stray()) { rangeFill(r); return; }
+      if (!App.levelsReady()) { r.value = off[key]; rangeFill(r); return; }
+      drag = true; off[key] = +r.value; rangeFill(r); show(+r.value); write({ ...off });
+    });
     r.addEventListener('change', () => { drag = false; });
-    const el = h('div', { class: 'param' }, h('div', {}, label, hint ? h('small', { text: hint }) : null),
-      h('div', { class: 'row', style: 'flex:1 1 320px;justify-content:flex-end;flex-wrap:nowrap' }, r, val));
-    return { el, update(s) { const v = s.levels?.[chIdx(chan)]; el.hidden = v == null; if (v != null && !drag) { r.value = v; rangeFill(r); val.textContent = dbText(v); } } };
+    function show(v) { val.textContent = dbText(v); if (key === 'voice') extra.hidden = !(v > 12); }
+    if (key === 'voice') extra.textContent = 'Les autres enceintes baissent un peu pour que les voix ressortent.';
+    const el = h('div', { class: 'emph-row' },
+      h('div', { class: 'row between', style: 'align-items:flex-start;flex-wrap:nowrap' }, h('div', {}, h('b', { text: title }), h('small', { text: hint })), val),
+      r, h('div', { class: 'emph-scale muted' }, h('span', { text: 'moins' }), h('span', { class: 'emph-zero', text: '0' }), h('span', { text: 'plus' })), extra);
+    return { el, set(v) { if (drag) return; off[key] = v; r.value = v; rangeFill(r); show(v); }, get dragging() { return drag; } };
   }
+  const voice = Slider('voice', 'Voix', "Rend les dialogues plus clairs (monte l'enceinte du milieu)");
+  const bass = Slider('bass', 'Basses', 'Plus ou moins de basses (caisson de basses)');
 
-  // Graves de la tonalité (±6 dB), avec l'interrupteur de tonalité.
-  function BassTone() {
-    const sw = h('input', { type: 'checkbox', 'aria-label': 'Tonalité', onchange: () => App.cmd(sw.checked ? 'toneOn' : 'toneOff') });
-    const r = h('input', { type: 'range', min: -6, max: 6, step: 1, value: 0, 'aria-label': 'Graves', style: 'flex:1;min-width:110px' });
-    const val = h('b', { class: 'mono', style: 'min-width:64px;text-align:right' });
-    let drag = false;
-    const send = throttle((v) => App.toneFirst().then(() => App.cmd('bassSet', v)), 140);
-    r.addEventListener('input', () => { drag = true; rangeFill(r); val.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
-    r.addEventListener('change', () => { drag = false; });
-    const el = h('div', { class: 'param' }, h('div', {}, 'Graves (tonalité)', h('small', { text: 'Nécessite la tonalité activée (indisponible en mode Direct)' })),
-      h('div', { class: 'row', style: 'flex:1 1 320px;justify-content:flex-end;flex-wrap:nowrap' }, h('label', { class: 'switch' }, sw, h('i')), r, val));
-    return { el, update(s) { el.hidden = s.bass == null; sw.checked = !!s.tone; if (!drag && s.bass != null) { r.value = s.bass; rangeFill(r); val.textContent = `${s.bass > 0 ? '+' : ''}${s.bass} dB`; } } };
-  }
+  // Mode Stéréo : la voix n'est pas envoyée à l'enceinte du milieu, le curseur Voix ne change rien
+  let filmId = null;
+  const filmBtn = h('button', { class: 'btn small', type: 'button', text: 'Passer en mode Film', onclick: () => { if (filmId) App.cmd('modeSet', filmId); } });
+  const stereo = h('div', { class: 'conn-help emph-stereo', hidden: true },
+    h('p', { text: "En mode Stéréo, la voix ne passe pas par l'enceinte du milieu : le curseur Voix n'a pas d'effet." }), filmBtn);
 
-  const center = LevelSlider('C', 'Niveau du centre (voix)', 'Canal qui porte les dialogues');
-  const sub = LevelSlider('SW', 'Niveau du caisson', 'Basses du caisson de graves');
-  const ath = ParamRow('ATH', { compact: true });
-  const lfe = ParamRow('ATM', { compact: true });
-  const bass = BassTone();
-  const parts = [ath, center, sub, bass, lfe];
+  const reset = h('button', { class: 'btn small', type: 'button', text: "Réglage d'origine", onclick: () => {
+    const b = load();
+    if (!b?.levels || !App.levelsReady()) return;
+    const cur = App.state.levels, l = cur.map((v, i) => (b.levels[i] ?? v));
+    save(null); off.voice = 0; off.bass = 0; voice.set(0); bass.set(0);
+    App.state.levels = l; App.markWrite();
+    App.api('/api/levels', { values: l }).catch(() => {});
+  } });
 
-  // Scènes rapides, relatives au réglage d'origine (le calibrage MCACC met souvent le centre ou le caisson
-  // loin de 0 dB : constaté centre −12 dB sur un VSX-921). Ce réglage est mémorisé à la première scène
-  // et « Neutre » le rétablit.
-  const SCENES = [
-    { id: 'neutre', label: 'Neutre' },
-    { id: 'dialogue', label: 'Dialogue', ath: 3, up: { C: 6 } },
-    { id: 'graves', label: 'Graves', up: { SW: 6 }, bass: 3, tone: true },
-    { id: 'both', label: 'Dialogue + graves', ath: 3, up: { C: 6, SW: 6 }, bass: 3, tone: true },
-  ];
-  const baseKey = () => `emphBase:${App.state?.model || ''}`;
-  async function apply(sc) {
-    if (!App.state?.levels) { App.toast('Niveaux inconnus (interrogation en cours)', true); return; }
-    const s = App.state;
-    // Une scène ne part jamais d'un niveau inconnu : elle écrirait −12 dB à la place de « niveau d'origine + 3 dB »
-    if (Object.keys(sc.up || {}).some((c) => s.levels[chIdx(c)] == null)) { App.toast('Niveaux inconnus (interrogation en cours)', true); return; }
-    let base = store.get(baseKey(), null);
-    // Niveau changé ailleurs depuis la dernière scène (calibrage MCACC refait, onglet Enceintes, façade de l'ampli) : il
-    // devient le réglage d'origine de ce canal. Sans cela, la scène suivante et « Neutre » réécrivaient l'ancien niveau.
-    if (base?.set) {
-      for (const c of ['C', 'SW']) {
-        const now = s.levels[chIdx(c)];
-        if (now != null && (base[c] == null || (c in base.set && now !== base.set[c]))) { base[c] = now; base.set[c] = now; }
-      }
-      store.set(baseKey(), base);
-    }
-    if (sc.id === 'neutre') {
-      if (!base) { App.toast(`Emphase : ${sc.label}`); return; }
-      await setLevels({ C: base.C, SW: base.SW });
-      // Tonalité coupée : l'ampli ignore les graves sans répondre
-      if (base.bass != null && s.bass != null && s.tone && s.bass !== base.bass) await App.cmd('bassSet', base.bass);
-      if (base.tone === false && s.tone) await App.cmd('toneOff');
-      if (base.ath !== undefined && s.params?.ATH !== undefined && s.params.ATH !== base.ath) await App.set('ATH', base.ath);
-      store.set(baseKey(), null);
-      App.toast(`Emphase : ${sc.label}`);
-      return;
-    }
-    if (!base) {
-      base = { C: s.levels[chIdx('C')] ?? null, SW: s.levels[chIdx('SW')] ?? null, ath: s.params?.ATH, bass: s.bass, tone: !!s.tone };
-      store.set(baseKey(), base);
-    }
-    sc = { ...sc, levels: Object.fromEntries(Object.entries(sc.up || {}).filter(([c]) => base[c] != null).map(([c, d]) => [c, base[c] + d])) };
-    // Le canal non concerné revient à son réglage d'origine (passage de « Graves » à « Dialogue »…)
-    for (const c of ['C', 'SW']) if (!(c in sc.levels) && base[c] != null) sc.levels[c] = base[c];
-    if (sc.ath === undefined && base.ath !== undefined) sc.ath = base.ath;
-    if (sc.bass === undefined && base.bass != null) sc.bass = base.bass;
-    // Niveaux d'abord : après Dialog Enhancement, l'ampli ignore un moment les niveaux de canal
-    if (sc.levels) await setLevels(sc.levels);
-    if (sc.tone && !App.state.tone) await App.cmd('toneOn');
-    if (sc.bass !== undefined && (App.state.tone || sc.tone)) await App.cmd('bassSet', sc.bass);
-    // Modèles sans Up 1 à 4 (ex. VSX-921 : Off/Flat seulement) : on se contente de Flat
-    if (sc.ath !== undefined && s.params?.ATH !== undefined) {
-      const known = !App.unsupported('ATH').includes(sc.ath), want = known ? sc.ath : 1;
-      if (s.params.ATH !== want) await App.set('ATH', want);
-      // Première fois sur un tel modèle : l'option se révèle absente, on repasse en Flat
-      if (known && sc.ath > 1) setTimeout(() => { if (App.unsupported('ATH').includes(sc.ath) && App.state.params.ATH !== 1) App.set('ATH', 1); }, 2600);
-    }
-    App.toast(`Emphase : ${sc.label}`);
-  }
-  const chips = h('div', { class: 'chips' }, SCENES.map((sc) => h('button', { class: 'chip', text: sc.label, onclick: () => apply(sc) })));
+  // Réglages de l'ampli qui vont dans le même sens, pour qui veut aller plus loin : libellés sans jargon
+  const ath = ParamRow('ATH', { label: "Voix plus claires (traitement de l'ampli)", hint: "Flat = neutre ; Up 1 à 4 mettent la voix de plus en plus en avant. Sans effet en Direct et Pure Direct." });
+  const lfe = ParamRow('ATM', { label: 'Explosions et grondements des films', hint: 'Baisse les effets de basses des films Dolby et DTS, sans toucher à la musique.' });
+  const adv = h('details', { class: 'emph-adv' }, h('summary', { class: 'muted', text: 'Réglages avancés' }), ath.el, lfe.el);
+  const waiting = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Niveaux inconnus (interrogation en cours)' });
+  const note = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit." });
 
-  const dlgLabel = h('div', { class: 'muted', style: 'font-size:12px;margin-top:2px', text: 'DIALOGUE' });
-  const bassLabel = h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: 'GRAVES' });
-  const note = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Dialogue = Dialog Enhancement Up 2 (ou Flat) et centre +3 dB. Graves = caisson +3 dB et tonalité +3 dB, par rapport à ton réglage. « Neutre » rétablit le réglage d'avant." });
   const el = h('div', { class: 'card' },
-    h('header', {}, h('h2', { text: 'Emphase' }), h('span', { class: 'badge', text: 'dialogue · graves' })),
-    chips, dlgLabel, ath.el, center.el, bassLabel, sub.el, bass.el, lfe.el, note);
-  // Selon l'ampli : scènes rapides seulement avec les niveaux de canaux ; carte masquée s'il n'y a rien à régler
+    h('header', {}, h('h2', { text: 'Voix et basses' }), reset),
+    voice.el, stereo, bass.el, waiting, note, adv);
+
   return { el, update(s) {
-    parts.forEach((p) => p.update(s));
-    chips.hidden = note.hidden = !s.levels;
-    dlgLabel.hidden = ath.el.hidden && center.el.hidden;
-    bassLabel.hidden = sub.el.hidden && bass.el.hidden && lfe.el.hidden;
-    el.hidden = parts.every((p) => p.el.hidden);
+    ath.update(s); lfe.update(s);
+    const levels = s.levels, hasC = levels?.[chIdx('C')] != null, hasSW = levels?.[chIdx('SW')] != null;
+    let b = load();
+    // Niveau changé ailleurs (pas l'écho de nos propres écritures) : l'état actuel devient le réglage d'origine
+    if (b && !voice.dragging && !bass.dragging && Date.now() - (App.lastWrite || 0) > 4000 && E.changedElsewhere(levels, b)) {
+      b = null; save(null);
+    }
+    const o = E.offsets(levels, b, chans());
+    voice.set(o.voice); bass.set(o.bass);
+    voice.el.hidden = !!levels && !hasC; bass.el.hidden = !!levels && !hasSW;
+    waiting.hidden = !!levels;
+    reset.disabled = !b;
+    note.hidden = !levels || (!hasC && !hasSW);
+    const ids = App.modeIds(s), names = Object.fromEntries(ids.map((id) => [id, App.modeName(id)]));
+    filmId = E.filmMode(ids, names);
+    stereo.hidden = !hasC || !E.isStereo(s.mode, names); filmBtn.hidden = !filmId;
+    adv.hidden = ath.el.hidden && lfe.el.hidden;
+    el.hidden = !!levels && !hasC && !hasSW && adv.hidden;
   } };
 }
+
+if (typeof module !== 'undefined') module.exports = { EmphasisCore };

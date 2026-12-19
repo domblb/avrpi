@@ -330,3 +330,18 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
   .eq .band input[type=range] { width:100%; max-width:44px; background:linear-gradient(var(--line2),var(--line2)) 50% 0 / 6px 100% no-repeat; }
   .icon-btn.act { width:44px; height:44px; }
 }
+/* Carte « Voix et basses » : deux grands curseurs, « moins / plus » sous la piste */
+.emph-row { display:flex; flex-direction:column; gap:6px; padding:12px 0; border-bottom:1px solid var(--line); }
+.emph-row small { display:block; color:var(--muted); font-size:12.5px; }
+.emph-row .emph-val { min-width:64px; text-align:right; font-size:16px; }
+.emph-range { width:100%; min-height:32px; }
+.emph-scale { display:flex; justify-content:space-between; font-size:11.5px; }
+.emph-extra { color:var(--accent) !important; }
+.emph-stereo { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.emph-stereo p { margin:0; }
+.emph-adv summary { cursor:pointer; padding:6px 0; }
+/* Le remplissage part du 0 (réglage actuel, au tiers de la piste) et non du bout gauche : à 0 dB, rien n'est orange.
+   Navigateur trop ancien pour min()/max() dans un dégradé : la règle est ignorée, le remplissage habituel reste. */
+input[type=range].emph-range { background:linear-gradient(90deg,var(--line2) min(var(--p),33.333%),var(--accent) min(var(--p),33.333%),var(--accent) max(var(--p),33.333%),var(--line2) max(var(--p),33.333%)); }
+.emph-scale { position:relative; }
+.emph-scale .emph-zero { position:absolute; left:33.333%; transform:translateX(-50%); }

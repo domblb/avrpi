@@ -96,15 +96,17 @@ test('carte Tonalité, tonalité active ou inconnue : rien d\'autre que la valeu
   }
 });
 
-test('carte Emphase, tonalité contournée : le curseur des graves active la tonalité d\'abord', async () => {
+test('carte « Voix et basses » : Basses ne règle que le caisson, sans commande de tonalité', async () => {
+  // Les graves de tonalité sont restés dans la carte Tonalité : cette carte ne parle plus que des enceintes
   const L = load(['core.js', 'emphasis.js']), App = L.run('App');
   L.run(`App.meta.channels = ['FL', 'C', 'FR', 'SL', 'SR', 'SW']; App.status = 'connected';
     App.meta.params = { ATH: { type: 'enum', label: 'Dialog Enhancement', options: { 0: 'Off', 1: 'Flat' } }, ATM: { type: 'enum', label: 'LFE', options: { 0: '0 dB', 1: '-5 dB' } } };
     App.state = { model: 'SC-LX56', levels: [50, 50, 50, 50, 50, 50], params: { ATH: 0, ATM: 0 }, bass: 0, tone: false };`);
   const card = L.run('EmphasisCard()');
   card.update(App.state);
-  const r = L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Graves');
-  r.value = 3; r.fire('input'); r.fire('change');
+  const r = L.find(card.el, (d) => d.tag === 'input' && d.a['aria-label'] === 'Basses');
+  r.value = 6; r.fire('input'); r.fire('change');
   await tick(400);
-  assert.deepEqual(cmds(L), [{ name: 'toneOn' }, { name: 'bassSet', arg: 3 }]);
+  assert.deepEqual(cmds(L), []);
+  assert.deepEqual(L.calls.filter((c) => c.path === '/api/levels').at(-1)?.body.values, [50, 50, 50, 50, 50, 56]);
 });

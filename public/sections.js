@@ -16,12 +16,12 @@ const Sections = (() => {
         "Écoute la plus fidèle d'un CD : Pure Direct (la tonalité et l'égaliseur sont alors contournés).",
       ],
     },
-    'sound:Emphase': {
-      intro: 'Deux raccourcis pour faire ressortir les voix ou les graves sans chercher dans les réglages.',
+    'sound:Voix et basses': {
+      intro: "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.",
       params: ['ATH', 'ATM'], gloss: { 'Son et acoustique': ['Niveaux des canaux', 'LFE'] },
       examples: [
-        "Dialogues couverts par la musique d'un film : monte le canal centre de 2 à 3 dB, ou passe Dialog Enhancement sur Up 1 ou Up 2.",
-        'Caisson trop présent le soir : baisse-le de 3 dB, ou atténue le LFE de 5 à 10 dB.',
+        "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.",
+        'Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.',
       ],
     },
     'sound:Réglages audio': {

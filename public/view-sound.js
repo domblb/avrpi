@@ -83,7 +83,7 @@
 
   /* --- réglages avancés (générés depuis la liste des paramètres du serveur) --- */
   const ADV = [['dialogue', 'Dialogue, dynamique, LFE'], ['espace', 'Espace & effets'], ['synchro', 'Synchro & phase'], ['correction', 'Correction de salle'], ['signal', "Signal d'entrée"]];
-  const SKIP = new Set(['ATH', 'ATM']); // déjà dans la carte Emphase
+  const SKIP = new Set(['ATH', 'ATM']); // déjà dans la carte « Voix et basses »
   function Advanced() {
     const rows = [];
     const box = h('div', { class: 'stack' });
