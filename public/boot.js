@@ -168,10 +168,17 @@ async function runDiag(host) {
 }
 // Une coupure brève (téléphone qui sort de veille) ne laisse rien au journal ; une coupure qui dure y met une ligne
 const outage = Diag.createOutage({ journal: App.journal });
-let plainTimer = null;
+let plainTimer = null, overlayTimer = null;
+// Coupure brève après une connexion réussie (retour dans l'appli, Wi-Fi qui décroche un instant) : l'appli reste
+// visible, grisée et inerte, pendant la reconnexion automatique ; l'écran de connexion ne vient que si elle tarde
+const overlayGate = Diag.createOverlayGate();
+function showOverlay(show) { overlay.hidden = !show; $('#app').classList.toggle('reconnecting', !show && App.status !== 'connected'); }
 App.on('status', (d) => {
   const on = d.status === 'connected';
-  overlay.hidden = on;
+  clearTimeout(overlayTimer);
+  const gate = overlayGate.update(d, { wasConnected, shown: !overlay.hidden });
+  showOverlay(gate.show);
+  if (gate.wait) overlayTimer = setTimeout(() => { if (App.status !== 'connected') showOverlay(true); }, gate.wait);
   $('#app').inert = !on;   // sous l'écran de connexion, plus rien n'est atteignable (clavier, lecteur d'écran)
   // WebView sans « inert » (avant Chrome 102) : au moins masqué au lecteur d'écran
   if (typeof HTMLElement === 'function' && !('inert' in HTMLElement.prototype)) $('#app').toggleAttribute('aria-hidden', !on);

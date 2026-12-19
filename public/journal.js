@@ -132,6 +132,24 @@ const Diag = (() => {
     };
   }
 
+  // Écran de connexion : une coupure involontaire après une connexion réussie (téléphone qui revient au premier plan,
+  // Wi-Fi qui décroche un instant) se répare en général seule en 1 à 3 s ; l'écran n'apparaît qu'au bout de graceMs
+  // (1.5.5, 19 décembre : « ampli introuvable » affiché deux secondes au retour dans l'appli). Au lancement, sur
+  // « Changer de récepteur » et en démo, il apparaît tout de suite. update() rend { show, wait } : wait = ms avant de
+  // redemander ; les états d'une même coupure ne repoussent pas l'échéance.
+  function createOverlayGate({ now = Date.now, graceMs = 5000 } = {}) {
+    let until = 0;
+    return {
+      update(d, { wasConnected, shown }) {
+        if (d?.status === 'connected') { until = 0; return { show: false, wait: 0 }; }
+        if (shown || !wasConnected || d?.retry === false || d?.demo) return { show: true, wait: 0 };
+        if (!until) until = now() + graceMs;
+        const wait = until - now();
+        return wait > 0 ? { show: false, wait } : { show: true, wait: 0 };
+      },
+    };
+  }
+
   // Confidentialité : la MAC garde son préfixe constructeur, l'IP perd son dernier octet.
   function maskMac(mac) {
     const hex = String(mac || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
@@ -632,6 +650,6 @@ const Diag = (() => {
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;
