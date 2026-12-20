@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "The sliders start from your current setting. “Original setting” restores it.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Two sliders to hear voices better or adjust the bass, without digging through the settings. They start from your current setting; “Original setting” restores it.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Dialogue drowned out by a movie’s music or sound effects: raise Voice towards +6 dB; beyond that, the other speakers turn down a little so the voice stands out.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Too much bass in the evening: lower Bass by 3 dB, or lower “Movie explosions and rumble” in the advanced settings."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Too much bass in the evening: lower Bass by 3 dB, or lower “Movie explosions and rumble” in the advanced settings.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "The “{}” input does not exist on this model",
+ "Elle est désormais masquée pour ce modèle.": "It is now hidden for this model.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify starts from the Spotify app",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify on your phone, play a track and pick the receiver in the device list (Spotify Connect): it switches to this input by itself."
 }

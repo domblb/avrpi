@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "Los controles parten de tu ajuste actual. «Ajuste original» lo restablece.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Dos controles para oír mejor las voces o ajustar los graves sin buscar en los ajustes. Parten de tu ajuste actual; «Ajuste original» lo restablece.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Diálogos tapados por la música o los ruidos de una película: sube Voz hasta unos +6 dB; por encima, los demás altavoces bajan un poco para que la voz destaque.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Demasiados graves por la noche: baja Graves 3 dB o baja «Explosiones y retumbos de las películas» en los ajustes avanzados."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Demasiados graves por la noche: baja Graves 3 dB o baja «Explosiones y retumbos de las películas» en los ajustes avanzados.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "La entrada «{}» no existe en este modelo",
+ "Elle est désormais masquée pour ce modèle.": "Ahora está oculta para este modelo.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify se inicia desde la app de Spotify",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Abre Spotify en tu teléfono, reproduce una canción y elige el receptor en la lista de dispositivos (Spotify Connect): cambia solo a esta entrada."
 }

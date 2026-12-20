@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "De schuiven gaan uit van je huidige instelling. „Oorspronkelijke instelling” zet die terug.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Twee schuiven om stemmen beter te horen of de bas te regelen, zonder in de instellingen te zoeken. Ze gaan uit van je huidige instelling; „Oorspronkelijke instelling” zet die terug.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Dialogen overstemd door muziek of geluiden in een film: zet Stem naar ongeveer +6 dB; daarboven gaan de andere luidsprekers iets zachter zodat de stem opvalt.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "’s Avonds te veel bas: zet Bas 3 dB lager, of verlaag „Explosies en gerommel in films” in de geavanceerde instellingen."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "’s Avonds te veel bas: zet Bas 3 dB lager, of verlaag „Explosies en gerommel in films” in de geavanceerde instellingen.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "De ingang „{}” bestaat niet op dit model",
+ "Elle est désormais masquée pour ce modèle.": "Hij is nu verborgen voor dit model.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify start je vanuit de Spotify-app",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify op je telefoon, speel een nummer af en kies de receiver in de lijst met apparaten (Spotify Connect): hij schakelt vanzelf naar deze ingang."
 }

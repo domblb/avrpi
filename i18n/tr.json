@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "Kaydırıcılar mevcut ayarından başlar. “Özgün ayar” onu geri yükler.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Ayarlarda aramadan sesleri daha iyi duymak veya bası ayarlamak için iki kaydırıcı. Mevcut ayarından başlarlar; “Özgün ayar” onu geri yükler.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Diyaloglar filmin müziği veya gürültüsü altında kalıyorsa: Ses ayarını +6 dB civarına yükselt; bunun üstünde, sesin öne çıkması için diğer hoparlörler biraz kısılır.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Akşamları bas fazla geliyorsa: Bas ayarını 3 dB düşür veya gelişmiş ayarlarda “Filmlerdeki patlama ve gürlemeler” ayarını azalt."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Akşamları bas fazla geliyorsa: Bas ayarını 3 dB düşür veya gelişmiş ayarlarda “Filmlerdeki patlama ve gürlemeler” ayarını azalt.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "“{}” girişi bu modelde yok",
+ "Elle est désormais masquée pour ce modèle.": "Artık bu model için gizlendi.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify, Spotify uygulamasından başlatılır",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Telefonunda Spotify'ı aç, bir parça çal ve cihaz listesinden alıcıyı seç (Spotify Connect): alıcı bu girişe kendisi geçer."
 }

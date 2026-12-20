@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "Suwaki zaczynają od bieżącego ustawienia. „Ustawienie pierwotne” je przywraca.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Dwa suwaki, by lepiej słyszeć głosy lub ustawić bas bez szukania w ustawieniach. Zaczynają od bieżącego ustawienia; „Ustawienie pierwotne” je przywraca.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Dialogi zagłuszane przez muzykę lub odgłosy filmu: podnieś Głos do około +6 dB; powyżej pozostałe głośniki są nieco ściszane, by głos się wyróżniał.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Wieczorem za dużo basu: zmniejsz Bas o 3 dB albo ścisz „Wybuchy i dudnienie w filmach” w ustawieniach zaawansowanych."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Wieczorem za dużo basu: zmniejsz Bas o 3 dB albo ścisz „Wybuchy i dudnienie w filmach” w ustawieniach zaawansowanych.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "Wejście „{}” nie istnieje w tym modelu",
+ "Elle est désormais masquée pour ce modèle.": "Jest teraz ukryte dla tego modelu.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify uruchamia się z aplikacji Spotify",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Otwórz Spotify w telefonie, włącz utwór i wybierz amplituner z listy urządzeń (Spotify Connect): sam przełączy się na to wejście."
 }

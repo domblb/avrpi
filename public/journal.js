@@ -96,6 +96,12 @@ const Diag = (() => {
     other: ['Connexion impossible', "Vérifie que l'ampli est allumé et sur le même réseau Wi-Fi."],
     foreign: ['Un appareil répond à cette adresse, mais pas comme un récepteur Pioneer.', "Vérifie l'adresse IP dans le menu réseau du récepteur : elle a peut-être changé et appartient maintenant à un autre appareil."],
   };
+  // Constat du test des ports (lib/discovery-core.js) en une ligne pour le journal, sans l'adresse : « mute · 23 refused ·
+  // 8102 open, silent ». VSX-1123 : seize connexions ratées en vingt minutes, et rien au rapport pour dire pourquoi.
+  function diagText(d) {
+    if (!d) return '';
+    return [d.verdict, ...(d.ports || []).map((p) => `${p.port} ${p.state}${p.silent ? ', silent' : ''}`)].filter(Boolean).join(' · ');
+  }
   function connectionProblem(error) {
     const e = String(error || '');
     const kind = /serveur local/i.test(e) ? 'local'
@@ -650,6 +656,6 @@ const Diag = (() => {
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "スライダーは今の設定から始まります。「元の設定」で元に戻せます。",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "設定を探さずに、声を聞き取りやすくしたり低音を調整したりできる2つのスライダーです。今の設定から始まり、「元の設定」で元に戻せます。",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "映画の音楽や効果音でセリフが聞こえにくいとき：「声」を +6 dB くらいまで上げます。それ以上では、声が際立つようにほかのスピーカーを少し下げます。",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "夜に低音が強すぎるとき：「低音」を 3 dB 下げるか、詳細設定の「映画の爆発音や重低音」を下げます。"
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "夜に低音が強すぎるとき：「低音」を 3 dB 下げるか、詳細設定の「映画の爆発音や重低音」を下げます。",
+ "L'entrée « {} » n'existe pas sur ce modèle": "このモデルには「{}」入力がありません",
+ "Elle est désormais masquée pour ce modèle.": "このモデルでは非表示になりました。",
+ "Spotify se lance depuis l'appli Spotify": "Spotify は Spotify アプリから開始します",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "スマートフォンで Spotify を開いて曲を再生し、デバイス一覧からレシーバーを選びます（Spotify Connect）。レシーバーが自動でこの入力に切り替わります。"
 }

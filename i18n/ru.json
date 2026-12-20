@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "Ползунки отсчитываются от текущей настройки. «Исходная настройка» возвращает её.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "Два ползунка, чтобы лучше слышать голоса или настроить басы, не ища в настройках. Они отсчитываются от текущей настройки; «Исходная настройка» возвращает её.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "Диалоги заглушает музыка или шумы фильма: поднимите «Голос» примерно до +6 дБ; выше остальные динамики немного стихают, чтобы голос выделялся.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Вечером слишком много басов: убавьте «Басы» на 3 дБ или уменьшите «Взрывы и гул в фильмах» в расширенных настройках."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "Вечером слишком много басов: убавьте «Басы» на 3 дБ или уменьшите «Взрывы и гул в фильмах» в расширенных настройках.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "Входа «{}» нет на этой модели",
+ "Elle est désormais masquée pour ce modèle.": "Теперь он скрыт для этой модели.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify запускается из приложения Spotify",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Откройте Spotify на телефоне, включите трек и выберите ресивер в списке устройств (Spotify Connect): он сам переключится на этот вход."
 }

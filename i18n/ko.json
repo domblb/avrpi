@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "슬라이더는 현재 설정에서 시작합니다. \"원래 설정\"으로 되돌릴 수 있습니다.",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "설정을 뒤지지 않고 목소리를 더 잘 듣거나 저음을 조절하는 두 개의 슬라이더입니다. 현재 설정에서 시작하며, \"원래 설정\"으로 되돌릴 수 있습니다.",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "영화의 음악이나 효과음에 대사가 묻힐 때: 목소리를 +6 dB 정도까지 올리세요. 그 이상에서는 목소리가 두드러지도록 다른 스피커를 조금 낮춥니다.",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "저녁에 저음이 너무 강할 때: 저음을 3 dB 낮추거나 고급 설정에서 \"영화의 폭발음과 굉음\"을 낮추세요."
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "저녁에 저음이 너무 강할 때: 저음을 3 dB 낮추거나 고급 설정에서 \"영화의 폭발음과 굉음\"을 낮추세요.",
+ "L'entrée « {} » n'existe pas sur ce modèle": "이 모델에는 \"{}\" 입력이 없습니다",
+ "Elle est désormais masquée pour ce modèle.": "이제 이 모델에서는 숨겨집니다.",
+ "Spotify se lance depuis l'appli Spotify": "Spotify는 Spotify 앱에서 시작합니다",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "휴대폰에서 Spotify를 열고 곡을 재생한 뒤 기기 목록에서 리시버를 선택하세요(Spotify Connect). 리시버가 자동으로 이 입력으로 전환됩니다."
 }

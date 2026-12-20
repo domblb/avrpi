@@ -131,7 +131,7 @@ const App = {
       return j;
     } catch (e) {
       // Pas de connexion avec l'ampli : l'écran de connexion le dit déjà ; un message bref, pas une alerte par appui
-      if (e.data?.offline) this.toast(e.message, true); else this.problem({ sev: 'major', title: e.message, raw: path });
+      if (e.data?.offline) this.toast(e.message, true); else this.problem({ sev: 'major', title: e.message, raw: e.data?.diag ? `${path} · ${Diag.diagText(e.data.diag)}` : path });
       throw e;
     }
   },
@@ -163,6 +163,8 @@ const App = {
   inputIds() {
     const names = this.state?.names || {};
     const hidden = new Set(this.hiddenInputs());
+    // Entrées que cet ampli a refusées comme inconnues (« 00FN → E03 ») : retenues pour ce modèle
+    for (const n of this.unsupported('FN')) hidden.add(String(n).padStart(2, '0'));
     const ids = Object.keys(names).filter((k) => names[k] && !hidden.has(k));
     if (ids.length) return ids.sort();
     // Ampli qui ne donne pas les noms (commandes réduites) : les entrées qu'il annonce, sinon toutes celles connues
@@ -302,6 +304,24 @@ function connectSSE() {
       App.problem({ title: `Le mode « ${name} » n'existe pas sur ce modèle`, advice: 'Il est désormais masqué pour ce modèle.', raw: `${r.cmd} → ${r.code}` });
       App.toast(`Le mode « ${name} » n'existe pas sur ce modèle`);
       App.render();
+      return;
+    }
+    // Entrée nommée par l'ampli mais absente (VSX-1123 : PHONO « 00FN » → E03, CD-R/TAPE « 03FN » → E06) : retenue pour ce
+    // modèle, elle disparaît de la liste. Seulement si le refus répond sûrement à cette commande.
+    const input = /^(\d{2})FN$/.exec(r.cmd)?.[1];
+    if (input && (r.code === 'E03' || r.code === 'E06') && r.sure && App.state?.model) {
+      const title = `L'entrée « ${App.inputName(input)} » n'existe pas sur ce modèle`;
+      App.markUnsupported('FN', +input);
+      App.problem({ title, advice: 'Elle est désormais masquée pour ce modèle.', raw: `${r.cmd} → ${r.code}` });
+      App.toast(title);
+      App.render();
+      return;
+    }
+    // Spotify refusé : l'entrée ne s'ouvre que depuis l'appli Spotify, qui allume le récepteur et passe sur Spotify seule
+    if (r.cmd === '53FN' && r.code === 'E02') {
+      const title = "Spotify se lance depuis l'appli Spotify";
+      App.problem({ title, advice: "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.", raw: `${r.cmd} → ${r.code}` });
+      App.toast(title, true);
       return;
     }
     // Menu de réglage du récepteur ouvert sur son afficheur (relevé sur un SC-LX87 resté dans Input Setup) : il refuse les

@@ -37,10 +37,12 @@ const EmphasisCore = (() => {
     return levels.some((v, i) => v != null && base.set[i] != null && v !== base.set[i]);
   }
   const isStereo = (mode, names) => /^stereo/i.test(String(names[mode] || ''));
-  // Mode qui envoie la voix sur l'enceinte centrale à partir d'une source stéréo, par ordre de préférence
-  const FILM = [/PRO ?LOGIC.*MOVIE/i, /Dolby Surround/i, /Neural:X/i, /^STANDARD$/i];
-  function filmMode(ids, names) {
-    for (const re of FILM) { const id = ids.find((x) => re.test(String(names[x] || ''))); if (id) return id; }
+  // Mode qui envoie la voix sur l'enceinte centrale, par ordre de préférence. fits(id) écarte ceux qui ne vont pas avec
+  // le signal : Pro Logic et Standard refusés (E02) avec une source multicanal (VSX-80) ; Auto Surround la décode telle quelle.
+  const FILM = [/PRO ?LOGIC.*MOVIE/i, /Dolby Surround/i, /Neural:X/i, /^STANDARD$/i, /^AUTO SURROUND$/i];
+  function filmMode(ids, names, fits = () => true) {
+    const ok = ids.filter((x) => fits(x) !== false);
+    for (const re of FILM) { const id = ok.find((x) => re.test(String(names[x] || ''))); if (id) return id; }
     return null;
   }
   return { levelsFor, offsets, changedElsewhere, isStereo, filmMode, LO, HI };
@@ -134,7 +136,7 @@ function EmphasisCard() {
     reset.disabled = !b;
     note.hidden = !levels || (!hasC && !hasSW);
     const ids = App.modeIds(s), names = Object.fromEntries(ids.map((id) => [id, App.modeName(id)]));
-    filmId = E.filmMode(ids, names);
+    filmId = E.filmMode(ids, names, (id) => App.modeFitsSignal(id, s));
     stereo.hidden = !hasC || !E.isStereo(s.mode, names); filmBtn.hidden = !filmId;
     adv.hidden = ath.el.hidden && lfe.el.hidden;
     el.hidden = !!levels && !hasC && !hasSW && adv.hidden;

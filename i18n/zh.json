@@ -1152,5 +1152,9 @@
  "Les curseurs partent de ton réglage actuel. « Réglage d'origine » le rétablit.": "滑块从你当前的设置开始。“原始设置”可恢复它。",
  "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.": "两个滑块，让你无需翻找设置就能听清人声或调整低音。它们从当前设置开始；“原始设置”可恢复它。",
  "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.": "对白被电影的音乐或音效盖住：把“人声”调到约 +6 dB；再往上，其他音箱会稍微调低，让人声更突出。",
- "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "晚上低音太重：把“低音”调低 3 dB，或在高级设置中调低“电影中的爆炸与轰鸣”。"
+ "Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.": "晚上低音太重：把“低音”调低 3 dB，或在高级设置中调低“电影中的爆炸与轰鸣”。",
+ "L'entrée « {} » n'existe pas sur ce modèle": "此型号没有“{}”输入",
+ "Elle est désormais masquée pour ce modèle.": "此型号现已隐藏该输入。",
+ "Spotify se lance depuis l'appli Spotify": "Spotify 需从 Spotify 应用启动",
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "在手机上打开 Spotify，播放一首歌曲，然后在设备列表中选择功放（Spotify Connect）：它会自动切换到此输入。"
 }
