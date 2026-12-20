@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "このモデルには「{}」入力がありません",
  "Elle est désormais masquée pour ce modèle.": "このモデルでは非表示になりました。",
  "Spotify se lance depuis l'appli Spotify": "Spotify は Spotify アプリから開始します",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "スマートフォンで Spotify を開いて曲を再生し、デバイス一覧からレシーバーを選びます（Spotify Connect）。レシーバーが自動でこの入力に切り替わります。"
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "スマートフォンで Spotify を開いて曲を再生し、デバイス一覧からレシーバーを選びます（Spotify Connect）。レシーバーが自動でこの入力に切り替わります。",
+ "allumée": "オン",
+ "éteinte": "オフ"
 }

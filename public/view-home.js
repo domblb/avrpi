@@ -151,6 +151,8 @@ function VolumeDial(onChange) {
   const lcd = h('div', { class: 'lcd' }, l1, h('div', { class: 'l2' }, inEl, modeEl, sigEl));
   const dial = VolumeDial((v) => App.cmd('volumeSet', v));
   const muteBtn = h('button', { class: 'btn', id: 'homeMute', html: icon('mute'), 'aria-label': 'Mute', onclick: () => App.cmd(App.state?.mute ? 'muteOff' : 'muteOn') });
+  // Zones (selon le modèle) : petits boutons sous les touches de volume, pour les allumer ou les éteindre d'un appui
+  const zoneStrip = ZoneStrip();
   // Minuterie de veille à portée de main (même réglage que dans Installation)
   const sleep = lazy(() => ParamRow('SAB', { compact: true }));
   const dialCard = h('div', { class: 'card' },
@@ -160,6 +162,7 @@ function VolumeDial(onChange) {
       holdRepeat(h('button', { class: 'btn', text: '−', 'aria-label': 'Volume moins' }), 'volumeDown'),
       muteBtn,
       holdRepeat(h('button', { class: 'btn', text: '+', 'aria-label': 'Volume plus' }), 'volumeUp')),
+    zoneStrip.el,
     h('p', { class: 'muted', style: 'text-align:center;margin:0;font-size:12px' }, 'Saisis le bouton blanc pour régler (limite de sécurité en rouge). Molette = ±1 dB.'),
     sleep.el);
 
@@ -177,8 +180,8 @@ function VolumeDial(onChange) {
   const presetsRow = h('div', { class: 'chips' });
   const presetsCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Presets' }), h('button', { class: 'btn small', text: 'Gérer', onclick: () => App.show('presets') })), presetsRow);
   const emph = lazy(() => EmphasisCard());
-  // Zones 2 et 3 allumées : carte compacte (rien quand elles sont éteintes ou absentes)
-  const zoneCards = ['z2', 'z3'].map((id) => ZoneQuickCard(Zones.def(id)));
+  // Une carte compacte par zone allumée (rien si éteinte ou absente)
+  const zoneCards = ['z2', 'z3', 'hdz'].map((id) => ZoneQuickCard(Zones.def(id)));
   // Lecture : seulement pour les sources réseau, iPod/USB et Bluetooth (l'ampli pilote alors le lecteur)
   const media = (action) => App.api('/api/media', { action }).catch(() => {});
   // Icônes dessinées (les émojis ⏮ ▶ 🔁 changent d'aspect d'un téléphone à l'autre)
@@ -212,6 +215,7 @@ function VolumeDial(onChange) {
     dial.set(s.volume, s.mute, App.meta.maxVolume);
     sleep.update(s);
     emph.update(s);
+    zoneStrip.update(s);
     zoneCards.forEach((c) => c.update(s));
     muteBtn.classList.toggle('on', !!s.mute); muteBtn.setAttribute('aria-pressed', String(!!s.mute));   // état dit aussi aux lecteurs d'écran
     const ids = App.inputIds(), key = ids.join() + JSON.stringify(s.names);
@@ -246,6 +250,35 @@ function VolumeDial(onChange) {
   }
   App.register('home', { el, update, title: 'Accueil', icon: 'home' });
 })();
+
+/* ---------- Boutons des zones, dans la carte du volume : un par zone que l'ampli possède, pour l'allumer ou l'éteindre ---------- */
+// Avant, une zone éteinte n'apparaissait pas sur l'Accueil : il fallait passer par « Plus › Zones » pour l'allumer.
+// Zone allumée : sa carte rapide (volume, mute, source) s'affiche plus bas. Zone sans réponse de l'ampli : pas de bouton.
+function ZoneStrip() {
+  const btns = Zones.DEFS.map((z) => {
+    const state = h('small', { class: 'zone-state', text: '' });
+    const b = h('button', { class: 'chip zone-chip', type: 'button', 'data-zone': z.id, hidden: true,
+      onclick: () => App.cmd(App.state?.[z.id]?.power ? z.off : z.on) }, h('span', { text: z.title }), state);
+    return { z, b, state };
+  });
+  const el = h('div', { class: 'chips zone-strip', role: 'group', 'aria-label': 'Zones', hidden: true }, btns.map((x) => x.b));
+  return {
+    el,
+    update(s) {
+      let any = false;
+      for (const { z, b, state } of btns) {
+        const p = s?.[z.id]?.power;
+        b.hidden = p == null;
+        if (b.hidden) continue;
+        any = true;
+        b.classList.toggle('active', p === true);
+        b.setAttribute('aria-pressed', String(p === true));
+        state.textContent = p ? 'allumée' : 'éteinte';
+      }
+      el.hidden = !any;
+    },
+  };
+}
 
 /* ---------- Carte d'une zone allumée sur l'Accueil : arrêt, volume, mute, source ---------- */
 function ZoneQuickCard(z) {

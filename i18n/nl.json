@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "De ingang „{}” bestaat niet op dit model",
  "Elle est désormais masquée pour ce modèle.": "Hij is nu verborgen voor dit model.",
  "Spotify se lance depuis l'appli Spotify": "Spotify start je vanuit de Spotify-app",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify op je telefoon, speel een nummer af en kies de receiver in de lijst met apparaten (Spotify Connect): hij schakelt vanzelf naar deze ingang."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify op je telefoon, speel een nummer af en kies de receiver in de lijst met apparaten (Spotify Connect): hij schakelt vanzelf naar deze ingang.",
+ "allumée": "aan",
+ "éteinte": "uit"
 }

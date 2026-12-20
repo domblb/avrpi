@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "Входа «{}» нет на этой модели",
  "Elle est désormais masquée pour ce modèle.": "Теперь он скрыт для этой модели.",
  "Spotify se lance depuis l'appli Spotify": "Spotify запускается из приложения Spotify",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Откройте Spotify на телефоне, включите трек и выберите ресивер в списке устройств (Spotify Connect): он сам переключится на этот вход."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Откройте Spotify на телефоне, включите трек и выберите ресивер в списке устройств (Spotify Connect): он сам переключится на этот вход.",
+ "allumée": "вкл.",
+ "éteinte": "выкл."
 }

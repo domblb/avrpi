@@ -115,3 +115,46 @@ test('connexion ratée : le journal garde le constat du test des ports, sans adr
   assert.doesNotMatch(s, /192\.168/);
   assert.equal(Diag.diagText(null), '');
 });
+
+// Accueil : les zones éteintes n'y figuraient pas (la carte rapide n'apparaît qu'une zone allumée) ; il fallait passer par
+// « Plus › Zones ». Une ligne « Zones » donne un bouton par zone que l'ampli possède, pour l'allumer ou l'éteindre.
+function home() {
+  const L = load(['core.js', 'view-home.js'], { extra: { Option: function (text, value) { this.text = text; this.value = value; } } });
+  const strip = L.run('__strip = ZoneStrip(); __strip');
+  const cmds = () => L.calls.filter((c) => c.path === '/api/cmd').map((c) => c.body.name);
+  const set = (s) => { L.run(`App.state = ${JSON.stringify(s)}; __strip.update(App.state)`); };
+  return { L, strip, cmds, set };
+}
+const zst = (z2, z3, hdz) => ({ power: true, names: {}, z2: { power: z2 }, z3: { power: z3 }, hdz: { power: hdz } });
+
+test('Accueil : une ligne « Zones » avec un bouton par zone présente, allumée ou non', () => {
+  const { L, strip, set } = home();
+  set(zst(true, false, null));
+  assert.equal(strip.el._.p.hidden, false);
+  const btns = L.all(strip.el).filter((e) => e._.tag === 'button' && e._.a['data-zone']);
+  assert.deepEqual(btns.filter((b) => !b._.p.hidden).map((b) => b._.a['data-zone']), ['z2', 'z3']);
+  const z2 = btns.find((b) => b._.a['data-zone'] === 'z2');
+  assert.equal(z2._.a['aria-pressed'], 'true');
+  assert.equal(btns.find((b) => b._.a['data-zone'] === 'z3')._.a['aria-pressed'], 'false');
+});
+
+test('Accueil : un appui sur une zone l\'allume ou l\'éteint', async () => {
+  const { L, strip, cmds, set } = home();
+  set(zst(true, false, false));
+  const btn = (id) => L.all(strip.el).find((e) => e._.tag === 'button' && e._.a['data-zone'] === id);
+  btn('z3').fire('click'); btn('z2').fire('click'); btn('hdz').fire('click');
+  await tick(10);
+  assert.deepEqual(cmds(), ['z3PowerOn', 'z2PowerOff', 'hdzPowerOn']);
+});
+
+test('Accueil : ampli sans zone (ou pas encore lu) : pas de ligne « Zones »', () => {
+  const { strip, set } = home();
+  set(zst(null, null, null));
+  assert.equal(strip.el._.p.hidden, true);
+});
+
+test('Accueil : la HDZone allumée a aussi sa carte rapide', () => {
+  const L = load(['core.js', 'view-home.js'], { extra: { Option: function (text, value) { this.text = text; this.value = value; } } });
+  const c = L.run("__c = ZoneQuickCard(Zones.def('hdz')); App.state = { names: { '25': 'BD' }, hdz: { power: true, volume: 40, mute: false, input: '25' } }; __c.update(App.state); __c");
+  assert.equal(c.el._.p.hidden, false);
+});

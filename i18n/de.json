@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "Den Eingang „{}“ gibt es bei diesem Modell nicht",
  "Elle est désormais masquée pour ce modèle.": "Er wird bei diesem Modell jetzt ausgeblendet.",
  "Spotify se lance depuis l'appli Spotify": "Spotify wird aus der Spotify-App gestartet",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Öffne Spotify auf deinem Handy, spiele einen Titel ab und wähle den Receiver in der Geräteliste (Spotify Connect): Er schaltet von selbst auf diesen Eingang."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Öffne Spotify auf deinem Handy, spiele einen Titel ab und wähle den Receiver in der Geräteliste (Spotify Connect): Er schaltet von selbst auf diesen Eingang.",
+ "allumée": "an",
+ "éteinte": "aus"
 }

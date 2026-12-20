@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "L'ingresso «{}» non esiste su questo modello",
  "Elle est désormais masquée pour ce modèle.": "Ora è nascosto per questo modello.",
  "Spotify se lance depuis l'appli Spotify": "Spotify si avvia dall'app Spotify",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Apri Spotify sul telefono, avvia un brano e scegli il ricevitore nell'elenco dei dispositivi (Spotify Connect): passa da solo a questo ingresso."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Apri Spotify sul telefono, avvia un brano e scegli il ricevitore nell'elenco dei dispositivi (Spotify Connect): passa da solo a questo ingresso.",
+ "allumée": "accesa",
+ "éteinte": "spenta"
 }

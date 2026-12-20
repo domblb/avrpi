@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "Wejście „{}” nie istnieje w tym modelu",
  "Elle est désormais masquée pour ce modèle.": "Jest teraz ukryte dla tego modelu.",
  "Spotify se lance depuis l'appli Spotify": "Spotify uruchamia się z aplikacji Spotify",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Otwórz Spotify w telefonie, włącz utwór i wybierz amplituner z listy urządzeń (Spotify Connect): sam przełączy się na to wejście."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Otwórz Spotify w telefonie, włącz utwór i wybierz amplituner z listy urządzeń (Spotify Connect): sam przełączy się na to wejście.",
+ "allumée": "wł.",
+ "éteinte": "wył."
 }

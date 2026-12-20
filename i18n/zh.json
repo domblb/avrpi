@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "此型号没有“{}”输入",
  "Elle est désormais masquée pour ce modèle.": "此型号现已隐藏该输入。",
  "Spotify se lance depuis l'appli Spotify": "Spotify 需从 Spotify 应用启动",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "在手机上打开 Spotify，播放一首歌曲，然后在设备列表中选择功放（Spotify Connect）：它会自动切换到此输入。"
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "在手机上打开 Spotify，播放一首歌曲，然后在设备列表中选择功放（Spotify Connect）：它会自动切换到此输入。",
+ "allumée": "已开启",
+ "éteinte": "已关闭"
 }

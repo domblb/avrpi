@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "“{}” girişi bu modelde yok",
  "Elle est désormais masquée pour ce modèle.": "Artık bu model için gizlendi.",
  "Spotify se lance depuis l'appli Spotify": "Spotify, Spotify uygulamasından başlatılır",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Telefonunda Spotify'ı aç, bir parça çal ve cihaz listesinden alıcıyı seç (Spotify Connect): alıcı bu girişe kendisi geçer."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Telefonunda Spotify'ı aç, bir parça çal ve cihaz listesinden alıcıyı seç (Spotify Connect): alıcı bu girişe kendisi geçer.",
+ "allumée": "açık",
+ "éteinte": "kapalı"
 }

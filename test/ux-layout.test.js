@@ -32,7 +32,7 @@ test('B2 accueil (téléphone) : volume, entrée, presets, zones puis emphase, d
   assert.equal(i.input, 1, 'l\'entrée juste après le volume');
   assert.ok(i.presets > i.input && i.zone > i.presets, `ordre ${JSON.stringify(i)}`);
   assert.ok(i.mode > i.presets, 'le mode d\'écoute reste là, après les presets');
-  assert.equal(one._.kids.length, 8, 'rien n\'est retiré (cadran, entrée, lecture, presets, mode, 2 zones, emphase)');
+  assert.equal(one._.kids.length, 9, 'rien n\'est retiré (cadran, entrée, lecture, presets, mode, 3 zones, emphase)');
 });
 
 test('B2 accueil (ordinateur) : les deux colonnes ne changent pas', () => {
@@ -130,4 +130,12 @@ test('B13 courbes : jetons du thème sombre identiques aux couleurs d\'avant, th
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const bg = tok(light, '--panel2');
   for (const k of ['--curve-x', '--curve-tone', '--curve-eq']) assert.ok(ratio(tok(light, k), bg) >= 4.5, `${k} ${tok(light, k)} sur ${bg}`);
+});
+
+test('accueil : les boutons des zones sont dans la carte du volume, sous ses touches', () => {
+  const { L, grid } = home(true);
+  const dialCard = grid._.kids[0]._.kids[0];
+  const kids = dialCard._.kids, vol = kids.findIndex((k) => k._.a.class === 'vol-btns'), strip = kids.findIndex((k) => /zone-strip/.test(k._.a.class || ''));
+  assert.ok(vol >= 0 && strip === vol + 1, `ordre ${vol} ${strip}`);
+  assert.equal(L.all(grid).filter((e) => /zone-strip/.test(e._.a.class || '')).length, 1, 'une seule fois sur l\'Accueil');
 });

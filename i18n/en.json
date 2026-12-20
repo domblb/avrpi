@@ -1156,5 +1156,7 @@
  "L'entrée « {} » n'existe pas sur ce modèle": "The “{}” input does not exist on this model",
  "Elle est désormais masquée pour ce modèle.": "It is now hidden for this model.",
  "Spotify se lance depuis l'appli Spotify": "Spotify starts from the Spotify app",
- "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify on your phone, play a track and pick the receiver in the device list (Spotify Connect): it switches to this input by itself."
+ "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Open Spotify on your phone, play a track and pick the receiver in the device list (Spotify Connect): it switches to this input by itself.",
+ "allumée": "on",
+ "éteinte": "off"
 }
