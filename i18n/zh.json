@@ -1158,5 +1158,9 @@
  "Spotify se lance depuis l'appli Spotify": "Spotify 需从 Spotify 应用启动",
  "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "在手机上打开 Spotify，播放一首歌曲，然后在设备列表中选择功放（Spotify Connect）：它会自动切换到此输入。",
  "allumée": "已开启",
- "éteinte": "已关闭"
+ "éteinte": "已关闭",
+ "Le récepteur refuse l'entrée « {} »": "接收机拒绝了“{}”输入",
+ "« {} » n'est pas disponible pour {}": "“{}”不可用于 {}",
+ "Elle est désormais masquée pour cette zone.": "它现已在此区域中隐藏。",
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "此测试期间接收机会离开蓝牙输入：你的手机将断开连接。之后请重新连接。"
 }

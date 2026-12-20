@@ -88,7 +88,7 @@ function guidedDialog() {
       if (!closed()) ask(i, where, { ...r, ...Guided.exchange(App.trace.lines(), t0) }, next);
     }, 'primary');
     const skip = btn('Passer', () => next('skipped'));
-    screen(where, h('p', { text: st.about }), st.optional ? small('Cet essai est facultatif.') : null, status, actions(closeBtn(), skip, go));
+    screen(where, h('p', { text: st.about }), st.warning ? h('p', { class: 'warn', text: st.warning }) : null, st.optional ? small('Cet essai est facultatif.') : null, status, actions(closeBtn(), skip, go));
   }
 
   // Essai fait sans connexion, ou resté sans aucune réponse : rien à juger, il se refait quand l'ampli est revenu

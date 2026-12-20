@@ -1158,5 +1158,9 @@
  "Spotify se lance depuis l'appli Spotify": "Spotify, Spotify uygulamasından başlatılır",
  "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Telefonunda Spotify'ı aç, bir parça çal ve cihaz listesinden alıcıyı seç (Spotify Connect): alıcı bu girişe kendisi geçer.",
  "allumée": "açık",
- "éteinte": "kapalı"
+ "éteinte": "kapalı",
+ "Le récepteur refuse l'entrée « {} »": "Alıcı “{}” girişini reddediyor",
+ "« {} » n'est pas disponible pour {}": "“{}”, {} için kullanılamıyor",
+ "Elle est désormais masquée pour cette zone.": "Artık bu bölge için gizlendi.",
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Bu test sırasında alıcı Bluetooth girişinden çıkar: telefonunun bağlantısı kesilir. Sonra yeniden bağla."
 }

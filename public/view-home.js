@@ -31,7 +31,10 @@ function inputIcon(name) {
 const zoneInputs = (zid) => {
   const own = App.state?.zoneInputs?.[zid];
   if (Array.isArray(own)) { const hidden = new Set(App.hiddenInputs()); return own.filter((id) => !hidden.has(id)).sort(); }
-  const all = App.inputIds(), ok = all.filter((id) => Zones.SOURCES[zid].includes(id)); return ok.length ? ok : all;
+  // Sources que la zone a refusées sur ce modèle (voir le refus « 53ZEA » → E06 dans core.js)
+  const no = App.unsupported({ z2: 'ZS', z3: 'ZT', hdz: 'ZEA' }[zid]).map((n) => String(n).padStart(2, '0'));
+  const all = App.inputIds().filter((id) => !no.includes(id)), ok = all.filter((id) => Zones.SOURCES[zid].includes(id));
+  return ok.length ? ok : all;
 };
 
 /* ---------- Cadran de volume ---------- */

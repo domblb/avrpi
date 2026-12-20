@@ -1158,5 +1158,9 @@
  "Spotify se lance depuis l'appli Spotify": "Spotify は Spotify アプリから開始します",
  "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "スマートフォンで Spotify を開いて曲を再生し、デバイス一覧からレシーバーを選びます（Spotify Connect）。レシーバーが自動でこの入力に切り替わります。",
  "allumée": "オン",
- "éteinte": "オフ"
+ "éteinte": "オフ",
+ "Le récepteur refuse l'entrée « {} »": "レシーバーが入力「{}」を受け付けません",
+ "« {} » n'est pas disponible pour {}": "「{}」は {} では使用できません",
+ "Elle est désormais masquée pour cette zone.": "このゾーンでは今後表示されません。",
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "このテスト中、レシーバーは Bluetooth 入力から切り替わるため、スマートフォンの接続が切れます。終わったら再接続してください。"
 }

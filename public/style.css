@@ -350,3 +350,4 @@ input[type=range].emph-range { background:linear-gradient(90deg,var(--line2) min
 .zone-strip .chip { padding:4px 11px; font-size:12px; }
 .zone-chip small { margin-left:5px; font-size:10.5px; opacity:.75; }
 .zone-chip.active small { opacity:.9; }
+p.warn { color:var(--warn); }

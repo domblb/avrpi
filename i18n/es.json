@@ -1158,5 +1158,9 @@
  "Spotify se lance depuis l'appli Spotify": "Spotify se inicia desde la app de Spotify",
  "Ouvre Spotify sur ton téléphone, lance un morceau et choisis le récepteur dans la liste des appareils (Spotify Connect) : il passe seul sur cette entrée.": "Abre Spotify en tu teléfono, reproduce una canción y elige el receptor en la lista de dispositivos (Spotify Connect): cambia solo a esta entrada.",
  "allumée": "encendida",
- "éteinte": "apagada"
+ "éteinte": "apagada",
+ "Le récepteur refuse l'entrée « {} »": "El receptor rechaza la entrada «{}»",
+ "« {} » n'est pas disponible pour {}": "«{}» no está disponible para {}",
+ "Elle est désormais masquée pour cette zone.": "Ahora está oculta para esta zona.",
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "El receptor sale de la entrada Bluetooth durante esta prueba: tu teléfono se desconectará. Vuelve a conectarlo después."
 }

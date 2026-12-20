@@ -87,7 +87,7 @@ const Guided = (() => {
       },
     },
     {
-      id: 'input', title: 'Entrée',
+      id: 'input', title: 'Entrée', leavesInput: true,
       about: "L'appli passe sur une autre entrée trois secondes, puis revient à celle de départ.",
       question: (c) => `L'ampli est-il passé sur l'entrée ${c.name} ?`,
       available: (s, io) => !!s.input && !!otherInput(io),
@@ -126,7 +126,7 @@ const Guided = (() => {
       },
     },
     {
-      id: 'radio', title: 'Radio',
+      id: 'radio', title: 'Radio', leavesInput: true,
       about: "L'appli passe sur la radio, va à la station mémorisée suivante, puis revient à la station et à l'entrée de départ.",
       question: () => "L'ampli est-il passé sur la radio, et la station a-t-elle changé ?",
       available: (s) => !!s.input && (s.tuner?.freq != null || !!s.limited),
@@ -160,7 +160,7 @@ const Guided = (() => {
       },
     },
     {
-      id: 'power', title: 'Veille et allumage', optional: true,
+      id: 'power', title: 'Veille et allumage', optional: true, leavesInput: true,
       about: "L'appli éteint l'ampli, attend cinq secondes, puis le rallume. Si la veille réseau de l'ampli est désactivée, il ne se rallumera pas tout seul : il faudra le rallumer à la main.",
       question: () => "L'ampli s'est-il éteint, puis rallumé tout seul ?",
       available: (s) => s.power === true,
@@ -176,11 +176,16 @@ const Guided = (() => {
   ];
 
   // Essais qui ont un sens pour cet ampli, avec leur contexte (entrée choisie…) et leur texte de présentation
+  // Quitter l'entrée Bluetooth déconnecte le téléphone qui y joue (VSX-930, 20 décembre : « la connexion Bluetooth est
+  // coupée pendant les essais ») : les essais qui la quittent le disent avant de commencer
+  const BT_WARNING = "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.";
   function plan(io) {
     const s = io.state() || {};
+    const bt = ['33', '56'].includes(s.input);
     return STEPS.filter((st) => st.available(s, io)).map((st) => {
       const ctx = st.prepare ? st.prepare(io) : {};
-      return { id: st.id, title: st.title, optional: !!st.optional, about: s.limited && st.aboutLimited ? st.aboutLimited : st.about, question: st.question(ctx), ctx };
+      const warning = bt && st.leavesInput ? { warning: BT_WARNING } : {};
+      return { id: st.id, title: st.title, optional: !!st.optional, about: s.limited && st.aboutLimited ? st.aboutLimited : st.about, question: st.question(ctx), ctx, ...warning };
     });
   }
   // Un essai fait sans connexion ne dit rien de l'ampli (relevé : sept « non » enregistrés pendant que le réseau d'un

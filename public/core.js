@@ -310,9 +310,25 @@ function connectSSE() {
     // modèle, elle disparaît de la liste. Seulement si le refus répond sûrement à cette commande.
     const input = /^(\d{2})FN$/.exec(r.cmd)?.[1];
     if (input && (r.code === 'E03' || r.code === 'E06') && r.sure && App.state?.model) {
-      const title = `L'entrée « ${App.inputName(input)} » n'existe pas sur ce modèle`;
+      // Service réseau nommé par l'ampli mais refusé (Qobuz « 62FN » → E03 sur VSX-830 et SC-LX59) : il existe, il ne
+      // s'ouvre pas d'ici ; le titre ne prétend pas le contraire
+      const title = App.meta.mediaSources?.[+input] === 'NW'
+        ? `Le récepteur refuse l'entrée « ${App.inputName(input)} »`
+        : `L'entrée « ${App.inputName(input)} » n'existe pas sur ce modèle`;
       App.markUnsupported('FN', +input);
       App.problem({ title, advice: 'Elle est désormais masquée pour ce modèle.', raw: `${r.cmd} → ${r.code}` });
+      App.toast(title);
+      App.render();
+      return;
+    }
+    // Source refusée par une zone (VSX-1123 : la HDZone refuse « 33ZEA », « 44ZEA », « 53ZEA » → E06) : retirée de la
+    // liste de cette zone pour ce modèle (voir zoneInputs)
+    const zin = /^(\d{2})(ZS|ZT|ZEA)$/.exec(r.cmd);
+    if (zin && (r.code === 'E03' || r.code === 'E06') && r.sure && App.state?.model) {
+      const zone = { ZS: 'Zone 2', ZT: 'Zone 3', ZEA: 'HDZone' }[zin[2]];
+      const title = `« ${App.inputName(zin[1])} » n'est pas disponible pour ${zone}`;
+      App.markUnsupported(zin[2], +zin[1]);
+      App.problem({ title, advice: 'Elle est désormais masquée pour cette zone.', raw: `${r.cmd} → ${r.code}` });
       App.toast(title);
       App.render();
       return;
