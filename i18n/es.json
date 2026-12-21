@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "El receptor rechaza la entrada «{}»",
  "« {} » n'est pas disponible pour {}": "«{}» no está disponible para {}",
  "Elle est désormais masquée pour cette zone.": "Ahora está oculta para esta zona.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "El receptor sale de la entrada Bluetooth durante esta prueba: tu teléfono se desconectará. Vuelve a conectarlo después."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "El receptor sale de la entrada Bluetooth durante esta prueba: tu teléfono se desconectará. Vuelve a conectarlo después.",
+ "Le volume de « {} » ne répond pas": "El volumen de «{}» no responde",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "El receptor no ha reaccionado tras tres intentos. Envía un informe para que la app se adapte.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "El modo «{}» no está disponible por ahora",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "La fuente o la señal actual no lo acepta. En la pestaña Sonido, «Detectar los disponibles» prueba cada modo y oculta los rechazados."
 }

@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "The receiver refuses the “{}” input",
  "« {} » n'est pas disponible pour {}": "“{}” is not available for {}",
  "Elle est désormais masquée pour cette zone.": "It is now hidden for this zone.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "The receiver leaves the Bluetooth input during this test: your phone will disconnect from it. Reconnect it afterwards."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "The receiver leaves the Bluetooth input during this test: your phone will disconnect from it. Reconnect it afterwards.",
+ "Le volume de « {} » ne répond pas": "The “{}” volume is not responding",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "The receiver did not react after three attempts. Send a report so the app can be adapted.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "The “{}” mode is not available right now",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "The current source or signal does not accept it. In the Sound tab, “Detect available” tries every mode and hides the refused ones."
 }

@@ -288,7 +288,7 @@ const Diag = (() => {
     const sent = (c) => (typeof c === 'string' && /^[A-Z0-9_]{1,24}$/.test(c) ? c : null);
     const code = (v) => (Number.isInteger(v) ? v : typeof v === 'string' && /^[A-Za-z0-9_]{1,8}$/.test(v) ? v : null);
     const stateOf = (s) => ({ ...Object.fromEntries(STATE_FLAGS.map((k) => [k, typeof s?.[k] === 'boolean' ? s[k] : null])), ...Object.fromEntries(STATE_CODES.map((k) => [k, code(s?.[k])])) });
-    return list.filter((e) => e && typeof e === 'object' && typeof e.cmd === 'string' && /^[A-Z_]{1,12}$/.test(e.cmd) && typeof e.code === 'string' && /^(E\d\d|B00)$/.test(e.code)).slice(-REFUSAL_MAX).map((e) => {
+    return list.filter((e) => e && typeof e === 'object' && typeof e.cmd === 'string' && /^[A-Z_]{1,12}$/.test(e.cmd) && typeof e.code === 'string' && /^(E\d\d|B00|silent)$/.test(e.code)).slice(-REFUSAL_MAX).map((e) => {
       const state = stateOf(e.state), ok = e.ok && typeof e.ok === 'object' ? { n: count(e.ok.n), last: sent(e.ok.last), at: when(e.ok.at), state: stateOf(e.ok.state) } : null;
       return { cmd: e.cmd, code: e.code, n: count(e.n), last: sent(e.last), at: when(e.at), state, ok, differs: ok ? Object.keys(state).filter((k) => state[k] !== ok.state[k]) : [] };
     });

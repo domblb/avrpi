@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "Ресивер отклоняет вход «{}»",
  "« {} » n'est pas disponible pour {}": "«{}» недоступен для {}",
  "Elle est désormais masquée pour cette zone.": "Теперь он скрыт для этой зоны.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Во время этой проверки ресивер уходит со входа Bluetooth: телефон отключится. Подключите его потом снова."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Во время этой проверки ресивер уходит со входа Bluetooth: телефон отключится. Подключите его потом снова.",
+ "Le volume de « {} » ne répond pas": "Громкость «{}» не реагирует",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Ресивер не отреагировал после трёх попыток. Отправьте отчёт, чтобы приложение было доработано.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "Режим «{}» сейчас недоступен",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Текущий источник или сигнал его не поддерживает. На вкладке «Звук» кнопка «Определить доступные» проверяет каждый режим и скрывает отклонённые."
 }

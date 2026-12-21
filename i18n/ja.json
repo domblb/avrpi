@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "レシーバーが入力「{}」を受け付けません",
  "« {} » n'est pas disponible pour {}": "「{}」は {} では使用できません",
  "Elle est désormais masquée pour cette zone.": "このゾーンでは今後表示されません。",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "このテスト中、レシーバーは Bluetooth 入力から切り替わるため、スマートフォンの接続が切れます。終わったら再接続してください。"
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "このテスト中、レシーバーは Bluetooth 入力から切り替わるため、スマートフォンの接続が切れます。終わったら再接続してください。",
+ "Le volume de « {} » ne répond pas": "「{}」の音量が反応しません",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "3回試しましたが、レシーバーが反応しませんでした。アプリを対応させるため、レポートを送信してください。",
+ "Le mode « {} » n'est pas disponible pour l'instant": "モード「{}」は現在使用できません",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "現在のソースまたは信号では使用できません。「サウンド」タブの「使用可能なモードを検出」で、すべてのモードを試し、拒否されたものを非表示にできます。"
 }

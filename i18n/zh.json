@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "接收机拒绝了“{}”输入",
  "« {} » n'est pas disponible pour {}": "“{}”不可用于 {}",
  "Elle est désormais masquée pour cette zone.": "它现已在此区域中隐藏。",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "此测试期间接收机会离开蓝牙输入：你的手机将断开连接。之后请重新连接。"
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "此测试期间接收机会离开蓝牙输入：你的手机将断开连接。之后请重新连接。",
+ "Le volume de « {} » ne répond pas": "“{}”的音量没有响应",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "尝试三次后接收机仍无反应。请发送报告，以便应用进行适配。",
+ "Le mode « {} » n'est pas disponible pour l'instant": "模式“{}”目前不可用",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "当前音源或信号不支持该模式。在“声音”选项卡中，“检测可用项”会逐一尝试各模式，并隐藏被拒绝的模式。"
 }

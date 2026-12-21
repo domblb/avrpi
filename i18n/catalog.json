@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "",
  "« {} » n'est pas disponible pour {}": "",
  "Elle est désormais masquée pour cette zone.": "",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": ""
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "",
+ "Le volume de « {} » ne répond pas": "",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "",
+ "Le mode « {} » n'est pas disponible pour l'instant": "",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": ""
 }

@@ -65,6 +65,12 @@ const Zones = (() => {
     return config ? `L'ampli refuse ce réglage. D'après son manuel, la tonalité de la zone 2 n'est pas appliquée avec la configuration d'enceintes « ${config} ».` : "L'ampli refuse ce réglage pour l'instant.";
   }
 
-  return { DEFS, SOURCES, def, scale, db, text, ceiling, stepBlocked, keyZones, keyTarget, keyCommand, toneRefused, toneSnapshot, toneNote };
+  // HDZone sans volume ni sourdine (VSX-1028 : « ?HZV » et « ?HZM » → E04) : ses touches n'auraient aucun effet. Les zones
+  // 2 et 3 gardent « − » et « + », utiles même quand leur volume n'est pas lu.
+  const noLevel = (id, s) => id === 'hdz' && s?.hdz?.volume == null && s?.hdz?.mute == null;
+  // Zone dont le volume est réglé par cette commande
+  const ofVolume = (cmd) => ({ ZV: 'Zone 2', YV: 'Zone 3', HZV: 'HDZone' })[/^\d{2}(ZV|YV|HZV)$/.exec(cmd)?.[1]] || null;
+
+  return { DEFS, noLevel, ofVolume, SOURCES, def, scale, db, text, ceiling, stepBlocked, keyZones, keyTarget, keyCommand, toneRefused, toneSnapshot, toneNote };
 })();
 if (typeof module !== 'undefined') module.exports = Zones;

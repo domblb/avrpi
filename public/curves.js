@@ -130,7 +130,15 @@ function CurvesCard() {
   // Les valeurs partent en argument : relues au moment de l'envoi différé, elles avaient déjà été remplacées par la
   // réponse de l'ampli quand on lâchait le point, et la dernière position n'était jamais envoyée.
   const sendEq = throttle((v) => App.api('/api/eq', { values: v }).catch(() => {}), 140);
-  const sendBass = throttle((n) => App.cmd('bassSet', n), 140), sendTreble = throttle((n) => App.cmd('trebleSet', n), 140);
+  const toneSend = (name) => throttle((n) => App.toneFirst().then((ok) => { if (ok !== false) App.cmd(name, n); }), 140);
+  const sendBass = toneSend('bassSet'), sendTreble = toneSend('trebleSet');
+  // Valeurs de l'ampli au début du geste : remises si l'ampli refuse (il ne les redit pas)
+  let before = null;
+  App.on('soundRefused', (kind) => {
+    if (kind !== (active === 'eq' ? 'eq' : active === 'tone' ? 'tone' : null) || !before || !state) return;
+    if (kind === 'eq') { state.eq = before.eq; vals = before.eq && [...before.eq]; } else { state.bass = before.bass; state.treble = before.treble; }
+    drag = false; before = null; paint();
+  });
   function edit(ev) {
     const g = geo(), r = cv.getBoundingClientRect(), L = LAYERS.find((l) => l.id === active);
     const px = ev.clientX - r.left - L.z * g.dx, py = ev.clientY - r.top + L.z * g.dy;
@@ -141,7 +149,6 @@ function CurvesCard() {
       vals[bi + 1] = Math.max(38, Math.min(62, Math.round(db * 2) + 50));
       state.eq = vals; App.markWrite(); sendEq([...vals]);
     } else if (active === 'tone') {
-      if (!state.tone) App.cmd('toneOn');
       const n = Math.max(-6, Math.min(6, Math.round(db)));
       if (f < 1000) { state.bass = n; sendBass(n); } else { state.treble = n; sendTreble(n); }
       App.markWrite();
@@ -154,7 +161,7 @@ function CurvesCard() {
   }
   const onCurve = (p) => { const r = cv.getBoundingClientRect(); return curveHit(p.clientX - r.left, p.clientY - r.top, hot); };
   grabOnly(cv, onCurve);
-  cv.addEventListener('pointerdown', (e) => { if (active === 'eq' && !state?.eq) return; if (!onCurve(e)) return; drag = true; cv.setPointerCapture(e.pointerId); edit(e); });
+  cv.addEventListener('pointerdown', (e) => { if (active === 'eq' && !state?.eq) return; if (!onCurve(e)) return; if ((active === 'eq' || active === 'tone') && App.soundBlocked(active)) return; before = { eq: state?.eq && [...state.eq], bass: state?.bass, treble: state?.treble }; drag = true; cv.setPointerCapture(e.pointerId); edit(e); });
   cv.addEventListener('pointermove', (e) => { if (drag) edit(e); });
   const end = async () => {
     if (!drag) return; drag = false;

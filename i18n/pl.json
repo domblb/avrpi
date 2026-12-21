@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "Amplituner odrzuca wejście „{}”",
  "« {} » n'est pas disponible pour {}": "„{}” nie jest dostępne dla {}",
  "Elle est désormais masquée pour cette zone.": "Jest teraz ukryte dla tej strefy.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Podczas tego testu amplituner opuszcza wejście Bluetooth: telefon się rozłączy. Połącz go potem ponownie."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Podczas tego testu amplituner opuszcza wejście Bluetooth: telefon się rozłączy. Połącz go potem ponownie.",
+ "Le volume de « {} » ne répond pas": "Głośność „{}” nie reaguje",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Amplituner nie zareagował po trzech próbach. Wyślij raport, aby aplikacja została dostosowana.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "Tryb „{}” jest chwilowo niedostępny",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Bieżące źródło lub sygnał go nie obsługuje. Na karcie Dźwięk „Wykryj dostępne” sprawdza każdy tryb i ukrywa odrzucone."
 }

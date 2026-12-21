@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "De receiver weigert de ingang ‘{}’",
  "« {} » n'est pas disponible pour {}": "‘{}’ is niet beschikbaar voor {}",
  "Elle est désormais masquée pour cette zone.": "Hij wordt nu verborgen voor deze zone.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "De receiver verlaat tijdens deze test de Bluetooth-ingang: je telefoon wordt losgekoppeld. Verbind hem daarna opnieuw."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "De receiver verlaat tijdens deze test de Bluetooth-ingang: je telefoon wordt losgekoppeld. Verbind hem daarna opnieuw.",
+ "Le volume de « {} » ne répond pas": "Het volume van ‘{}’ reageert niet",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "De receiver reageerde na drie pogingen niet. Stuur een rapport zodat de app kan worden aangepast.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "De modus ‘{}’ is momenteel niet beschikbaar",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "De huidige bron of het huidige signaal accepteert deze niet. In het tabblad Geluid probeert ‘Beschikbare detecteren’ elke modus en verbergt de geweigerde."
 }

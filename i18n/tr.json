@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "Alıcı “{}” girişini reddediyor",
  "« {} » n'est pas disponible pour {}": "“{}”, {} için kullanılamıyor",
  "Elle est désormais masquée pour cette zone.": "Artık bu bölge için gizlendi.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Bu test sırasında alıcı Bluetooth girişinden çıkar: telefonunun bağlantısı kesilir. Sonra yeniden bağla."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Bu test sırasında alıcı Bluetooth girişinden çıkar: telefonunun bağlantısı kesilir. Sonra yeniden bağla.",
+ "Le volume de « {} » ne répond pas": "“{}” ses düzeyi yanıt vermiyor",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Alıcı üç denemeden sonra tepki vermedi. Uygulamanın uyarlanması için bir rapor gönder.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "“{}” modu şu anda kullanılamıyor",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Geçerli kaynak veya sinyal bunu kabul etmiyor. Ses sekmesindeki “Kullanılabilenleri algıla” her modu dener ve reddedilenleri gizler."
 }

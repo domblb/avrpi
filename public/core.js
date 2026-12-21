@@ -270,6 +270,25 @@ function onState(s) {
   App.render();
 }
 
+// Tonalité (graves, aigus compris) et égaliseur refusés par l'ampli : tant que la source, le signal et le mode d'écoute
+// sont les mêmes, les curseurs n'envoient plus rien (59 égaliseurs refusés à la suite sur un SC-LX87, 105 « tonalité » sur
+// un VSX-1028). Réessayé après HELD_MS : la cause peut être un état que l'ampli ne dit pas.
+const HELD_MS = 30000;
+const soundKind = (cmd) => (/^\d+(TO|BA|TR)$/.test(cmd) ? 'tone' : /^\d+ATB$/.test(cmd) ? 'eq' : null);
+App.soundRefused = {};
+App.on('accepted', (r) => { const kind = soundKind(r.cmd); if (kind) delete App.soundRefused[kind]; });
+App.signalKey = () => `${App.state?.input}|${App.state?.audio?.signal ?? '--'}`;
+App.soundKey = () => `${App.state?.model}|${App.signalKey()}|${App.state?.mode}`;
+App.soundHeld = (kind) => { const x = App.soundRefused[kind]; return !!x && x.key === App.soundKey() && Date.now() - x.at < HELD_MS; };
+// Même message au plus une fois toutes les 8 s
+App.toastOnce = (id, text) => { const seen = (App.toastSeen = App.toastSeen || {}); if (Date.now() - (seen[id] || 0) > 8000) { seen[id] = Date.now(); App.toast(text, true); } };
+// Avant un envoi : true si le réglage vient d'être refusé (rappelé à l'écran)
+App.soundBlocked = (kind) => {
+  if (!App.soundHeld(kind)) return false;
+  App.toastOnce(kind, `« ${kind === 'eq' ? 'Égaliseur' : 'Tonalité'} » indisponible pour l'instant`);
+  return true;
+};
+
 function connectSSE() {
   const es = new EventSource('/events');
   es.addEventListener('init', (e) => {
@@ -357,6 +376,37 @@ function connectSSE() {
     // les réglages du son. Le journal dit comment en sortir, plutôt que « indisponible pour l'instant ».
     if (r.code === 'E02' && (App.state?.params?.SSA === 2 || /BASIC MODE/i.test(App.state?.display || ''))) {
       App.problem({ title: 'Le récepteur est en mode de fonctionnement Basic', advice: "Dans ce mode, il refuse la plupart des réglages du son. Choisis « Expert » dans Installation › Gestion de l'ampli › Mode de fonctionnement, ou dans le menu du récepteur.", raw: `${r.cmd} → ${r.code}` });
+      return;
+    }
+    // Volume de zone resté sans réponse après les relances (voir _expectReply)
+    const zone = r.code === 'silent' && Zones.ofVolume(r.cmd);
+    if (zone) {
+      const title = `Le volume de « ${zone} » ne répond pas`;
+      App.problem({ title, advice: "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.", raw: r.cmd, merge: true });
+      App.toastOnce('zoneVolume', title);
+      return;
+    }
+    // Mode que la source en cours n'accepte pas : « Détecter les disponibles » les essaie tous et masque les refusés
+    if (mode && r.code === 'E02') {
+      if (App.detectingModes) return;
+      if (App.canDetectModes?.()) {
+        const title = `Le mode « ${App.modeName(mode)} » n'est pas disponible pour l'instant`;
+        App.modeRefused = App.signalKey();
+        App.problem({ title, advice: "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.", raw: `${r.cmd} → ${r.code}` });
+        App.toast(title, true);
+        App.render();
+        return;
+      }
+    }
+    // Tonalité ou égaliseur refusés : une ligne et un message pour tout le geste, et plus rien ne part (voir soundHeld)
+    const kind = r.code === 'E02' && soundKind(r.cmd);
+    if (kind) {
+      const entry = Diag.rejectedEntry(r, Diag.rejectedWhat(r, App.meta).label);
+      App.problem({ ...entry, merge: true });
+      App.soundRefused[kind] = { key: App.soundKey(), at: Date.now() };
+      App.toastOnce(kind, entry.title);
+      App.emit('soundRefused', kind);
+      App.render();
       return;
     }
     const what = Diag.rejectedWhat(r, App.meta);
@@ -644,7 +694,9 @@ App.cmd = function cmd(name, arg) {
 // Graves ou aigus réglés tonalité contournée (« TO0 ») : l'ampli les refuse (« NOT AVAILABLE », relevé sur un SC-LX56).
 // La tonalité est d'abord activée, comme sur la courbe ; une seule fois tant que l'ampli n'a pas dit qu'elle l'est.
 // Rend une promesse : la valeur part après la mise en marche de la tonalité, dans cet ordre.
+// Refus tout juste reçu : la promesse rend false, rien n'est à envoyer.
 App.toneFirst = function toneFirst() {
+  if (this.soundBlocked('tone')) return Promise.resolve(false);
   if (this.state?.tone !== false) return Promise.resolve();
   if (Date.now() - (this.toneAskedAt || 0) < 2000) return this.toneAsking || Promise.resolve();
   this.toneAskedAt = Date.now();

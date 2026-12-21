@@ -18,7 +18,11 @@
   ];
   // Modes plausibles sur un VSX-1021 (sans THX) : ce sont ceux que teste « Détecter ».
   const DETECT_IDS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 29, 30, 31, 32, 33, 37, 38, 39, 101, 102, 103, 104, 105, 106, 107, 109, 110, 112, 113, 116, 117, 118, 151, 152, 153, 200].map((n) => String(n).padStart(4, '0'));
-  const sigKey = () => `${App.state?.input}|${App.state?.audio?.signal ?? '--'}`;
+  const sigKey = () => App.signalKey();
+  const canDetect = () => { const known = new Set(App.modeIds()); return DETECT_IDS.filter((id) => known.has(id)); };   // sans les modes absents de ce modèle
+  // Proposé après un mode refusé (voir core.js) ; en eISCP, les modes viennent de l'ampli
+  App.canDetectModes = () => App.state?.protocol !== 'eiscp' && !App.state?.limited && canDetect().length > 1;
+  const detectBtn = h('button', { class: 'btn small', text: 'Détecter les disponibles', onclick: () => detectModes() });
   const availFor = () => (store.get('avail', {}) || {})[sigKey()];
 
   function buildModes(s) {
@@ -62,7 +66,8 @@
   async function detectModes() {
     if (!(await confirmDialog('Détecter les modes disponibles ?', "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection."))) return;
     const orig = App.state.mode, key = sigKey(), found = [];
-    const known = new Set(App.modeIds()), DETECT = DETECT_IDS.filter((id) => known.has(id));   // sans les modes absents de ce modèle
+    const DETECT = canDetect();
+    App.detectingModes = true;   // les refus de la détection ne sont pas des erreurs
     const d = h('dialog'); document.body.append(d);
     let abort = false;
     const label = h('p', { class: 'muted', text: 'Démarrage…' }), bar = h('div', { class: 'bar' }, h('i'));
@@ -76,6 +81,7 @@
     }
     if (orig) await App.cmd('modeSet', orig);
     d.close(); d.remove();
+    App.detectingModes = false; App.modeRefused = null;
     if (!abort) { const all = store.get('avail', {}) || {}; all[key] = found; store.set('avail', all); }
     App.toast(abort ? 'Détection interrompue' : `${found.length} mode(s) disponibles avec cette source`);
     modeKey = ''; App.render();
@@ -104,9 +110,11 @@
   const toneSw = h('input', { type: 'checkbox', 'aria-label': 'Tonalité', onchange: () => App.cmd(toneSw.checked ? 'toneOn' : 'toneOff') });
   const mkTone = (label, name) => {
     const r = h('input', { type: 'range', min: -6, max: 6, step: 1, value: 0, 'aria-label': label }); const v = h('b', { text: '—' });
-    let drag = false; const send = throttle((n) => App.toneFirst().then(() => App.cmd(name, n)), 120);
+    let drag = false; const send = throttle((n) => App.toneFirst().then((ok) => { if (ok !== false) App.cmd(name, n); }), 120);
     r.addEventListener('input', () => { drag = true; rangeFill(r); v.textContent = `${r.value > 0 ? '+' : ''}${r.value} dB`; send(+r.value); });
-    r.addEventListener('change', () => { drag = false; });
+    // Refusé : le curseur revient à la valeur de l'ampli, qui ne la redit pas
+    r.addEventListener('change', () => { drag = false; if (App.soundHeld('tone')) App.render(); });
+    App.on('soundRefused', (kind) => { if (kind === 'tone') drag = false; });
     return { row: h('div', { class: 'stack' }, h('div', { class: 'row between' }, label, v), r), set(x) { if (drag || x == null) return; r.value = x; rangeFill(r); v.textContent = `${x > 0 ? '+' : ''}${x} dB`; } };
   };
   let toneCard = null;
@@ -131,7 +139,8 @@
   let eqVals = null, eqDrag = false, eqBuilt = false;
   const eqDb = (v) => `${(v - 50) / 2 > 0 ? '+' : ''}${((v - 50) / 2).toFixed(1)}`;
   // Valeurs passées en argument (voir curves.js) : la dernière position d'un curseur est bien celle qui part
-  const sendEq = throttle((v) => App.api('/api/eq', { values: v }).catch(() => {}), 140);
+  const sendEq = throttle((v) => { if (App.soundBlocked('eq')) return; App.api('/api/eq', { values: v }).catch(() => {}); }, 140);
+  App.on('soundRefused', (kind) => { if (kind === 'eq') eqDrag = false; });
   let eqCount = 0;
   function buildEq(n) {
     eqBox.innerHTML = ''; eqBuilt = true; eqCount = n;
@@ -143,7 +152,7 @@
       const r = h('input', { type: 'range', min, max, step: 1, value: 50, 'aria-label': `Bande ${label(i)}` });
       const v = h('span', { class: 'val', text: '0' });
       r.addEventListener('input', () => { eqDrag = true; eqVals[i] = +r.value; v.textContent = eqDb(+r.value); App.markWrite(); sendEq([...eqVals]); });
-      r.addEventListener('change', () => { eqDrag = false; });
+      r.addEventListener('change', () => { eqDrag = false; if (App.soundHeld('eq')) App.render(); });
       eqBox.append(h('div', { class: 'band', 'data-i': i }, v, r, h('small', { text: label(i) })));
     }
   }
@@ -153,6 +162,7 @@
   let curveKey = '';
   const sameEq = (a, b) => a.length === b.length && a.every((v, i) => i === 0 || v === b[i]);
   function applyEq(v) {
+    if (App.soundBlocked('eq')) return;
     eqVals = v; App.markWrite(); sendEq([...v]);
     $$('.band', eqBox).forEach((b) => { const i = +b.dataset.i; b.querySelector('input').value = v[i]; b.querySelector('.val').textContent = eqDb(v[i]); });
   }
@@ -196,7 +206,7 @@
   }
 
   el.append(h('div', { class: 'grid g2' },
-    h('div', { class: 'card' }, h('header', {}, h('h2', { text: "Mode d'écoute" }), h('button', { class: 'btn small', text: 'Détecter les disponibles', onclick: () => detectModes() })), search, modesBox, availInfo),
+    h('div', { class: 'card' }, h('header', {}, h('h2', { text: "Mode d'écoute" }), detectBtn), search, modesBox, availInfo),
     h('div', { class: 'stack' },
       emphasis.el,
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Réglages audio' })), sceneBox, advanced.el),
@@ -213,6 +223,7 @@
   function update(s) {
     const mk = `${s.mode}|${search.value}|${sigKey()}|${Object.keys(App.meta.modes).length}|${s.model}|${(s.audio?.input || []).slice(0, 3).join()}|${store.get('showNaModes', false)}|${App.unsupported('SR').join()}|${matchMedia('(max-width:900px)').matches}`;   // téléphone ↔ ordinateur : familles refaites
     if (mk !== modeKey) { modeKey = mk; buildModes(s); }
+    detectBtn.classList.toggle('primary', !!App.modeRefused && App.modeRefused === sigKey() && !availFor());   // un mode vient d'être refusé
     emphasis.update(s); advanced.update(s); curves.update(s);
     const ila = s.inputLevels?.[s.input];
     ilaCard.hidden = ila == null;

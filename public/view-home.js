@@ -288,15 +288,16 @@ function ZoneQuickCard(z) {
   const volTxt = h('b', { class: 'mono', text: '—' });
   const mute = h('button', { class: 'btn', type: 'button', html: icon('mute'), 'aria-label': `${z.title} : mute`, title: 'Mute', onclick: () => App.cmd(App.state?.[z.id]?.mute ? z.muteOff : z.muteOn) });
   const sel = h('select', { 'aria-label': `Entrée ${z.title}`, onchange: (e) => App.cmd(z.input, e.target.value) });
+  const levels = h('div', { class: 'vol-btns' },
+    holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down),
+    volTxt,
+    holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up),
+    mute);
   const card = h('div', { class: 'card zone-quick', hidden: true, 'data-zone': z.id },
     h('header', {}, h('h2', { text: z.title }), h('div', { class: 'row', style: 'gap:6px' },
       h('button', { class: 'btn small', type: 'button', text: 'Zones', onclick: () => App.show('zone2') }),
       h('button', { class: 'btn small', type: 'button', html: icon('power'), 'aria-label': `Éteindre ${z.title}`, title: `Éteindre ${z.title}`, onclick: () => App.cmd(z.off) }))),
-    h('div', { class: 'vol-btns' },
-      holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down),
-      volTxt,
-      holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up),
-      mute),
+    levels,
     sel);
   let selKey = '';
   return {
@@ -305,6 +306,7 @@ function ZoneQuickCard(z) {
       const zs = s[z.id] || {};
       card.hidden = zs.power !== true;
       if (card.hidden) return;
+      levels.hidden = Zones.noLevel(z.id, s);
       volTxt.textContent = App.zoneText(zs.volume);
       mute.hidden = zs.mute == null; mute.classList.toggle('on', !!zs.mute); mute.setAttribute('aria-pressed', String(!!zs.mute));
       const ids = zoneInputs(z.id), k = ids.join() + JSON.stringify(s.names);
@@ -350,12 +352,13 @@ function ZoneQuickCard(z) {
         if (s.z2.bass != null) { b.r.value = s.z2.bass; rangeFill(b.r); b.v.textContent = `${s.z2.bass > 0 ? '+' : ''}${s.z2.bass} dB`; }
         if (s.z2.treble != null) { t.r.value = s.z2.treble; rangeFill(t.r); t.v.textContent = `${s.z2.treble > 0 ? '+' : ''}${s.z2.treble} dB`; } } };
     })() : null;
+    const muteRow = h('label', { class: 'param' }, h('div', {}, 'Mute'), h('span', { class: 'switch' }, mt, h('i')));
+    const volRow = h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Volume', volTxt), vol,
+      h('div', { class: 'row' }, holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down), holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up)));
     const card = h('div', { class: 'card' },
       h('header', {}, h('h2', { text: z.title })),
       h('label', { class: 'param' }, h('div', {}, 'Alimentation'), h('span', { class: 'switch' }, pw, h('i'))),   // le libellé bascule aussi
-      h('label', { class: 'param' }, h('div', {}, 'Mute'), h('span', { class: 'switch' }, mt, h('i'))),
-      h('div', { class: 'stack' }, h('div', { class: 'row between' }, 'Volume', volTxt), vol,
-        h('div', { class: 'row' }, holdRepeat(h('button', { class: 'btn', type: 'button', text: '−', 'aria-label': `Volume ${z.title} moins` }), z.down), holdRepeat(h('button', { class: 'btn', type: 'button', text: '+', 'aria-label': `Volume ${z.title} plus` }), z.up))),
+      muteRow, volRow,
       h('label', { class: 'stack' }, h('span', { class: 'muted', text: 'Entrée' }), sel),
       tone ? tone.box : null);
     return {
@@ -364,6 +367,7 @@ function ZoneQuickCard(z) {
         const zs = s[z.id] || {};
         card.hidden = zs.power == null;
         pw.checked = !!zs.power; mt.checked = !!zs.mute;
+        muteRow.hidden = volRow.hidden = Zones.noLevel(z.id, s);
         const zmax = Zones.scale(App.meta).max;
         if (+vol.max !== zmax) vol.max = zmax;   // échelle propre au modèle
         // Volume de la zone inconnu (autre récepteur, liaison reprise) : le curseur gardait l'ancienne valeur, et un petit

@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "Der Receiver lehnt den Eingang „{}“ ab",
  "« {} » n'est pas disponible pour {}": "„{}“ ist für {} nicht verfügbar",
  "Elle est désormais masquée pour cette zone.": "Er wird für diese Zone jetzt ausgeblendet.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Der Receiver verlässt bei diesem Test den Bluetooth-Eingang: Dein Smartphone wird getrennt. Verbinde es danach wieder."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "Der Receiver verlässt bei diesem Test den Bluetooth-Eingang: Dein Smartphone wird getrennt. Verbinde es danach wieder.",
+ "Le volume de « {} » ne répond pas": "Die Lautstärke von „{}“ reagiert nicht",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Der Receiver hat nach drei Versuchen nicht reagiert. Sende einen Bericht, damit die App angepasst wird.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "Der Modus „{}“ ist derzeit nicht verfügbar",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Die aktuelle Quelle oder das aktuelle Signal lässt ihn nicht zu. Im Tab „Ton“ probiert „Verfügbare erkennen“ jeden Modus aus und blendet die abgelehnten aus."
 }

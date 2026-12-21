@@ -1162,5 +1162,9 @@
  "Le récepteur refuse l'entrée « {} »": "리시버가 ‘{}’ 입력을 거부합니다",
  "« {} » n'est pas disponible pour {}": "‘{}’은(는) {}에서 사용할 수 없습니다",
  "Elle est désormais masquée pour cette zone.": "이제 이 존에서는 숨겨집니다.",
- "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "이 테스트 중에 리시버가 블루투스 입력에서 벗어나므로 휴대폰 연결이 끊깁니다. 끝난 후 다시 연결하세요."
+ "L'ampli quitte l'entrée Bluetooth pendant cet essai : ton téléphone s'en déconnecte. Reconnecte-le ensuite.": "이 테스트 중에 리시버가 블루투스 입력에서 벗어나므로 휴대폰 연결이 끊깁니다. 끝난 후 다시 연결하세요.",
+ "Le volume de « {} » ne répond pas": "“{}” 음량이 응답하지 않습니다",
+ "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "세 번 시도했지만 리시버가 반응하지 않았습니다. 앱이 개선될 수 있도록 보고서를 보내 주세요.",
+ "Le mode « {} » n'est pas disponible pour l'instant": "“{}” 모드는 지금 사용할 수 없습니다",
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "현재 소스나 신호에서는 사용할 수 없습니다. 소리 탭의 “사용 가능한 모드 감지”가 모든 모드를 시험하고 거부된 모드를 숨깁니다."
 }

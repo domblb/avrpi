@@ -154,12 +154,13 @@ test('écran : réglage refusé menu de l\'ampli ouvert : message visible et con
   assert.equal(toasts.length, 1);
 });
 
-test('écran : refus ordinaire (sans menu) : inchangé, au journal seulement', async () => {
+test('écran : refus ordinaire (sans menu) : au journal, et dit une fois (le curseur n\'envoie plus rien, voir reports-dec21)', async () => {
   const { App, fire, toasts } = screen();
   fire({ cmd: '06BA', code: 'E02' });
   await tick(20);
   assert.equal(App.journal.list()[0].title, '« Graves » indisponible pour l\'instant');
-  assert.deepEqual(toasts, []);
+  fire({ cmd: '05BA', code: 'E02' });
+  assert.deepEqual(toasts, [['« Graves » indisponible pour l\'instant', true]]);
 });
 
 // SC-1227 en PLII Music (le seul mode où Center Width s'applique) : « 3ATP », « 4ATP »… « 7ATP » tous refusés « E06 »
