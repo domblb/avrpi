@@ -8,7 +8,9 @@ sharing of diagnostic reports and opening external links.
 - Android 7.0 (API 24) and later, targeting Android 16 (API 36).
 - Presets and settings are stored in the app (WebView).
 - Demo mode works without a network (simulated receiver in memory).
-- The version comes from `../public/version.js` (versionCode = X×10000 + Y×100 + Z).
+- The version comes from `../public/version.js` (versionCode = X×100000 + Y×1000 + Z×10 + R). R is a revision from 0 to 9,
+  0 by default, set with `-PversionRevision=R` or `PIONEER_VERSION_REVISION`: Google Play never accepts a versionCode twice,
+  so R lets the same X.Y.Z be uploaded again.
 
 ## Build the APK
 

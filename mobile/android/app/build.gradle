@@ -6,11 +6,18 @@ def signingFile = rootProject.file('../keystore/keystore.properties')
 if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
 def signingValue = { String key, String env -> System.getenv(env) ?: signingProps.getProperty(key) }
 
-// Version : source unique dans public/version.js (« version: 'X.Y.Z' »). versionCode = X*10000 + Y*100 + Z.
+// Version : source unique dans public/version.js (« version: 'X.Y.Z' »).
+// versionCode = X*100000 + Y*1000 + Z*10 + R, R = révision (0-9) passée par -PversionRevision=R ou PIONEER_VERSION_REVISION :
+// Google Play ne réaccepte jamais un versionCode déjà envoyé, R permet de renvoyer la même version X.Y.Z.
+// Toujours au-dessus de l'ancien calcul (X*10000 + Y*100 + Z) : les installations existantes se mettent à jour sur place.
 def versionMatch = (rootProject.file('../../public/version.js').text =~ /version:\s*'(\d+)\.(\d+)\.(\d+)'/)
 if (!versionMatch.find()) throw new GradleException('public/version.js : version introuvable')
 def appVersion = "${versionMatch.group(1)}.${versionMatch.group(2)}.${versionMatch.group(3)}"
-def appVersionCode = versionMatch.group(1).toInteger() * 10000 + versionMatch.group(2).toInteger() * 100 + versionMatch.group(3).toInteger()
+def versionRevision = (project.findProperty('versionRevision') ?: System.getenv('PIONEER_VERSION_REVISION') ?: '0').toString().toInteger()
+if (versionRevision < 0 || versionRevision > 9) throw new GradleException('versionRevision : 0 à 9')
+def versionPatch = versionMatch.group(3).toInteger()
+if (versionPatch > 99) throw new GradleException('public/version.js : Z doit rester sous 100')
+def appVersionCode = versionMatch.group(1).toInteger() * 100000 + versionMatch.group(2).toInteger() * 1000 + versionPatch * 10 + versionRevision
 
 android {
     namespace = "fr.pioneerremote.app"
