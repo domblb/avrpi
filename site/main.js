@@ -205,4 +205,5 @@ fetch('links.json?src=site', { cache: 'no-cache' }).then((r) => r.json()).then((
   b.href = support.url;
   b.textContent = support.name ? `Support on ${support.name}` : 'Support the project';
   b.hidden = false;
+  $$('[data-support]').forEach((a) => { a.href = support.url; });
 }).catch(() => { /* pas de lien : bouton masqué */ });
