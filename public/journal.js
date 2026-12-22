@@ -557,6 +557,16 @@ const Diag = (() => {
   // (au plus un jour), abandonné après 14 jours. 5 rapports en attente au plus (les plus récents). Un rapport que le
   // site refuse (trop gros, pas un rapport) ne repartira jamais : il est oublié.
   const HOUR = 3600e3, OUTBOX_MAX = 5, OUTBOX_DAYS = 14;
+  // Requêtes au site du projet (comptage, rapports). Robot de Google (Firebase Test Lab, à chaque envoi sur Google Play) :
+  // rien ne part ; l'erreur « HTTP 400 » fait oublier un rapport au lieu de le garder en attente.
+  function createSiteFetch({ fetch, testLab }) {
+    let robot = null;
+    return async (url, opts) => {
+      robot = robot || Promise.resolve().then(() => !!testLab && testLab()).catch(() => false);
+      if (await robot === true) throw new Error('HTTP 400 (Test Lab)');
+      return fetch(url, opts);
+    };
+  }
   function createOutbox({ store, send, now = Date.now, onSent = () => {}, key = 'outbox' }) {
     const read = () => { const v = store.get(key, []); return Array.isArray(v) ? v : []; };
     const write = (v) => { try { store.set(key, v); } catch { /* stockage plein : tant pis pour ce rapport */ } };
@@ -656,6 +666,6 @@ const Diag = (() => {
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createSiteFetch, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

@@ -312,7 +312,7 @@ function rememberAvr() {
   const s = App.state;
   if (App.status !== 'connected' || App.demo || !App.host || !s?.model) return;
   // Modèle d'ampli pour l'étude de compatibilité (une fois par jour et par modèle, voir Diag.ampQuery)
-  Diag.ampPing(store, s, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' }));
+  Diag.ampPing(store, s, (q) => siteFetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' }));
   const hex = String(s.mac || '').replace(/[^0-9a-f]/gi, '').toUpperCase();
   const mac = /^[0-9A-F]{12}$/.test(hex) && !/^(?:0{12}|F{12})$/.test(hex) ? hex : null;
   // MAC gardée dans la liste de cet appareil seulement (jamais affichée ni jointe à un rapport) : elle seule dit qu'un

@@ -5,6 +5,8 @@ const NATIVE = () => window.PIONEER_NATIVE?.native ? window.PIONEER_NATIVE : nul
 // la boutique. Plateforme annoncée au site et dans les rapports : « play » pour cette version-là.
 const APK = typeof ApkUpdate !== 'undefined' ? ApkUpdate : null;
 const PLATFORM = () => (!NATIVE() ? 'web' : APK ? 'android' : 'play');
+// Tout ce qui part vers le site passe par ici : rien depuis un robot de Google (voir createSiteFetch)
+const siteFetch = Diag.createSiteFetch({ fetch: (...a) => fetch(...a), testLab: () => NATIVE()?.testLab?.() });
 
 /* --- trace des trames échangées, pour le rapport --- */
 App.trace = Diag.createTrace();
@@ -71,7 +73,7 @@ const collectReport = (...a) => Diag.buildReport(reportInput(...a));
 
 // Envoi direct à l'auteur (site du projet) : renvoie le code du rapport, à citer dans un message ou une issue.
 async function uploadReport(report) {
-  const r = await fetch(APP_INFO.reports, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+  const r = await siteFetch(APP_INFO.reports, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.id) throw new Error(`HTTP ${r.status}`);
   return d.id;
@@ -307,7 +309,7 @@ function AboutCard() {
   // Site injoignable : aucun message ; la dernière version est demandée à GitHub, et le site de nouveau quelques heures après
   const SITE_RETRY_MS = 3 * 3600e3;
   const latestFromGithub = () => { if (APK) APK.fetchLatest(APP_INFO.repo).then((rel) => { const l = APK.latestFromRelease(rel); if (l) offerUpdate(l); }).catch(() => {}); };
-  const contactSite = () => Diag.launchPing(store, FIRST_RUN, (q) => fetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' })).then((r) => r.json()).then(({ support, latest, confirmed, playTest, check }) => {
+  const contactSite = () => Diag.launchPing(store, FIRST_RUN, (q) => siteFetch(`${APP_INFO.links}?v=${APP_INFO.version}&p=${PLATFORM()}${q}`, { cache: 'no-cache' })).then((r) => r.json()).then(({ support, latest, confirmed, playTest, check }) => {
     // Consigne de vérification de compatibilité (voir maybeCheck)
     // Site sans consigne (ancienne version du site) : vérification complète par défaut ; « check: null » l'arrête
     store.set('checkInstr', check === undefined ? { version: 1, ask: true, queries: [] } : Diag.checkInstruction(check));

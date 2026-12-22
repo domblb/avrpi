@@ -13,6 +13,7 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.provider.Settings;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -156,6 +157,14 @@ public class PioneerNetPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("value", getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).getString("cache", null));
         call.resolve(ret);
+    }
+
+    /** Robot de test de Google (Firebase Test Lab, lancé à chaque envoi sur Google Play) : ni compté, ni rapporté. */
+    @PluginMethod
+    public void isTestLab(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("testLab", "true".equals(Settings.System.getString(getContext().getContentResolver(), "firebase.test.lab")));
+        call.resolve(r);
     }
 
     /** Boutons de volume du téléphone : interceptés par MainActivity et renvoyés à la WebView quand c'est activé. */

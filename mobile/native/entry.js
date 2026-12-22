@@ -95,6 +95,8 @@ window.PIONEER_NATIVE = {
   native: !!plugin, version: APP_INFO.version,
   // Boutons de volume du téléphone → volume de l'ampli (activé seulement quand l'option est cochée et l'ampli connecté)
   setVolumeKeys: (on) => { if (plugin) plugin.setVolumeKeys({ enabled: !!on }).catch(() => {}); },
+  // Robot de test de Google (Firebase Test Lab) : l'appli n'y est ni comptée ni rapportée (voir createSiteFetch)
+  testLab: () => (plugin ? plugin.isTestLab().then((r) => r.testLab === true) : Promise.resolve(false)),
   // Rapport de diagnostic (fichier joint au mail ou partagé) et liens externes
   shareReport: (r) => plugin.shareReport(r),
   openUrl: (url) => { plugin?.openUrl({ url }).catch(() => {}); },
