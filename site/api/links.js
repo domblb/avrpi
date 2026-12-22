@@ -35,6 +35,14 @@ function clientOf(query, headers) {
   return 'direct';   // no origin: a browser tab, a crawler, curl…
 }
 
+// Beta on Google Play: announced as the new version to the Android versions listed in "from", with the page that shows what
+// is new and how to join. Others keep "latest": before 1.5.3 the app ignores the link and asks for an APK not published yet.
+function linksFor(query) {
+  const { beta, ...rest } = LINKS;
+  const invited = beta && query.p === 'android' && Array.isArray(beta.from) && beta.from.includes(query.v);
+  return invited ? { ...rest, latest: { version: beta.version, url: beta.url } } : rest;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'no-store');
@@ -66,7 +74,7 @@ module.exports = async (req, res) => {
       try { await redis(cmds); } catch { /* counting must never break the app */ }
     }
   }
-  res.status(200).json(LINKS);
+  res.status(200).json(linksFor(query));
 };
 module.exports.clientOf = clientOf;
 module.exports.redis = redis;

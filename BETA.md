@@ -1,0 +1,34 @@
+# AVRpi 1.5.6 beta: what's new, and how to get it
+
+AVRpi 1.5.6 is ready to try on Google Play. It updates the app you already have and keeps your settings.
+From then on, updates install by themselves.
+
+**[Go straight to the 3 steps](#get-it-in-3-steps)** (about two minutes)
+
+## What's new
+
+<img src="docs/beta/home-zones.png" width="300" alt="Home screen with the zone buttons under the volume"> <img src="docs/beta/voice-bass.png" width="300" alt="Voice and bass card with two sliders">
+
+- **Zones from the home screen.** Small buttons under the volume switch each zone on or off, on receivers that have them.
+- **Voice and bass, made simple.** Two sliders replace five technical settings: one brings voices forward, the other adjusts the subwoofer.
+- **Calmer connection.** No more error screen flashing up when the Wi-Fi drops for a moment.
+- **A stricter volume limit.** Your limit is checked again just before each volume step is sent.
+- **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
+
+## Get it in 3 steps
+
+Use the same Google account for all three: the one the Play Store uses on your phone.
+
+1. **[Join the testers group](https://groups.google.com/g/avrpi-testers/about)**: sign in if asked, then tap *Join group*.
+2. **[Become a tester](https://play.google.com/apps/testing/fr.pioneerremote.app)**: tap *Become a tester*. If the page says the app isn't available, wait a few minutes and check which account is signed in.
+3. **[Update from Google Play](https://play.google.com/store/apps/details?id=fr.pioneerremote.app)**: tap *Update* or *Install*.
+
+**Please stay in the test for at least 14 days.** Google asks for 12 testers over 14 days in a row before AVRpi can open to everyone on Google Play, so each person counts.
+
+No receiver at hand? The demo mode is enough to take part, so friends with an Android phone can help too.
+
+## Something not right?
+
+In the app, tap the warning icon, then *Send a report*. You can also [open an issue](https://github.com/domblb/avrpi/issues/new).
+
+Prefer to wait? Version 1.5.5 keeps working: tap *Dismiss* on the message in the app.

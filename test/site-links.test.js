@@ -230,3 +230,23 @@ test('stats: a day with only "direct" requests still shows them', () => withRedi
   assert.match(txt.body, /^total 1d {2}total=0 {2}\(not launches: direct=7\)\n/);
   assert.match(txt.body, /\n\d{4}-\d\d-\d\d \w{3} {2}total=0 {2}\(not launches: direct=7\)\n/);
 }));
+
+test('links: the 1.5.6 beta is announced to the published Android versions that can open its page, and to nobody else', async () => {
+  const ask = async (query, headers = {}) => { const res = fakeRes(); await links({ method: 'GET', query, headers }, res); return res.body; };
+  const file = require('../site/api/_links.json'), Diag = require('../public/journal.js'), Apk = require('../public/update-apk.js');
+  const { APP_INFO } = require('../public/version.js');
+  for (const v of ['1.5.3', '1.5.4', '1.5.5']) {
+    const body = await ask({ v, p: 'android' });
+    assert.deepStrictEqual(body.latest, { version: file.beta.version, url: file.beta.url }, v);
+    // What the app does with it: a page of the project, not an APK that does not exist
+    const offer = Diag.updateOffer(body.latest, { current: v, native: true, repo: APP_INFO.repo, apk: Apk });
+    assert.deepStrictEqual(offer, { version: file.beta.version, label: 'Mettre à jour', url: file.beta.url });
+  }
+  // Older apps ignore the link and would build the address of an APK that is not published
+  for (const q of [{ v: '1.5.2', p: 'android' }, { v: '1.5.0', p: 'android' }, { v: '1.5.6', p: 'android' }, { v: '1.5.6', p: 'play' }, { v: '1.5.5', p: 'web' }, { src: 'site' }, {}]) {
+    assert.deepStrictEqual((await ask(q)).latest, file.latest, JSON.stringify(q));
+  }
+  assert.deepStrictEqual((await ask({}, { origin: 'https://localhost' })).latest, file.latest);
+  assert.ok(!('beta' in await ask({ v: '1.5.5', p: 'android' })), 'the setting itself is not served');
+  assert.strictEqual(file.beta.version, APP_INFO.version, 'never ahead of the code');
+});
