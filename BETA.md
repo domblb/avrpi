@@ -16,6 +16,18 @@ From then on, updates install by themselves.
 - **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
 - **Better compatibility, and it keeps improving.** Many fixes come from reports sent by owners, on models such as the VSX-923, VSX-1123, VSX-2021, SC-LX59 and SC-LX87. This is ongoing: new reports are reviewed as they arrive, and fixes are added in the next beta updates.
 
+### In the next beta update (23 December 2026)
+
+It is on its way to Google Play and arrives by itself once Google has reviewed it.
+
+- **Recent receivers are given more time.** A recent Pioneer, Onkyo or Integra receiver that is slow to wake up is now waited for up to 25 seconds, like the older models.
+- **Help even without a connection.** *Send a report* now appears on the connection screen when the receiver can't be reached or found. The report includes the brand and model receivers announce on your network and the ports tested, never their full address or the name you gave them.
+- **Clearer connection errors.** The message lists the ports that were really tested.
+- **Smoother volume on basic-control models.** On receivers that only accept volume steps, such as the VSX-824, a change of target while the volume is moving no longer stops it halfway.
+- **Fewer listening modes that do nothing.** Modes your receiver says it doesn't have are hidden, and *Detect available* no longer fills the error log.
+
+These changes were checked on simulated receivers. If you own one of these models, your report tells us how it goes on the real thing.
+
 ## Get it in 3 steps
 
 Use the same Google account for all three: the one the Play Store uses on your phone.
