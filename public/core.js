@@ -315,11 +315,15 @@ function connectSSE() {
     const r = JSON.parse(e.data);
     // Gardé avec l'état de l'ampli à ce moment, pour le rapport (voir diag.js)
     App.emit('rejected', r);
-    // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 ») : retenu pour ce modèle, il disparaît de la liste
+    // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 », « 0012SR → E03 » sur un SC-LX88) : retenu pour ce modèle, il
+    // disparaît de la liste. E03 seulement si le refus répond sûrement à cette commande.
     const mode = /^(\d{4})SR$/.exec(r.cmd)?.[1];
-    if (mode && r.code === 'E06' && App.state?.model) {
+    const absent = mode && (r.code === 'E06' || (r.code === 'E03' && r.sure)) && App.state?.model;
+    if (absent) App.markUnsupported('SR', +mode);
+    // « Détecter les disponibles » essaie tous les modes : ses refus sont attendus, ni message ni ligne au journal
+    if (mode && App.detectingModes) return;
+    if (absent) {
       const name = App.modeName(mode);
-      App.markUnsupported('SR', +mode);
       App.problem({ title: `Le mode « ${name} » n'existe pas sur ce modèle`, advice: 'Il est désormais masqué pour ce modèle.', raw: `${r.cmd} → ${r.code}` });
       App.toast(`Le mode « ${name} » n'existe pas sur ce modèle`);
       App.render();
@@ -388,7 +392,6 @@ function connectSSE() {
     }
     // Mode que la source en cours n'accepte pas : « Détecter les disponibles » les essaie tous et masque les refusés
     if (mode && r.code === 'E02') {
-      if (App.detectingModes) return;
       if (App.canDetectModes?.()) {
         const title = `Le mode « ${App.modeName(mode)} » n'est pas disponible pour l'instant`;
         App.modeRefused = App.signalKey();
