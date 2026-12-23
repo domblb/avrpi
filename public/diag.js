@@ -65,6 +65,8 @@ function reportInput(note = '', probe = false, network = null) {
     // Réglages refusés par cet ampli, avec son état à ce moment (voir noteRefused)
     refused: App.demo ? [] : store.get(`refusals:${App.state?.model || ''}`, []),
     journal: App.journal.list(), trace: App.trace.lines(), network, note, probe,
+    // Ce que la recherche et le test des ports ont vu : seul indice quand l'ampli se tait (voir boot.js)
+    discovery: App.demo ? null : App.discovery?.(),
     // Découverte guidée faite pendant cette session sur ce modèle : jointe à tout rapport envoyé ensuite
     guided: App.lastGuided && App.lastGuided.model === App.state?.model ? App.lastGuided.result : null,
   };

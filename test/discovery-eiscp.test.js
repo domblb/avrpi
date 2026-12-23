@@ -209,7 +209,7 @@ function bootRig() {
   const empty = () => {};
   const ctx = vm.createContext({
     App: { status: 'disconnected', api: (url, params) => (url === '/api/discover' ? new Promise((r) => { finish = r; }) : (calls.push(params), Promise.resolve({}))) },
-    $: () => ({ classList: { add: empty, remove: empty }, style: {} }), connState: { hidden: true }, lostHost: null, foundEl: {}, logEl: {},
+    $: () => ({ classList: { add: empty, remove: empty }, style: {} }), connState: { hidden: true }, connReport: { hidden: true }, lostHost: null, foundEl: {}, logEl: {},
     hideDiag: empty, plog: empty, setMsg: empty, addFound: empty, lastTarget: null, diagFor: null, shown: null,
   });
   vm.runInContext(src.slice(src.indexOf('let connectionChoice'), src.indexOf('for (const [b] of scanBtns) b.onclick')), ctx);

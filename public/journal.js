@@ -326,8 +326,32 @@ const Diag = (() => {
     };
   }
 
+  // Récepteurs qui se sont annoncés sur le réseau, un par adresse, gardés sur l'appareil : un récepteur qui se tait ensuite
+  // garde ainsi un modèle dans le rapport (relevé : port eISCP ouvert et muet, modèle inconnu). Le nom donné par
+  // l'utilisateur n'est pas retenu.
+  const FOUND_MAX = 10;
+  function noteFound(list, d) {
+    const old = Array.isArray(list) ? list : [];
+    if (!d || !d.host || !d.model) return old;
+    return [{ host: d.host, source: d.source, brand: d.brand || null, model: d.model, port: d.port || null, eiscp: !!d.eiscp }, ...old.filter((x) => x && x.host !== d.host)].slice(0, FOUND_MAX);
+  }
+  // Pour le rapport : ce que la recherche et le test des ports ont vu, relu champ par champ, sans adresse ni nom.
+  function cleanDiscovery(x) {
+    if (!x || typeof x !== 'object') return null;
+    const word = (v, re) => (typeof v === 'string' && re.test(v) ? v : null);
+    const text = (v) => (typeof v === 'string' ? scrub(v).replace(/&amp;/g, '&').replace(/[^\w .+&-]/g, '').trim().slice(0, 40) || null : null);
+    const port = (v) => (Number.isInteger(v) && v > 0 && v < 65536 ? v : null);
+    const dev = (d) => (d && typeof d === 'object' ? { source: word(d.source, /^(ssdp|ecn|verified|silent)$/), brand: text(d.brand), model: text(d.model), port: port(d.port), eiscp: d.eiscp === true } : null);
+    const t = x.test && typeof x.test === 'object' ? x.test : null;
+    return {
+      target: dev(x.target), found: (Array.isArray(x.found) ? x.found : []).map(dev).filter(Boolean).slice(0, FOUND_MAX),
+      test: t && { verdict: word(t.verdict, /^(ok|eiscp|mute|refused|unreachable)$/), eiscpVerified: typeof t.eiscpVerified === 'boolean' ? t.eiscpVerified : null,
+        ports: (Array.isArray(t.ports) ? t.ports : []).filter((p) => p && port(p.port)).slice(0, 8).map((p) => ({ port: p.port, state: word(p.state, /^(open|refused|none)$/), answers: p.answers === true, silent: p.silent === true })) },
+    };
+  }
+
   // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
+  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, discovery = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
     const s = state || {}, named = Object.keys(s.names || {}), name = s.friendlyName || '';
     // Masquée une fois pour toutes : le résumé se calcule sur ces lignes, pas sur la trace brute. Une réponse « SVB… » ou
     // « SSO… » en retard y était recopiée telle quelle sous la commande suivante, MAC entière et nom réseau compris.
@@ -345,7 +369,7 @@ const Diag = (() => {
       config: 'userAgent' in config ? { ...config, userAgent: shortAgent(config.userAgent) } : config, caps, unsupported,
       refused: cleanRefusals(refused),
       params: s.params || {}, inputs: named.length ? named : s.inputsPresent || [],
-      summary: summarize(lines), network: cleanNetwork(network, name), guided: cleanSteps(guided), check: cleanCheck(check),
+      summary: summarize(lines), network: cleanNetwork(network, name), discovery: cleanDiscovery(discovery), guided: cleanSteps(guided), check: cleanCheck(check),
       journal: journal.slice(0, MAX).map((e) => ({ t: new Date(e.t).toISOString(), sev: e.sev, title: scrub(e.title, name), raw: e.raw == null ? e.raw : scrub(e.raw, name), n: e.n || 1 })),
       trace: lines.slice(-TRACE_MAX).map((l) => `${hhmmss(l.t)} ${l.dir === 'tx' ? '→' : l.dir === 'rx' ? '←' : '·'} ${l.text}`),
     };
@@ -666,6 +690,6 @@ const Diag = (() => {
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createSiteFetch, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createSiteFetch, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, noteFound, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;

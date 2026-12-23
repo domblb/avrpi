@@ -106,12 +106,22 @@ function showDetail(on) { connDetail.hidden = !on; connWhy.setAttribute('aria-ex
 function setConnState(p) {
   connState.hidden = connActions.hidden = !p;
   $('#btnDiscover').hidden = !!p;
+  connReport.hidden = !p;
   if (!p) { showDetail(false); return; }
   $('#connTitle').textContent = p.title; $('#connSub').textContent = p.sub || '';
   $('#connAdvice').textContent = p.advice || ''; $('#connRaw').textContent = p.raw || '';
   $('#btnReconnect').hidden = !lastTarget;
 }
 connWhy.onclick = () => showDetail(connDetail.hidden);
+// Rapport possible sans connexion : proposé dès qu'une connexion ou une recherche échoue. Il porte ce que la recherche a
+// vu (scanFound), le modèle annoncé par le récepteur visé et le dernier test de ses ports (lastTest).
+let scanFound = [], lastTest = null;
+const connReport = $('#btnConnReport');
+$('#btnConnReport').onclick = () => reportDialog();
+App.discovery = () => {
+  const host = (App.status === 'connected' ? App.host : lastTarget?.host || App.host) || null;
+  return { target: (store.get('announced', []) || []).find((d) => d?.host === host) || null, found: scanFound, test: lastTest && lastTest.host === host ? lastTest : null };
+};
 $('#btnReconnect').onclick = () => { if (lastTarget) connect(lastTarget.host, lastTarget.port, lastTarget.proto); };
 // Pourquoi la connexion échoue : conclusion du diagnostic (lib/discovery-core.js) et quoi faire, d'après les pannes
 // les plus signalées par les utilisateurs de récepteurs Pioneer (adresse qui change, carte réseau figée, port occupé).
@@ -145,6 +155,7 @@ let diagFor = null, diagBusy = false;
 function hideDiag() { connHelp.innerHTML = ''; }
 // Résultat du test : sa conclusion devient le titre de la ligne d'état, les conseils et les ports vont dans le détail
 function showDiag(d) {
+  if (d?.host) lastTest = d;
   const help = d && DIAG_HELP[diagKey(d)];
   if (!help) { hideDiag(); return; }
   if (connState.hidden) setConnState({ title: help[0], sub: d.host });
@@ -244,6 +255,8 @@ App.on('progress', (p) => { if (p.phase === 'found' && p.device) addFound(p.devi
 function addFound(d) {
   if (!d?.host || shown.has(d.host)) return;
   shown.add(d.host);
+  scanFound.push(d);
+  if (d.model) store.set('announced', Diag.noteFound(store.get('announced', []), d));
   // Candidat muet : port cherché de nouveau (vérification) ; annonce ECN ou port eISCP vérifié : protocole eISCP, même
   // sur un autre port que 60128 (l'annonce ECN est dite comme une annonce SSDP : « s'est annoncé sur le réseau »)
   const b = h('button', { class: 'btn', onclick: () => connect(d.host, d.source === 'silent' ? null : d.port, d.source === 'silent' ? null : protoOf(d)) },
@@ -271,13 +284,13 @@ const scanBtns = [[$('#btnDiscover'), 'Rechercher le récepteur'], [$('#btnResca
 async function discover() {
   const before = connectionChoice;
   for (const [b] of scanBtns) { b.disabled = true; b.textContent = 'Recherche en cours…'; }
-  foundEl.innerHTML = ''; shown = new Set(); logEl.innerHTML = ''; $('#progressBar').style.width = '0';
+  foundEl.innerHTML = ''; shown = new Set(); scanFound = []; connReport.hidden = connState.hidden; logEl.innerHTML = ''; $('#progressBar').style.width = '0';
   $('#progressWrap').hidden = false; $('#progressWrap .bar').classList.add('indet');
   setMsg('');
   try {
     const { found, wifiLost } = await App.api('/api/discover');
     $('#progressWrap .bar').classList.remove('indet'); $('#progressBar').style.width = '100%';
-    if (!found.length) { setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); plog('Terminé : aucun résultat'); }
+    if (!found.length) { setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); connReport.hidden = false; plog('Terminé : aucun résultat'); }
     else {
       plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
       if (found.length === 1 && found[0].source !== 'silent' && before === connectionChoice && App.status !== 'connected' && !App.demo) {

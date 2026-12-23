@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Avr } = require('./lib/avr');
 const { discover, identify, diagnose, wake, askEiscp, askIdentity, upnpMac, netProbe, CONTROL_PORTS } = require('./lib/discovery');
-const { eiscpPortsFor } = require('./lib/discovery-core');
+const { eiscpPortsFor, EISCP_PORT } = require('./lib/discovery-core');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
 const { startFake } = require('./fake-avr');
@@ -51,7 +51,7 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
   };
   identifyFn ||= (h) => identify(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) });
   diagnoseFn ||= (h) => diagnose(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) });
-  wakeFn ||= (h, p) => (eiscpPorts(h).includes(p) ? askEiscp(h, p, 5000).then((r) => r.ok) : wake(h, p));
+  wakeFn ||= (h, p) => (p === EISCP_PORT || eiscpPorts(h).includes(p) ? askEiscp(h, p, 5000, { patience: 25000, every: 1000 }).then((r) => r.ok) : wake(h, p));
   const engine = createEngine({
     avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
     store: {

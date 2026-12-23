@@ -134,7 +134,7 @@ test('écran de recherche, pas de connexion automatique à un candidat muet ou a
   const empty=()=>{};
   const ctx=vm.createContext({
     App:{status:'disconnected',api:(url,params)=>url==='/api/discover'?new Promise(r=>{finish=r;}):calls.push(params.host)},
-    $:()=>({classList:{add:empty,remove:empty},style:{}}),connState:{hidden:true},lostHost:null,foundEl:{},logEl:{},
+    $:()=>({classList:{add:empty,remove:empty},style:{}}),connState:{hidden:true},connReport:{hidden:true},lostHost:null,foundEl:{},logEl:{},
     hideDiag:empty,plog:empty,setMsg:empty,addFound:empty,lastTarget:null,diagFor:null,shown:null,
   });
   const start = src.indexOf('let connectionChoice')>=0 ? src.indexOf('let connectionChoice') : src.indexOf('async function connect(host');
@@ -168,7 +168,7 @@ test('écran de recherche, pas de connexion automatique après le lancement de l
   const empty = () => {};
   const ctx = vm.createContext({
     App: { status: 'disconnected', api: (url, params) => (url === '/api/discover' ? new Promise((r) => { finish = r; }) : url === '/api/connect' ? calls.push(params.host) : Promise.resolve({})) },
-    $: () => ({ classList: { add: empty, remove: empty }, style: {} }), connState: { hidden: true }, lostHost: null, foundEl: {}, logEl: {},
+    $: () => ({ classList: { add: empty, remove: empty }, style: {} }), connState: { hidden: true },connReport:{hidden:true}, lostHost: null, foundEl: {}, logEl: {},
     hideDiag: empty, plog: empty, setMsg: empty, addFound: empty, lastTarget: null, diagFor: null, shown: null,
   });
   const a = src.indexOf('let connectionChoice'), demo = src.indexOf('const startDemo');

@@ -5,7 +5,7 @@ const { Capacitor, registerPlugin } = require('@capacitor/core');
 const { isLocalApi } = require('./route');
 const { Avr } = require('../../lib/avr');
 const { createEngine } = require('../../lib/engine');
-const { createProbes, deviceFromXml, rankPrefixes, discoverWith, parseEcn, eiscpPortsFor, CONTROL_PORTS } = require('../../lib/discovery-core');
+const { createProbes, deviceFromXml, rankPrefixes, discoverWith, parseEcn, eiscpPortsFor, CONTROL_PORTS, EISCP_PORT } = require('../../lib/discovery-core');
 const { createSocketFactory, startDemo } = require('./socket');
 const { createBackground } = require('./background');
 const { APP_INFO } = require('../../public/version');
@@ -62,8 +62,8 @@ async function discoverFn({ onProgress = () => {} } = {}) {
   });
 }
 
-// Port eISCP annoncé (60129…) : il ne comprend pas « ?P ». Le réveil d'un port muet y repose la question eISCP.
-const wakeFn = (h, p) => (eiscpPorts(h).includes(p) ? probes.askEiscp(h, p, 5000).then((r) => r.ok) : probes.wake(h, p));
+// Port eISCP (60128, ou annoncé : 60129…) : il ne comprend pas « ?P ». Le réveil d'un port muet y repose la question eISCP.
+const wakeFn = (h, p) => (p === EISCP_PORT || eiscpPorts(h).includes(p) ? probes.askEiscp(h, p, 5000, { patience: 25000, every: 1000 }).then((r) => r.ok) : probes.wake(h, p));
 const engine = createEngine({ avr, store, discoverFn,
   identifyFn: (h) => probes.identify(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) }),
   diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) }),
