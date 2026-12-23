@@ -1,5 +1,16 @@
 # AVRpi – Pioneer iControlAV2 & iControlAV5 Alternative for Android
 
+> ## 📣 Beta testers needed on Google Play
+> **Help speed up the release.** Google asks for 12 testers over 14 days in a row before AVRpi can open to everyone on Google Play.
+> It takes about two minutes and an Android phone. No receiver needed: the demo mode is enough.
+>
+> Use the same Google account as your Play Store for all three steps:
+> 1. **[Join the testers group](https://groups.google.com/g/avrpi-testers/about)**
+> 2. **[Become a tester](https://play.google.com/apps/testing/fr.pioneerremote.app)**
+> 3. **[Install AVRpi from Google Play](https://play.google.com/store/apps/details?id=fr.pioneerremote.app)** and stay in the test for at least 14 days
+>
+> [What's new in the 1.5.6 beta](BETA.md)
+
 A full remote control for Pioneer VSX / SC network receivers (tested on the VSX-921 and VSX-1021), replacing iControlAV2 and iControlAV5.
 Android app, plus a web version with no dependencies: Node.js 18 or later is all it needs.
 
@@ -16,7 +27,7 @@ The next Android package is `AVRpi-1.5.6.apk`. [Download the current stable rele
 - **Standby and Basic mode.** AVRpi stops retrying sound settings refused in Basic mode and skips an unnecessary network search after standby.
 - **Zones and speakers.** Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels, and keeps its backup until the receiver reports the original levels again.
 - **Reliability.** After switching receivers or reconnecting, nothing meant for the previous connection reaches the receiver. An older volume or input command is never sent again once you press − or choose another value, and the volume limit is checked again just before each step is sent.
-- **Confirmed by owners.** VSX-1122, VSX-1028, SC-LX57 and SC-LX59; the VSX-529 joins the basic-control models.
+- **Confirmed by owners.** VSX-1122, VSX-1028, SC-LX57, SC-LX59, VSX-2021, VSX-923 and VSX-930; the VSX-529 joins the basic-control models.
 
 The [1.5.6 release notes](https://github.com/domblb/avrpi/releases/tag/v1.5.6) will be available when the release is published.
 
@@ -37,7 +48,7 @@ Earlier versions: **1.5.4** (12 December 2026) nothing left unread after a Wi-Fi
 ### Coming next
 
 - **Onkyo and Integra, in beta.** The basics already work over eISCP (power, volume, mute, inputs, listening modes, radio, zones); speaker levels come next. Own one? Send a report from the app or [open an issue](https://github.com/domblb/avrpi/issues/new): each report brings your model closer.
-- **Google Play.** AVRpi is moving to Google Play so that updates install by themselves. A beta programme opens first, and the app will tell you when you can join.
+- **Google Play.** AVRpi is moving to Google Play so that updates install by themselves. The beta is open: [join the test](BETA.md).
 - **New features and models**, shaped by the reports sent from the app.
 
 ## Compatible receivers
@@ -47,10 +58,10 @@ The app detects each model's features as it connects. This list grows with every
 | Status | Receivers |
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
-| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227, VSX-1122, VSX-1028, SC-LX57, SC-LX59, VSX-2021, VSX-923 |
+| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227, VSX-1122, VSX-1028, SC-LX57, SC-LX59, VSX-2021, VSX-923, VSX-930 |
 | **Basic control** (power, volume, mute, inputs; Zone 2 on the VSX-828) | VSX-828, VSX-527, VSX-528, VSX-529, VSX-824 |
 | **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-827, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-LX55, VSX-922, VSX-1123, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX77, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-LX55, VSX-922, VSX-1123, VSX-1128, VSX-1124, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX77, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
 | **Experimental** (eISCP translation layer) | The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805 (the Bluetooth-only VSX-534 has no network): power, volume, inputs and listening modes. The 2016 models (VSX-831, VSX-1131, VSX-S520, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901) speak eISCP and were also supported by Pioneer's own app for the classic protocol, which AVRpi uses when the receiver answers it. Own one? A report from the app is what unlocks the rest |
 | **Beta, testers wanted** (eISCP translation layer) | Onkyo and Integra network receivers: power, volume, mute, inputs, listening modes, bass and treble, radio, network playback, zones 2 and 3; no speaker levels yet. Not confirmed on real hardware: own one? Send a report from the app (see below) or [open an issue](https://github.com/domblb/avrpi/issues/new) to join the test |
 
