@@ -1,9 +1,36 @@
-# AVRpi – Pioneer iControlAV2 & iControlAV5 Alternative for Android
+# AVRpi – Remote control for Pioneer, Onkyo and Integra AV receivers
 
-A full remote control for Pioneer VSX / SC network receivers (tested on the VSX-921 and VSX-1021), replacing iControlAV2 and iControlAV5.
-Android app, plus a web version with no dependencies: Node.js 18 or later is all it needs.
+> ## 📣 Beta testers needed on Google Play
+> **Help speed up the release.** Google asks for 12 testers over 14 days in a row before AVRpi can open to everyone on Google Play.
+> It takes about two minutes and an Android phone. No receiver needed: the demo mode is enough.
+>
+> Use the same Google account as your Play Store for all three steps:
+> 1. **[Join the testers group](https://groups.google.com/g/avrpi-testers/about)**
+> 2. **[Become a tester](https://play.google.com/apps/testing/fr.pioneerremote.app)**
+> 3. **[Install AVRpi from Google Play](https://play.google.com/store/apps/details?id=fr.pioneerremote.app)** and stay in the test for at least 14 days
+>
+> [What's new in the 1.5.6 beta](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md)
 
-> **Unofficial** app, not affiliated with Pioneer, Onkyo or Integra. Website: https://avrpi.vercel.app
+**Control your network AV receiver from your phone, tablet or computer.** AVRpi covers Pioneer receivers from **2010 to 2023**, plus Onkyo and Integra network receivers in beta.
+Free and open source: an Android app, and a web version that only needs Node.js 18 or later.
+
+**What you can do**, depending on what your receiver supports:
+
+- **Everyday control:** power, volume with a safety limit, mute, inputs, radio, network playback, and Zones 2 and 3
+- **Sound:** listening modes, bass and treble, dialogue and bass emphasis, equaliser, speaker levels
+- **Convenience:** presets, automatic receiver detection, the phone's volume keys, 13 languages, and a demo mode to try it all without a receiver
+
+| Receivers | Years | Protocol | Status |
+|---|---|---|---|
+| **Pioneer** VSX, SC, SC-LX and Elite | 2010–2015 | Pioneer network commands (ports 23 and 8102) | Main family: the widest set of controls. Tested on the VSX-921 and VSX-1021, others confirmed by their owners |
+| **Pioneer** entry-level, such as the VSX-528 and VSX-828 | 2012–2014 | Same, reduced command set | Basic control |
+| **Pioneer** VSX, VSX-LX and SC-LX | 2016 | Pioneer network commands or eISCP (port 60128) | Not confirmed by owners yet |
+| **Pioneer** VSX, VSX-LX and SC-LX | 2017–2023 | eISCP | Experimental: main controls |
+| **Onkyo and Integra** network receivers | Models with eISCP | eISCP | Beta, testers wanted |
+
+[See every model and its status](#compatible-receivers)
+
+<sub>Also a replacement for Pioneer's iControlAV2 and iControlAV5 apps, which Android 14 and later refuse to install. **Unofficial** app, not affiliated with Pioneer, Onkyo or Integra. Website: https://avrpi.vercel.app</sub>
 
 ## What's new
 
@@ -24,7 +51,7 @@ Earlier versions: **1.5.4** (12 December 2026) nothing left unread after a Wi-Fi
 ### Coming next
 
 - **Onkyo and Integra, in beta.** The basics already work over eISCP (power, volume, mute, inputs, listening modes, radio, zones); speaker levels come next. Own one? Send a report from the app or [open an issue](https://github.com/domblb/avrpi/issues/new): each report brings your model closer.
-- **Google Play.** AVRpi is moving to Google Play so that updates install by themselves. A beta programme opens first, and the app will tell you when you can join.
+- **Google Play.** AVRpi is moving to Google Play so that updates install by themselves. The beta is open: [join the test](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md).
 - **New features and models**, shaped by the reports sent from the app.
 
 ## Compatible receivers
