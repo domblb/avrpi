@@ -3,6 +3,7 @@
 // Also: distinct devices per day and month and new installs (app 1.5.3+), phones per receiver model and month (app
 // 1.5.3+, compatibility study), launches per country, and a weekday × hour
 // heatmap shown in the time zone given by &tz= (default Europe/Paris). Counters only, see links.js.
+// Each day also carries its phones per client and per receiver model, and its countries and regions (JSON only).
 const { redis, day } = require('./links');
 const { author } = require('./_auth');
 
@@ -50,14 +51,20 @@ module.exports = async (req, res) => {
   const days = Array.from({ length: n }, (_, i) => day(new Date(Date.now() - i * 86400000)));
   const months = [...new Set(days.map((d) => d.slice(0, 7)))];
   const PER_DAY = ['opens', 'devices', 'installs', 'hours', 'countries'];
-  let out;
+  // Details per day, in a second request sent at the same time: if it fails, the main figures are still served.
+  const EXTRA = [['amps', 'amps'], ['regions', 'regions'], ['countryDevices', 'devcountries'], ['countryInstalls', 'instcountries']];
+  let out, extra;
   try {
-    out = await redis([...PER_DAY.flatMap((p) => days.map((d) => ['HGETALL', `${p}:${d}`])), ...months.map((m) => ['HGETALL', `devices:${m}`]),
-      ...months.map((m) => ['HGETALL', `amps:${m}`])]);
+    [out, extra] = await Promise.all([redis([...PER_DAY.flatMap((p) => days.map((d) => ['HGETALL', `${p}:${d}`])), ...months.map((m) => ['HGETALL', `devices:${m}`]),
+      ...months.map((m) => ['HGETALL', `amps:${m}`])]),
+    redis(EXTRA.flatMap(([, p]) => days.map((d) => ['HGETALL', `${p}:${d}`]))).catch(() => null)]);
   } catch { out = null; }
   if (!out) { res.status(503).json({ error: 'storage unavailable' }); return; }
-  const hash = (i) => { const flat = out[i]?.result || [], c = {}; for (let j = 0; j + 1 < flat.length; j += 2) c[flat[j]] = +flat[j + 1]; return c; };
+  const hash = (i, from = out) => { const flat = from?.[i]?.result || [], c = {}; for (let j = 0; j + 1 < flat.length; j += 2) c[flat[j]] = +flat[j + 1]; return c; };
   const at = (p, i) => hash(PER_DAY.indexOf(p) * n + i);
+  const filled = (name, c) => (Object.keys(c).length ? { [name]: c } : {});
+  const details = (i) => Object.assign({}, filled('devicesBy', apps(at('devices', i))), filled('countries', at('countries', i)),
+    ...EXTRA.map(([name], k) => filled(name, hash(k * n + i, extra))));
   const rows = [], total = {}, countries = {}, hoursByDay = {};
   let direct = 0;
   days.forEach((d, i) => {
@@ -68,7 +75,7 @@ module.exports = async (req, res) => {
     for (const [k, v] of Object.entries(at('countries', i))) countries[k] = (countries[k] || 0) + v;
     const hours = at('hours', i);
     if (Object.keys(hours).length) hoursByDay[d] = hours;
-    if (Object.keys(all).length) rows.push({ day: d, weekday: weekday(d), total: sum(counts), ...(devices ? { devices } : {}), ...(installs ? { installs } : {}), ...(dayDirect ? { direct: dayDirect } : {}), counts });
+    if (Object.keys(all).length) rows.push({ day: d, weekday: weekday(d), total: sum(counts), ...(devices ? { devices } : {}), ...(installs ? { installs } : {}), ...(dayDirect ? { direct: dayDirect } : {}), counts, ...details(i) });
   });
   const monthly = months.map((m, i) => ({ month: m, ...apps(hash(PER_DAY.length * n + i)) })).filter((m) => Object.keys(m).length > 1);
   // Phones per receiver model and month (compatibility study), most used first

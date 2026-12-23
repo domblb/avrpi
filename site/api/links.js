@@ -1,6 +1,6 @@
 'use strict';
 // Serves /links.json (support link read by the app and the website) and counts app launches.
-// Privacy: counters per day (app version and platform, hour, country). No IP address, no identifier, nothing per user.
+// Privacy: counters per day (app version and platform, hour, country, region). No IP address, no identifier, nothing per user.
 // Devices: from 1.5.3 the app adds d=1 on its first launch of the (UTC) day, m=1 on its first of the month and n=1 on its
 // very first launch. Counting those flags gives distinct devices per day and month, and new installs, still without an id.
 // Storage: Upstash Redis through its REST API (env vars set by the Vercel integration). Without them, nothing is counted.
@@ -65,12 +65,18 @@ module.exports = async (req, res) => {
       const cmds = [['HINCRBY', key, client, 1], ['EXPIRE', key, keep]];
       const flag = (name, k) => { if (query[name] === '1') cmds.push(['HINCRBY', k, client, 1], ['EXPIRE', k, keep]); };
       flag('d', `devices:${d}`); flag('m', `devices:${d.slice(0, 7)}`); flag('n', `installs:${d}`);
-      // Hour of the launch (UTC) and country Vercel derives from the IP address: two more counters per day. The address
-      // itself is never read nor stored.
+      // Hour of the launch (UTC), country and region (ISO 3166-2, never the city) Vercel derives from the IP address, plus
+      // phones and new installs per country from the same d/n flags. The address itself is never read nor stored.
       // App launches only: a browser tab or a crawler ("direct") would blur the picture of when and where the app is used.
       const hour = new Date().toISOString().slice(11, 13), cc = String(req.headers?.['x-vercel-ip-country'] || '');
-      if (client !== 'direct') cmds.push(['HINCRBY', `hours:${d}`, hour, 1], ['EXPIRE', `hours:${d}`, keep],
-        ['HINCRBY', `countries:${d}`, /^[A-Z]{2}$/.test(cc) ? cc : 'XX', 1], ['EXPIRE', `countries:${d}`, keep]);
+      const country = /^[A-Z]{2}$/.test(cc) ? cc : 'XX', region = String(req.headers?.['x-vercel-ip-country-region'] || '');
+      const add = (k, field) => cmds.push(['HINCRBY', k, field, 1], ['EXPIRE', k, keep]);
+      if (client !== 'direct') {
+        add(`hours:${d}`, hour); add(`countries:${d}`, country);
+        if (country !== 'XX' && /^[A-Z0-9]{1,3}$/.test(region)) add(`regions:${d}`, `${country}-${region}`);
+        if (query.d === '1') add(`devcountries:${d}`, country);
+        if (query.n === '1') add(`instcountries:${d}`, country);
+      }
       try { await redis(cmds); } catch { /* counting must never break the app */ }
     }
   }

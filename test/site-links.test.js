@@ -101,7 +101,7 @@ test('stats: distinct devices per day and per month next to the launches', () =>
   await stats({ query: { key: 'secret', days: '3' } }, res);
   const { weekday, ...row } = res.body.rows[0];
   assert.match(weekday, /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/);
-  assert.deepStrictEqual(row, { day: links.day(), total: 7, devices: 3, installs: 1, counts: { 'android:1.5.3': 7 } });
+  assert.deepStrictEqual(row, { day: links.day(), total: 7, devices: 3, installs: 1, counts: { 'android:1.5.3': 7 }, devicesBy: { 'android:1.5.3': 3 } });
   assert.deepStrictEqual(res.body.monthly[0], { month: links.day().slice(0, 7), 'android:1.5.3': 5, 'web:1.5.3': 1 });
   const txt = fakeRes();
   await stats({ query: { key: 'secret', days: '3', format: 'text' } }, txt);
@@ -119,6 +119,38 @@ test('links: hour (UTC) and country of each launch are counted, never the IP add
   await links({ method: 'GET', query: { v: '1.5.2', p: 'android' }, headers: { 'x-vercel-ip-country': '<x>' } }, fakeRes());
   assert.ok(calls[1].some((c) => c[1] === `countries:${d}` && c[2] === 'XX'), 'unknown or malformed country');
 }));
+
+test('links: region of each launch, phones and new installs per country, never the city', () => withRedis(() => [], async (calls) => {
+  const d = links.day(), keysOf = (i) => calls[i].filter((c) => c[0] === 'HINCRBY').map((c) => c[1] + '=' + c[2]);
+  const geo = { 'x-vercel-ip-country': 'DE', 'x-vercel-ip-country-region': 'BY', 'x-vercel-ip-city': 'Munich' };
+  await links({ method: 'GET', query: { v: '1.5.5', p: 'android', d: '1', n: '1' }, headers: geo }, fakeRes());
+  for (const k of [`regions:${d}=DE-BY`, `devcountries:${d}=DE`, `instcountries:${d}=DE`]) assert.ok(keysOf(0).includes(k), k);
+  assert.ok(!JSON.stringify(calls).includes('Munich'), 'the city is never stored');
+  await links({ method: 'GET', query: { v: '1.5.5', p: 'android' }, headers: { ...geo, 'x-vercel-ip-country-region': '<b>' } }, fakeRes());
+  assert.ok(!keysOf(1).some((k) => /^(regions|devcountries|instcountries):/.test(k)), 'malformed region, no flag: nothing more');
+  await links({ method: 'GET', query: { d: '1' }, headers: geo }, fakeRes());
+  assert.deepStrictEqual(keysOf(2).filter((k) => /regions|countries/.test(k)), [], 'direct requests have no place');
+}));
+
+test('stats: each day carries its own details, and the main figures survive a failure of the details', async () => {
+  const d = links.day(), data = { [`opens:${d}`]: ['android:1.5.5', '4'], [`countries:${d}`]: ['DE', '4'], [`regions:${d}`]: ['DE-BY', '3'],
+    [`devcountries:${d}`]: ['DE', '2'], [`instcountries:${d}`]: ['DE', '1'], [`amps:${d}`]: ['VSX-930', '2'] };
+  const answer = (cmds) => cmds.map((c) => ({ result: data[c[1]] || [] }));
+  await withRedis(answer, async (calls) => {
+    const res = fakeRes();
+    await stats({ query: { key: 'secret', days: '100' } }, res);
+    const { weekday, ...row } = res.body.rows[0];
+    assert.deepStrictEqual(row, { day: d, total: 4, counts: { 'android:1.5.5': 4 }, countries: { DE: 4 }, amps: { 'VSX-930': 2 }, regions: { 'DE-BY': 3 }, countryDevices: { DE: 2 }, countryInstalls: { DE: 1 } });
+    assert.ok(calls.every((c) => c.length <= 600), 'each request stays within the storage time limit');
+  });
+  await withRedis((cmds) => { if (cmds[0][1].startsWith('amps:')) throw new Error('slow'); return answer(cmds); }, async () => {
+    const res = fakeRes();
+    await stats({ query: { key: 'secret', days: '2' } }, res);
+    assert.strictEqual(res.code, 200);
+    assert.strictEqual(res.body.rows[0].total, 4);
+    assert.ok(!('regions' in res.body.rows[0]));
+  });
+});
 
 test('stats: countries and a weekday x hour heatmap in the requested time zone', () => withRedis((cmds) => cmds.map((c) => {
   const k = c[1];
