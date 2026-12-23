@@ -14,6 +14,7 @@ From then on, updates install by themselves.
 - **Calmer connection.** No more error screen flashing up when the Wi-Fi drops for a moment.
 - **A stricter volume limit.** Your limit is checked again just before each volume step is sent.
 - **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
+- **Better compatibility, and it keeps improving.** Many fixes come from reports sent by owners, on models such as the VSX-923, VSX-1123, VSX-2021, SC-LX59 and SC-LX87. This is ongoing: new reports are reviewed as they arrive, and fixes are added in the next beta updates.
 
 ## Get it in 3 steps
 
