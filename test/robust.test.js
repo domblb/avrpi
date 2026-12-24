@@ -1,6 +1,6 @@
 'use strict';
 // Robustesse face aux réponses d'erreur de l'ampli (B00, E02, E04) et encodages vérifiés sur les documents Pioneer.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { Avr } = require('../lib/avr');

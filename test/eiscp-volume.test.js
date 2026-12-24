@@ -2,7 +2,7 @@
 // Volume eISCP : chaque zone compte en pas de 0,5 dB (volstep="0") ou de 1 dB (volstep="1") selon la fiche NRI.
 // Lu partout en pas de 0,5 dB, un ampli à pas de 1 dB affichait la moitié du volume réel et recevait le double du
 // volume demandé : bien plus fort que voulu, la limite de sécurité ne protégeait plus.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { rig, stop, wait, until, createEiscpDevice } = require('./_rig');
 const { EventEmitter } = require('node:events');

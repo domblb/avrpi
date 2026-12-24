@@ -2,7 +2,7 @@
 // Revue Codex du 15 décembre 2026 (onzième relecture) : chaque point vérifié puis reproduit sur le vrai moteur et la
 // vraie liaison, devant un faux ampli en mémoire (test/_rig.js). Groupe A : lacunes des correctifs de la veille,
 // corrigées. Groupe B : défauts nouveaux, reproduits puis corrigés.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { rig, stop, wait, until, createDevice } = require('./_rig');
 const { buildCommands } = require('../lib/presets-core');

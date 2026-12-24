@@ -1,7 +1,7 @@
 'use strict';
 // Revue du 13 décembre 2026 (deux relectures externes, chaque point vérifié puis reproduit) : défauts du moteur.
 // Le vrai moteur et la vraie liaison tournent ici sur un faux ampli en mémoire (test/_rig.js).
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { rig, stop, wait, until, createDevice } = require('./_rig');
 const { CHANNELS } = require('../lib/protocol');

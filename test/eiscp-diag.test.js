@@ -3,7 +3,7 @@
 // Fiche de l'ampli tirée de la fiche NRI (champs choisis un par un, rien de privé), codes reçus que le pont ne traduit pas,
 // commandes refusées « N/A », questions restées sans réponse, questions eISCP posées par le site, découverte UDP « ECN »,
 // et le « + » d'un ampli sans fiche (volume tu par le pont).
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const dgram = require('node:dgram');
 const { EventEmitter } = require('node:events');

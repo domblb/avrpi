@@ -2,7 +2,7 @@
 // Sauvegarde Solo restée d'un autre ampli ou d'un autre plan de canaux : elle bloquait pour de bon toute écoute isolée.
 // Elle se résout maintenant à la main, sur confirmation donnée pour la sauvegarde et la liaison affichées, sans jamais
 // rien envoyer au mauvais appareil. Ampli sans « ?SVB » : sa MAC est relue par UPnP sur la liaison actuelle.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { rig, stop, until, createDevice } = require('./_rig');
 const { load, tick } = require('./_dom');

@@ -1,7 +1,7 @@
 'use strict';
 // Vérification après écriture d'un réglage (public/core.js, App.set) : elle compare la valeur relue à la valeur
 // demandée. Elle ne doit juger que la dernière écriture d'un réglage, une fois celle-ci réellement arrivée à l'ampli.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
