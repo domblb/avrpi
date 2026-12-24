@@ -45,7 +45,7 @@
 
   <h3>When it starts</h3>
   <p>The app fetches a small file from avrpi.vercel.app (support link, latest version number). The request carries the app version, the platform (Android APK, Google Play or web) and three yes/no flags: first launch ever, first launch of the day, first launch of the month. The website adds these to totals per day, with the hour, and the country and region it works out from the connection. They show how many devices use which version, which decides what keeps being supported.</p>
-  <p>No identifier is sent, and the IP address is neither read into these totals nor stored by AVRpi, so the totals cannot be linked to you or to your device. As with any website, the hosting provider handles the address to answer the request.</p>
+  <p>No identifier is sent, and the IP address is never stored by AVRpi, so the totals cannot be linked to you or to your device. When the app starts or sends something, the address is only compared with the addresses Google publishes for its test devices, so that Google's robots are not counted as users. As with any website, the hosting provider handles the address to answer the request.</p>
 
   <h3>Once a day, when connected to a receiver</h3>
   <p>The app sends the receiver's model, for example "SC-LX87", with its protocol family and whether it is a reduced-command model, to study which receivers are in use and improve their compatibility. Nothing else about the receiver is sent: no address, no serial number, no name. In demo mode this is not sent.</p>

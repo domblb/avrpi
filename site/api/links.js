@@ -5,6 +5,7 @@
 // very first launch. Counting those flags gives distinct devices per day and month, and new installs, still without an id.
 // Storage: Upstash Redis through its REST API (env vars set by the Vercel integration). Without them, nothing is counted.
 const LINKS = require('./_links.json');
+const { fromTestLab } = require('./_testlab');
 
 const redisEnv = () => ({
   url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
@@ -47,6 +48,7 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'no-store');
   const query = req.query || {};
+  if (fromTestLab(req.headers)) { res.status(200).json(linksFor(query)); return; }   // Google's test robot: answered, not counted
   if (req.method === 'GET' && typeof query.amp === 'string') {
     // Receiver model in use (app 1.5.3+), to study compatibility: not a launch. d=1 / m=1 as for devices, so the counts
     // are phones per receiver model per day and per month. Nothing else about the receiver is sent.
@@ -66,7 +68,8 @@ module.exports = async (req, res) => {
       const flag = (name, k) => { if (query[name] === '1') cmds.push(['HINCRBY', k, client, 1], ['EXPIRE', k, keep]); };
       flag('d', `devices:${d}`); flag('m', `devices:${d.slice(0, 7)}`); flag('n', `installs:${d}`);
       // Hour of the launch (UTC), country and region (ISO 3166-2, never the city) Vercel derives from the IP address, plus
-      // phones and new installs per country from the same d/n flags. The address itself is never read nor stored.
+      // phones and new installs per country from the same d/n flags. The address itself is never stored (it is only
+      // compared with Google's test devices, see _testlab.js).
       // App launches only: a browser tab or a crawler ("direct") would blur the picture of when and where the app is used.
       const hour = new Date().toISOString().slice(11, 13), cc = String(req.headers?.['x-vercel-ip-country'] || '');
       const country = /^[A-Z]{2}$/.test(cc) ? cc : 'XX', region = String(req.headers?.['x-vercel-ip-country-region'] || '');

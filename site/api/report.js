@@ -8,6 +8,7 @@
 const crypto = require('node:crypto');
 const { redis, day } = require('./links');
 const { author } = require('./_auth');
+const { fromTestLab } = require('./_testlab');
 
 const MAX_BYTES = 300 * 1024, MAX_PER_DAY = 200, KEEP_DAYS = 180, KEEP_LIST = 1000, SWEEP = 20;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';   // no 0/O, 1/I/L, U : codes are read aloud and retyped
@@ -75,6 +76,8 @@ module.exports = async (req, res) => {
   const down = () => res.status(503).json({ error: 'storage unavailable' });
 
   if (req.method === 'POST') {
+    // Google's test robot: 400 makes the app forget the report instead of trying again later
+    if (fromTestLab(req.headers)) { res.status(400).json({ error: 'not a report' }); return; }
     let body;
     try { body = req.body; } catch { body = null; }   // Vercel throws here on malformed JSON
     let p;
