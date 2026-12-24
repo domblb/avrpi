@@ -77,6 +77,6 @@ test('écrans : boutons « Copier » confirmés, commandes nommées, plan des en
   assert.doesNotMatch(spk, /role: 'img'/, 'un dessin « image » cache ses boutons au lecteur d\'écran');
   assert.match(spk, /h\('tr', \{ tabindex: 0,/, 'lignes du tableau atteignables au clavier');
   assert.match(read('boot.js'), /\.inert = !on;/, 'sous l\'écran de connexion, l\'appli n\'est plus atteignable');
-  assert.match(css, /\.info-btn::after \{[^}]*inset:-\d+px/, 'cible tactile agrandie autour des petits boutons « i » et « ? »');
+  assert.match(css, /\.info-btn::after \{[^}]*top:-\d+px; right:-\d+px/, 'cible tactile agrandie autour des petits boutons « i » et « ? »');
   assert.doesNotMatch(read('view-home.js'), /^function holdRepeat/m, 'une seule définition, dans core.js');
 });

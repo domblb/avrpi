@@ -4,11 +4,14 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const net = require('node:net');
+const os = require('node:os');
 const { Avr } = require('./lib/avr');
 const { discover, identify, diagnose, wake, askEiscp, askIdentity, upnpMac, netProbe, CONTROL_PORTS } = require('./lib/discovery');
 const { eiscpPortsFor, EISCP_PORT } = require('./lib/discovery-core');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
+const { createJsonFile } = require('./lib/json-file');
 const { startFake } = require('./fake-avr');
 
 const CONFIG = process.env.PIONEER_CONFIG || path.join(__dirname, 'config.json');
@@ -18,9 +21,21 @@ const MIME = {
   '.svg': 'image/svg+xml', '.json': 'application/json',
 };
 
-function loadConfig(file = CONFIG) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; } }
-// Retourne false si le fichier ne peut pas être écrit (dossier en lecture seule, disque plein)
-function saveConfig(c, file = CONFIG) { try { fs.writeFileSync(file, JSON.stringify(c, null, 2)); return true; } catch { return false; } }
+const warn = (text) => console.error(text);
+const configStore = (file) => createJsonFile(file, { valid: (v) => !!v && typeof v === 'object' && !Array.isArray(v), empty: () => ({}), warn });
+
+// Nom par lequel la page est demandée. Un site malveillant peut faire pointer son propre nom de domaine vers cet ordinateur :
+// sa page a alors la même « origine » que le serveur et pilotait l'ampli, limite de volume comprise. Seuls passent une
+// adresse IP, ce PC, un nom simple ou un nom de réseau domestique, et ceux de AVRPI_HOSTS (séparés par des virgules).
+const HOME_NAME = /\.(local|lan|home|internal|localdomain|home\.arpa)$/;
+const ALLOWED = String(process.env.AVRPI_HOSTS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+function hostName(header) { try { return new URL(`http://${header}`).hostname.toLowerCase().replace(/^\[|\]$/g, ''); } catch { return null; } }
+function knownHost(header) {
+  if (!header) return true;   // pas un navigateur
+  const name = hostName(header);
+  if (!name) return false;
+  return net.isIP(name) !== 0 || !name.includes('.') || HOME_NAME.test(name) || name === os.hostname().toLowerCase() || ALLOWED.includes(name);
+}
 
 async function nodeDemo(profile) {
   const fake = startFake({ tcpPort: 0, httpPort: 0, ssdp: false, demo: true, profile });
@@ -29,21 +44,13 @@ async function nodeDemo(profile) {
 }
 
 function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, diagnoseFn = null, wakeFn = null, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
-  // Fichier impossible à écrire : le réglage était accepté puis oublié aussitôt, la configuration étant relue du fichier à
-  // chaque usage (une limite de volume ne s'appliquait donc jamais). Il est alors gardé en mémoire jusqu'à l'arrêt du
-  // serveur, et le problème est écrit une fois par fichier dans la console.
-  const kept = {}, warned = new Set();
-  const keep = (key, file, value, saved) => {
-    if (saved) { delete kept[key]; return; }
-    kept[key] = value;
-    if (warned.has(file)) return;
-    warned.add(file);
-    console.error(`AVRpi: cannot write ${file}. Settings are kept until the server stops, then lost.`);
-  };
+  // Fichier impossible à écrire, ou abîmé : les réglages valent quand même jusqu'à l'arrêt (voir lib/json-file.js), et le
+  // problème est écrit une fois dans la console
+  const config = configStore(configFile), presetList = presets.open(presetsFile, warn);
   // Ports eISCP annoncés par ECN à la dernière recherche (60129…) ou mémorisés pour cette adresse : testés aussi par
   // l'identification, le diagnostic et le réveil, comme dans l'APK (mobile/native/entry.js)
   let announced = new Map();
-  const eiscpPorts = (h) => eiscpPortsFor(h, { announced, saved: kept.config || loadConfig(configFile) });
+  const eiscpPorts = (h) => eiscpPortsFor(h, { announced, saved: config.get() });
   discoverFn ||= async (opts) => {
     const r = await discover(opts);
     announced = new Map((r?.found || []).filter((d) => d.source === 'ecn').map((d) => [d.host, d.port]));
@@ -55,8 +62,7 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
   const engine = createEngine({
     avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
     store: {
-      getConfig: () => kept.config || loadConfig(configFile), saveConfig: (c) => keep('config', configFile, c, saveConfig(c, configFile)),
-      loadPresets: () => kept.presets || presets.load(presetsFile), savePresets: (l) => keep('presets', presetsFile, l, presets.save(l, presetsFile)),
+      getConfig: config.get, saveConfig: config.save, loadPresets: presetList.get, savePresets: presetList.save,
     },
   });
   const clients = new Set();
@@ -65,21 +71,32 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
     for (const c of clients) c.write(msg);
   });
 
+  // Trop gros (null) : le reste est lu sans être gardé, pour pouvoir répondre. La connexion était coupée sans explication
+  // dès 100 Ko, ce qu'une sauvegarde de nombreux presets peut dépasser.
+  const BODY_MAX = 2e6;
   const body = (req) => new Promise((resolve) => {
-    let b = '';
-    req.on('data', (d) => { b += d; if (b.length > 100000) req.destroy(); });
-    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
+    let b = '', size = 0;
+    req.on('data', (d) => { size += d.length; if (size > 10 * BODY_MAX) req.destroy(); else if (size <= BODY_MAX) b += d; else b = ''; });
+    req.on('end', () => { if (size > BODY_MAX) return resolve(null); try { resolve(JSON.parse(b || '{}')); } catch { resolve({}); } });
   });
 
   // Requête venue d'une page d'un autre site ouverte sur le même ordinateur : refusée. L'interface servie ici a la même
   // origine que le serveur ; curl et les tests n'en envoient pas.
   const foreign = (req) => { const o = req.headers.origin; if (!o) return false; try { return new URL(o).host !== req.headers.host; } catch { return true; } };
 
+  const refused = new Set();
+  const unknownHost = (req) => {
+    if (knownHost(req.headers.host)) return false;
+    const name = String(hostName(req.headers.host)).slice(0, 100);
+    if (!refused.has(name) && refused.size < 20) { refused.add(name); console.error(`AVRpi: refused a request for host ${name}. If this name is yours, start the server with AVRPI_HOSTS=${name}`); }
+    return true;
+  };
+
   const server = http.createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end('Bad request'); }
     try {
-      if ((url.pathname.startsWith('/api/') || url.pathname === '/events') && foreign(req)) {
+      if ((url.pathname.startsWith('/api/') || url.pathname === '/events') && (foreign(req) || unknownHost(req))) {
         res.writeHead(403, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Origine refusée' }));
       }
@@ -91,7 +108,8 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
         return;
       }
       if (url.pathname.startsWith('/api/')) {
-        const r = await engine.handle(req.method, url.pathname, req.method === 'GET' ? {} : await body(req));
+        const b = req.method === 'GET' ? {} : await body(req);
+        const r = b === null ? { status: 413, body: { error: 'Request too large' } } : await engine.handle(req.method, url.pathname, b);
         res.writeHead(r.status, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify(r.body));
       }
@@ -111,15 +129,15 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
     }
   });
   server.on('close', () => { engine.stopDemo(); });
-  return { server, avr };
+  return { server, avr, config };
 }
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  const { server, avr } = createServer();
+  const { server, avr, config } = createServer();
   server.listen(port, process.env.HOST || '127.0.0.1', () => {
     console.log(`AVRpi : http://localhost:${port}`);
-    const c = loadConfig();
+    const c = config.get();
     if (c.host) avr.connect(c.host, c.port, c.proto);
   });
 }

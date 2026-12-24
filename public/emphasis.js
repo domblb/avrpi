@@ -31,10 +31,14 @@ const EmphasisCore = (() => {
     const d = (c) => { const i = channels.indexOf(c); return levels[i] != null && base.levels[i] != null ? levels[i] - base.levels[i] : 0; };
     return { voice: d('C'), bass: d('SW') };
   }
-  // Un niveau a changé ailleurs depuis la dernière écriture de cette carte (onglet Enceintes, MCACC, façade)
+  // Un niveau a changé ailleurs depuis la dernière écriture de cette carte (onglet Enceintes, MCACC, façade). Une enceinte
+  // encore à son niveau d'origine, ou à l'un des derniers niveaux écrits par la carte (tried), n'a pas changé ailleurs :
+  // l'écriture a été coupée en route ou n'est pas finie. L'origine était alors oubliée, sans retour possible.
+  // Origine hors des bornes (« 00 » d'une enceinte absente) : l'ampli ne rendra jamais la valeur écrite, elle ne dit rien.
   function changedElsewhere(levels, base) {
     if (!base?.set || !levels) return false;
-    return levels.some((v, i) => v != null && base.set[i] != null && v !== base.set[i]);
+    const own = [base.levels, base.set, ...(base.tried || [])].filter(Boolean);
+    return levels.some((v, i) => v != null && base.set[i] != null && !(base.levels?.[i] < LO) && !own.some((l) => l[i] === v));
   }
   const isStereo = (mode, names) => /^stereo/i.test(String(names[mode] || ''));
   // Mode qui envoie la voix sur l'enceinte centrale, par ordre de préférence. fits(id) écarte ceux qui ne vont pas avec
@@ -59,6 +63,7 @@ function EmphasisCard() {
   const dbText = (v) => { const d = v / 2; return d === 0 ? '0 dB' : `${d > 0 ? '+' : ''}${Number.isInteger(d) ? d : d.toFixed(1)} dB`; };
 
   const off = { voice: 0, bass: 0 };
+  let wroteAt = 0;   // dernière écriture de cette carte : une autre commande (volume…) ne retarde pas la relecture des niveaux
   // Valeur passée en argument : relue plus tard, elle pouvait avoir été remplacée par la réponse de l'ampli
   const write = throttle((o) => {
     if (!App.levelsReady()) return;
@@ -67,7 +72,8 @@ function EmphasisCard() {
     if (!b) b = { levels: [...cur] };
     b.levels = b.levels.map((v, i) => v ?? cur[i]);   // enceinte lue depuis : son niveau actuel sert d'origine
     const l = E.levelsFor(b.levels, chans(), o);
-    b.set = l; save(b);
+    if (b.set) b.tried = [...(b.tried || []), b.set].slice(-6);
+    b.set = l; save(b); wroteAt = Date.now();
     App.state.levels = l; App.markWrite();
     App.api('/api/levels', { values: l }).catch(() => {});
   }, 140);
@@ -126,7 +132,7 @@ function EmphasisCard() {
     const levels = s.levels, hasC = levels?.[chIdx('C')] != null, hasSW = levels?.[chIdx('SW')] != null;
     let b = load();
     // Niveau changé ailleurs (pas l'écho de nos propres écritures) : l'état actuel devient le réglage d'origine
-    if (b && !voice.dragging && !bass.dragging && Date.now() - (App.lastWrite || 0) > 4000 && E.changedElsewhere(levels, b)) {
+    if (b && !voice.dragging && !bass.dragging && Date.now() - wroteAt > 4000 && E.changedElsewhere(levels, b)) {
       b = null; save(null);
     }
     const o = E.offsets(levels, b, chans());

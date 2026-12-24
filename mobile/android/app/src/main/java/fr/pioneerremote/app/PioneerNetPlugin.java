@@ -41,10 +41,15 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -61,6 +66,19 @@ public class PioneerNetPlugin extends Plugin {
     private final ExecutorService pool = Executors.newCachedThreadPool();
     // Les écritures restent dans l'ordre : un seul thread.
     private final ExecutorService writer = Executors.newSingleThreadExecutor();
+    private final ExecutorService disk = Executors.newSingleThreadExecutor();
+    // Écran détruit : plus rien ne s'ouvre. Une connexion en attente aboutissait après coup, restait ouverte sans personne
+    // pour la lire (l'ampli n'en accepte souvent qu'une), et arrêtait l'appli par une erreur non rattrapée.
+    private volatile boolean destroyed = false;
+
+    /** Lance une tâche ; écran déjà fermé : l'appel est refusé au lieu d'arrêter l'appli. */
+    private void run(ExecutorService on, PluginCall call, Runnable task) {
+        try {
+            on.execute(task);
+        } catch (RejectedExecutionException e) {
+            call.reject("closed");
+        }
+    }
 
     private ConnectivityManager cm;
     // Réseaux Wi-Fi présents, et celui auquel le processus est lié (null : réseau par défaut du téléphone)
@@ -122,6 +140,7 @@ public class PioneerNetPlugin extends Plugin {
      */
     @Override
     protected void handleOnDestroy() {
+        destroyed = true;
         // Oubliées avant d'être fermées : la boucle de lecture ne signale alors rien à un écran disparu
         Socket[] open = sockets.values().toArray(new Socket[0]);
         sockets.clear();
@@ -130,6 +149,7 @@ public class PioneerNetPlugin extends Plugin {
         wifiWatch = null;
         pool.shutdownNow();
         writer.shutdownNow();
+        disk.shutdown();   // les réglages déjà confiés sont écrits quand même
         super.handleOnDestroy();
     }
 
@@ -144,18 +164,20 @@ public class PioneerNetPlugin extends Plugin {
         super.requestPermissions(call);
     }
 
-    /** Lecture de l'ampli gardée : écrite tout de suite (commit), contrairement au stockage de la WebView. */
+    /** Lecture de l'ampli (« cache ») et réglages (« settings ») : écrits tout de suite (commit), contrairement au stockage de la WebView, dans l'ordre et sans retenir les commandes. */
     @PluginMethod
     public void saveCache(PluginCall call) {
-        String value = call.getString("value");
-        getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).edit().putString("cache", value).commit();
-        call.resolve();
+        final String key = call.getString("key", "cache"), value = call.getString("value");
+        run(disk, call, () -> {
+            getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).edit().putString(key, value).commit();
+            call.resolve();
+        });
     }
 
     @PluginMethod
     public void loadCache(PluginCall call) {
         JSObject ret = new JSObject();
-        ret.put("value", getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).getString("cache", null));
+        ret.put("value", getContext().getSharedPreferences("avrpi", Context.MODE_PRIVATE).getString(call.getString("key", "cache"), null));
         call.resolve(ret);
     }
 
@@ -236,7 +258,7 @@ public class PioneerNetPlugin extends Plugin {
             call.reject("Adresse invalide");
             return;
         }
-        pool.execute(() -> {
+        run(pool, call, () -> {
             Socket s = new Socket();
             try {
                 s.connect(new InetSocketAddress(host, port), timeout);
@@ -249,6 +271,11 @@ public class PioneerNetPlugin extends Plugin {
             }
             final int id = ids.getAndIncrement();
             sockets.put(id, s);
+            if (destroyed) {   // vérifié après l'ajout : fermée ici ou par handleOnDestroy, jamais oubliée
+                sockets.remove(id);
+                try { s.close(); } catch (Exception ignored) { }
+                return;
+            }
             JSObject r = new JSObject();
             r.put("id", id);
             call.resolve(r);
@@ -256,31 +283,30 @@ public class PioneerNetPlugin extends Plugin {
         });
     }
 
+    /** Lecture jusqu'à la fermeture, sur le thread qui a ouvert la connexion. */
     private void readLoop(int id, Socket s) {
-        pool.execute(() -> {
-            String error = null;
-            try {
-                InputStream in = s.getInputStream();
-                byte[] buf = new byte[2048];
-                int n;
-                while ((n = in.read(buf)) >= 0) {
-                    JSObject o = new JSObject();
-                    o.put("id", id);
-                    o.put("data", new String(buf, 0, n, StandardCharsets.ISO_8859_1));
-                    notifyListeners("tcpData", o);
-                }
-            } catch (Exception e) {
-                error = e.getMessage();
-            }
-            // Fermé côté ampli ou erreur réseau (pas de notification si JS a déjà fermé le socket)
-            if (sockets.remove(id) != null) {
-                try { s.close(); } catch (Exception ignored) { }
+        String error = null;
+        try {
+            InputStream in = s.getInputStream();
+            byte[] buf = new byte[2048];
+            int n;
+            while ((n = in.read(buf)) >= 0) {
                 JSObject o = new JSObject();
                 o.put("id", id);
-                if (error != null) o.put("error", error);
-                notifyListeners("tcpClose", o);
+                o.put("data", new String(buf, 0, n, StandardCharsets.ISO_8859_1));
+                notifyListeners("tcpData", o);
             }
-        });
+        } catch (Exception e) {
+            error = e.getMessage();
+        }
+        // Fermé côté ampli ou erreur réseau (pas de notification si JS a déjà fermé le socket)
+        if (sockets.remove(id) != null) {
+            try { s.close(); } catch (Exception ignored) { }
+            JSObject o = new JSObject();
+            o.put("id", id);
+            if (error != null) o.put("error", error);
+            notifyListeners("tcpClose", o);
+        }
     }
 
     @PluginMethod
@@ -291,7 +317,7 @@ public class PioneerNetPlugin extends Plugin {
             call.reject("Socket fermé");
             return;
         }
-        writer.execute(() -> {
+        run(writer, call, () -> {
             try {
                 s.getOutputStream().write(data.getBytes(StandardCharsets.ISO_8859_1));
                 s.getOutputStream().flush();
@@ -354,18 +380,20 @@ public class PioneerNetPlugin extends Plugin {
     @PluginMethod
     public void ssdp(PluginCall call) {
         final int timeout = call.getInt("timeout", 3000);
-        pool.execute(() -> {
+        run(pool, call, () -> {
             WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             WifiManager.MulticastLock lock = null;
-            Set<String> seen = new HashSet<>();
+            // Pages de description lues en parallèle : un appareil muet ne fait plus manquer les réponses suivantes
+            Map<String, Future<String>> pages = new LinkedHashMap<>();
             JSArray out = new JSArray();
+            DatagramSocket sock = null;
             try {
                 if (wifi != null) {
                     lock = wifi.createMulticastLock("pioneer-ssdp");
                     lock.setReferenceCounted(false);
                     lock.acquire();
                 }
-                DatagramSocket sock = new DatagramSocket();
+                sock = new DatagramSocket();
                 sock.setSoTimeout(300);
                 byte[] msg = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: upnp:rootdevice\r\n\r\n")
                     .getBytes(StandardCharsets.US_ASCII);
@@ -388,19 +416,28 @@ public class PioneerNetPlugin extends Plugin {
                     String host = p.getAddress().getHostAddress();
                     String text = new String(p.getData(), 0, p.getLength(), StandardCharsets.ISO_8859_1);
                     java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?im)^location:\\s*(.+)$").matcher(text);
-                    if (!m.find() || !seen.add(host)) continue;
-                    String xml = fetch(m.group(1).trim());
-                    if (xml.isEmpty()) continue;
-                    JSObject o = new JSObject();
-                    o.put("host", host);
-                    o.put("xml", xml);
-                    out.put(o);
+                    if (!m.find() || pages.containsKey(host)) continue;
+                    final String location = m.group(1).trim();
+                    pages.put(host, pool.submit(() -> fetch(location)));
                 }
-                sock.close();
             } catch (Exception ignored) {
                 /* multicast indisponible : le balayage TCP prendra le relais */
             } finally {
+                if (sock != null) sock.close();
                 if (lock != null && lock.isHeld()) lock.release();
+            }
+            // Attente commune à toutes les pages encore en route, bornée
+            long limit = System.currentTimeMillis() + FETCH_MS;
+            for (Map.Entry<String, Future<String>> e : pages.entrySet()) {
+                String xml = "";
+                try {
+                    xml = e.getValue().get(Math.max(1, limit - System.currentTimeMillis()), TimeUnit.MILLISECONDS);
+                } catch (Exception ignored) { /* trop lente ou illisible */ }
+                if (xml.isEmpty()) continue;
+                JSObject o = new JSObject();
+                o.put("host", e.getKey());
+                o.put("xml", xml);
+                out.put(o);
             }
             JSObject r = new JSObject();
             r.put("responses", out);
@@ -430,7 +467,7 @@ public class PioneerNetPlugin extends Plugin {
     @PluginMethod
     public void ecn(PluginCall call) {
         final int timeout = Math.max(500, Math.min(call.getInt("timeout", 3000), 10000));
-        pool.execute(() -> {
+        run(pool, call, () -> {
             WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             WifiManager.MulticastLock lock = null;
             Set<String> seen = new HashSet<>();
@@ -498,20 +535,30 @@ public class PioneerNetPlugin extends Plugin {
         });
     }
 
+    /** Durée totale d'une page de description : le délai de lecture seul laissait un appareil qui répond octet par octet bloquer la recherche. */
+    private static final long FETCH_MS = 4000;
+
     private String fetch(String url) {
+        long limit = System.currentTimeMillis() + FETCH_MS;
+        HttpURLConnection c = null;
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(2000);
             c.setReadTimeout(2000);
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             try (InputStream in = c.getInputStream()) {
                 byte[] buf = new byte[2048];
                 int n;
-                while ((n = in.read(buf)) >= 0 && b.size() < 100000) b.write(buf, 0, n);
+                while ((n = in.read(buf)) >= 0 && b.size() < 100000) {
+                    if (System.currentTimeMillis() > limit) return "";
+                    b.write(buf, 0, n);
+                }
             }
             return b.toString("UTF-8");
         } catch (Exception e) {
             return "";
+        } finally {
+            if (c != null) c.disconnect();
         }
     }
 }

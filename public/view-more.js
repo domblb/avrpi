@@ -285,7 +285,7 @@ async function restoreBackup(text) {
     if (c.zoneScale) next.zoneScale = c.zoneScale;
     if (Object.keys(next).length) await App.api('/api/config', next);
   } catch { return false; }
-  for (const k of LOCAL_KEYS) if (b.local && b.local[k] !== undefined && k !== 'lang') store.set(k, b.local[k]);
+  for (const k of LOCAL_KEYS) if (b.local && b.local[k] !== undefined && k !== 'lang' && goodLocal(k, b.local[k])) store.set(k, b.local[k]);
   App.learned = store.get('learnedModes', {}) || {};
   applyTheme(); window.syncThemeIcon?.(); window.syncVolumeKeys?.();
   if (b.local?.lang && I18N.LANGS[b.local.lang]) I18N.set(b.local.lang);

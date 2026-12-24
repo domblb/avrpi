@@ -8,6 +8,8 @@ const { createEngine } = require('../../lib/engine');
 const { createProbes, deviceFromXml, rankPrefixes, discoverWith, parseEcn, eiscpPortsFor, CONTROL_PORTS, EISCP_PORT } = require('../../lib/discovery-core');
 const { createSocketFactory, startDemo } = require('./socket');
 const { createBackground } = require('./background');
+const { createJsonCache } = require('./json-cache');
+const { createSettingsCopy } = require('./settings-copy');
 const { APP_INFO } = require('../../public/version');
 
 const plugin = Capacitor.isNativePlatform() ? registerPlugin('PioneerNet') : null;
@@ -21,14 +23,18 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 // était perdue et tout était relu. Elle est donc copiée aussi dans le stockage natif, écrit sur-le-champ : à chaque
 // nouvelle lecture (at) et à chaque mise à jour de la lecture gardée (rev, réglage changé depuis).
 let cacheTag = '';
+const config = createJsonCache(localStorage, 'pioneer.config', () => ({}));
+const loadPresets = () => { const l = read('pioneer.presets', []); return Array.isArray(l) ? l : []; };
+const copy = createSettingsCopy({ storage: localStorage, save: (value) => { plugin?.saveCache?.({ key: 'settings', value }).catch(() => {}); } });
 const store = {
-  getConfig: () => read('pioneer.config', {}),
+  getConfig: config.get,
   saveConfig: (c) => {
-    write('pioneer.config', c);
+    config.set(c);
+    copy.changed(c, loadPresets());
     const tag = c?.cache?.at ? `${c.cache.at}.${c.cache.rev || 0}` : '';
     if (tag && tag !== cacheTag) { cacheTag = tag; plugin?.saveCache?.({ value: JSON.stringify(c.cache) }).catch(() => {}); }
   },
-  loadPresets: () => { const l = read('pioneer.presets', []); return Array.isArray(l) ? l : []; }, savePresets: (l) => write('pioneer.presets', l),
+  loadPresets, savePresets: (l) => { write('pioneer.presets', l); copy.changed(config.get(), l); },
 };
 
 /* --- découverte : SSDP natif (multicast) et ECN eISCP natif (diffusion UDP), puis balayage TCP du sous-réseau --- */
@@ -49,7 +55,7 @@ const avr = new Avr({ createSocket });
 // (l'ampli mémorisé passait pour injoignable). Refusée ou indisponible : on essaie quand même, l'échec est alors expliqué.
 let permission = null;
 const localNetwork = () => (permission ||= plugin ? plugin.requestPermissions().catch(() => null) : Promise.resolve(null));
-async function discoverFn({ onProgress = () => {} } = {}) {
+async function discoverFn({ onProgress = () => {}, avoid } = {}) {
   if (!plugin) return { found: [] };
   await localNetwork();
   return discoverWith({
@@ -58,7 +64,7 @@ async function discoverFn({ onProgress = () => {} } = {}) {
     networks: async () => rankPrefixes((await plugin.localAddresses()).addresses.map((a) => a.split('.').slice(0, 3).join('.'))),
     scan: (o) => probes.scan(o),
     scanOpts: { concurrency: 48, timeout: 800, retryTimeout: 2000 },
-    onProgress,
+    onProgress, avoid,
   });
 }
 
@@ -111,13 +117,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { eng
 
 /* --- reconnexion automatique à l'ampli mémorisé --- */
 window.addEventListener('DOMContentLoaded', async () => {
+  // Réglages d'abord (limite de volume, Solo, adresse, presets) : la lecture gardée se compare à l'adresse retenue
+  const kept = await plugin?.loadCache?.({ key: 'settings' }).catch(() => null);
+  const back = copy.restore(kept?.value, store.getConfig(), loadPresets());
+  if (back) {
+    config.set(back.config); write('pioneer.presets', back.presets);
+    engine.settingsRestored();
+  }
   // Copie native plus récente que celle de la WebView (appli fermée avant l'écriture sur disque) : c'est elle qui vaut
   const saved = await plugin?.loadCache?.().catch(() => null);
   let k = null;
   try { k = saved?.value ? JSON.parse(saved.value) : null; } catch { k = null; }
   const c0 = store.getConfig();
   const newer = (a, b) => (a.at || 0) > (b?.at || 0) || ((a.at || 0) === (b?.at || 0) && (a.rev || 0) > (b?.rev || 0));
-  if (k?.host && k.host === c0.host && newer(k, c0.cache)) write('pioneer.config', { ...c0, cache: k });
+  if (k?.host && k.host === c0.host && newer(k, c0.cache)) config.set({ ...c0, cache: k });
   await localNetwork();
   const c = store.getConfig();
   if (c.host && c.port && avr.status === 'disconnected' && !avr.host) avr.connect(c.host, c.port, c.proto);

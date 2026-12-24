@@ -1,6 +1,6 @@
 'use strict';
 // Découverte guidée : chaque essai remet l'ampli dans son état de départ, et le volume ne dépasse jamais le niveau de départ.
-const test = require('node:test');
+const test = require('./_together');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { Avr } = require('../lib/avr');
@@ -60,6 +60,7 @@ test('ampli complet : tous les essais, confirmés par l\'ampli, et tout est remi
     assert.equal(r.restored, true, `${st.id} : état de départ retrouvé`);
     await synced(avr);
   }
+  await until(() => avr.state.volume !== null, 8000);   // oublié à l'allumage, puis relu
   assert.deepEqual(snapshot(avr.state), before);
   assert.ok(Math.max(...volumes) <= startVolume, 'le volume n\'a jamais dépassé le niveau de départ');
   assert.ok(!written.some((c) => /VL$/.test(c)), 'aucune consigne de volume absolu');
@@ -79,6 +80,7 @@ test('ampli à commandes réduites : mêmes essais, sans confirmation pour les m
   assert.deepEqual(Object.fromEntries(Object.entries(got).map(([k, r]) => [k, r.echo])),
     { mute: true, volume: true, input: true, modes: null, radio: null, zone2: true, power: true });
   assert.equal(got.modes.restored, null, 'touche de mode cyclique : pas de retour possible');
+  await until(() => avr.state.volume !== null, 8000);   // oublié à l'allumage, puis relu
   assert.deepEqual(snapshot(avr.state), before);
   assert.equal(dev.state.volume, 91, 'trois pas de 1 dB vers le bas, trois vers le haut');
   assert.ok(Math.max(...volumes) <= 91);
@@ -104,7 +106,7 @@ test('plan : seulement les essais qui ont un sens pour l\'ampli', async () => {
   assert.ok(!Guided.plan(io).some((s) => s.id === 'zone2'), 'VSX-827 simulé : pas de zone 2');
   avr.disconnect();
   // Entrée en cours inconnue : pas d'essai qui obligerait à y revenir ; ampli en veille : pas d'essai d'extinction
-  const blind = { state: () => ({ limited: true, input: null, power: false, z2: {} }), inputs: () => ['01', '02'], inputName: (id) => id };
+  const blind = { state: () => ({ limited: true, input: null, mute: false, power: false, z2: {} }), inputs: () => ['01', '02'], inputName: (id) => id };
   assert.deepEqual(Guided.plan(blind).map((s) => s.id), ['mute', 'volume', 'modes']);
   // AirPlay et DMR ne se sélectionnent pas : jamais choisis comme entrée d'essai
   const net = { state: () => ({ input: '01', z2: {} }), inputs: () => ['01', '46', '47', '38'], inputName: (id) => id };

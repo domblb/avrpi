@@ -41,8 +41,9 @@ function startFake({ tcpPort = 8102, httpPort = 49152, ssdpPort = 1900, ssdp = t
   const ready = new Promise((resolve) => {
     let n = ssdp ? 3 : 2;
     const one = () => { if (--n === 0) resolve(); };
-    tcp.listen(tcpPort, one);
-    web.listen(httpPort, one);
+    // Visible de ce PC seulement
+    tcp.listen(tcpPort, '127.0.0.1', one);
+    web.listen(httpPort, '127.0.0.1', one);
     if (ssdp) {
       udp = dgram.createSocket({ type: 'udp4', reuseAddr: true });
       udp.on('error', (e) => log('ssdp:', e.message));
@@ -61,7 +62,7 @@ function startFake({ tcpPort = 8102, httpPort = 49152, ssdpPort = 1900, ssdp = t
 
   return {
     ready, state: s, model, eiscp: !!dev.eiscp,
-    tcpPort: () => tcp.address().port, httpPort: () => web.address().port,
+    address: () => tcp.address().address, tcpPort: () => tcp.address().port, httpPort: () => web.address().port,
     ssdpPort: () => (udp ? udp.address().port : null),
     close: () => new Promise((r) => {
       try { udp && udp.close(); } catch { /* déjà fermé */ }

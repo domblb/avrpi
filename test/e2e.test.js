@@ -88,19 +88,16 @@ test('AVR : reconnexion après coupure', async () => {
 test('API HTTP : connexion, commande nommée, envoi brut, validation', async () => {
   const fake = startFake({ tcpPort: 0, httpPort: 0, ssdp: false });
   await fake.ready;
-  const { server, avr } = createServer({ discoverFn: async () => [{ host: '127.0.0.1', port: fake.tcpPort(), source: 'test' }], identifyFn: async (host) => ({ host, port: fake.tcpPort() }) });
+  // Réglages dans un dossier à part : le vrai config.json n'est jamais touché
+  const fs = require('node:fs'), dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'avrpi-e2e-'));
+  const { server, avr } = createServer({ configFile: `${dir}/config.json`, presetsFile: `${dir}/presets.json`, discoverFn: async () => [{ host: '127.0.0.1', port: fake.tcpPort(), source: 'test' }], identifyFn: async (host) => ({ host, port: fake.tcpPort() }) });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = (p, b) => fetch(base + p, { method: 'POST', body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, body: await r.json() }));
   try {
     const d = await post('/api/discover', {});
     assert.equal(d.body.found.length, 1);
-    // pas de persistance du config pendant le test
-    const cfg = require('node:fs'); const path = require('node:path');
-    const cfgPath = path.join(__dirname, '..', 'config.json');
-    const before = cfg.existsSync(cfgPath) ? cfg.readFileSync(cfgPath) : null;
     assert.equal((await post('/api/connect', { host: '127.0.0.1' })).status, 200);
-    if (before) cfg.writeFileSync(cfgPath, before); else cfg.rmSync(cfgPath, { force: true });
     await until(() => avr.status === 'connected' && avr.state.treble !== null);
 
     assert.equal((await post('/api/cmd', { name: 'volumeSet', arg: 60 })).status, 200);
@@ -115,5 +112,5 @@ test('API HTTP : connexion, commande nommée, envoi brut, validation', async () 
     const page = await fetch(base + '/');
     assert.equal(page.status, 200);
     assert.equal((await fetch(base + '/../server.js')).status, 404);
-  } finally { avr.disconnect(); server.close(); await fake.close(); }
+  } finally { avr.disconnect(); server.close(); await fake.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });

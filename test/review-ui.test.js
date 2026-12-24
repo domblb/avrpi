@@ -117,11 +117,12 @@ test('voix et basses : relatifs au réglage d\'origine, que « Réglage d\'origi
 test('voix et basses : un calibrage refait ailleurs devient le réglage d\'origine', async () => {
   // Une fois la carte utilisée, un calibrage MCACC ou un réglage à la main : sans cela, le geste suivant et « Réglage
   // d'origine » réécrivaient les anciens niveaux.
-  const { App, card, slider, move, tap, written } = emphasis();
+  const { L, App, card, slider, move, tap, written } = emphasis();
   await move('Voix', 6); assert.deepEqual(written(), [36, 44]);
   App.state = { ...App.state, levels: [50, 46, 50, 50, 50, 52] };   // calibrage refait : centre −2 dB, caisson +1 dB
-  App.lastWrite = 0;   // bien après la dernière écriture de la carte (pas l'écho de ses propres niveaux)
-  card.update(App.state);
+  // Bien après la dernière écriture de la carte (pas l'écho de ses propres niveaux)
+  const now = Date.now; L.ctx.Date = class extends Date { static now() { return now() + 60000; } };
+  card.update(App.state); L.ctx.Date = Date;
   assert.equal(+slider('Voix').value, 0, 'curseurs revenus à 0 sur le nouveau réglage');
   await move('Basses', 6); assert.deepEqual(written(), [46, 58], 'caisson +3 dB depuis le nouveau calibrage');
   await tap("Réglage d'origine"); assert.deepEqual(written(), [46, 52], 'retour au nouveau calibrage, pas à l\'ancien');

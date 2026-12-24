@@ -85,7 +85,7 @@ async function uploadReport(report) {
 const outbox = Diag.createOutbox({ store, send: uploadReport, onSent: () => store.set('lastReport', Date.now()) });
 setTimeout(() => outbox.flush(), 20000);
 setInterval(() => outbox.flush(), 3600e3);
-window.addEventListener('online', () => outbox.flush());
+window.addEventListener('online', () => outbox.flush({ force: true }));
 
 // Diagnostic complet : relecture de tout l'état ; terminé quand la file d'interrogation est vide depuis un moment.
 async function runProbe(onProgress) {

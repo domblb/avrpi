@@ -92,8 +92,10 @@ function guidedDialog() {
   }
 
   // Essai fait sans connexion, ou resté sans aucune réponse : rien à juger, il se refait quand l'ampli est revenu
-  function offline(i, where, next, text) {
+  // Liaison tombée avant la remise en place : l'ampli est peut-être resté sur l'entrée ou le mode de l'essai, il faut le dire
+  function offline(i, where, next, text, r = {}) {
     screen(where, h('p', { class: 'muted msg err', text }),
+      r.restored === false ? h('p', { class: 'muted msg err', text: "L'état de départ n'a pas été retrouvé : vérifie l'ampli avant de continuer." }) : null,
       actions(closeBtn(), btn('Passer', () => next('skipped')), btn('Réessayer', () => stepScreen(i), 'primary')));
   }
 
@@ -101,7 +103,7 @@ function guidedDialog() {
     const st = steps[i];
     if (r.muted) return offline(i, where, next, "L'ampli est en sourdine. Remets le son, puis réessaie.");
     if (r.offline || Guided.silent(st.id, r)) return offline(i, where, next, r.offline ? "Pas de connexion avec l'ampli pour l'instant. Attends qu'elle revienne, puis réessaie."
-      : "L'ampli n'a rien répondu pendant cet essai : la connexion est peut-être coupée. Vérifie qu'il est allumé, puis réessaie.");
+      : "L'ampli n'a rien répondu pendant cet essai : la connexion est peut-être coupée. Vérifie qu'il est allumé, puis réessaie.", r);
     const echo = r.echo === true ? "L'ampli a confirmé le changement." : r.echo === false ? "L'ampli n'a rien confirmé." : 'Cet ampli ne confirme pas cette commande : seul ton avis compte.';
     const warn = r.lost ? "L'ampli ne répond plus : rallume-le à la main. Sa veille réseau est sans doute désactivée."
       : r.restored === false ? (st.id === 'volume' ? 'Le volume est resté plus bas qu\'au départ : remonte-le si besoin.' : "L'état de départ n'a pas été retrouvé : vérifie l'ampli avant de continuer.") : '';

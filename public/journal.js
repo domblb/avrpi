@@ -170,9 +170,14 @@ const Diag = (() => {
   // ce que dit l'ampli, dont sa MAC (« SVB… ») et son nom réseau (« SSO… »), et les erreurs de connexion citent les IP.
   // MAC écrite sans séparateur (identifiant d'une annonce ECN eISCP, « 0009B0123456 ») : masquée de même.
   const IP_RE = /\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, MAC_RE = /\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b/gi, HEX_MAC_RE = /\b[0-9a-f]{12}\b/gi;
+  // Nom d'hôte tapé à la place d'une adresse (« ampli.dupont.lan ») : il peut porter un nom de famille. Masqué là où l'appli
+  // l'écrit : titre de l'échec de connexion et erreur de résolution, y compris pour un nom essayé auparavant.
+  const NAMED_RE = /^(?!\d+\.\d+\.\d+\.)\S+(?= ne répond pas comme un récepteur)/, LOOKUP_RE = /((?:ENOTFOUND|EAI_AGAIN) )[^\s)]+/g;
+  // name : nom réseau de l'ampli, ou liste de noms à masquer
   function scrub(text, name) {
     let t = String(text ?? '');
-    if (name && name.length > 2) t = t.split(name).join('(name masked)');
+    for (const n of [].concat(name || [])) if (n && n.length > 2) t = t.split(n).join('(name masked)');
+    t = t.replace(NAMED_RE, '(name masked)').replace(LOOKUP_RE, '$1(name masked)');
     return t.replace(MAC_RE, (m) => maskMac(m)).replace(HEX_MAC_RE, (m) => maskMac(m)).replace(IP_RE, (m, net) => `${net}.x`);
   }
   function scrubLine(text, name) {
@@ -352,7 +357,7 @@ const Diag = (() => {
 
   // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
   function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, discovery = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
-    const s = state || {}, named = Object.keys(s.names || {}), name = s.friendlyName || '';
+    const s = state || {}, named = Object.keys(s.names || {}), name = [s.friendlyName || '', host && maskHost(host) === 'nom d\'hôte masqué' && /[^\d.:]/.test(host) ? String(host) : ''];
     // Masquée une fois pour toutes : le résumé se calcule sur ces lignes, pas sur la trace brute. Une réponse « SVB… » ou
     // « SSO… » en retard y était recopiée telle quelle sous la commande suivante, MAC entière et nom réseau compris.
     const lines = trace.map((l) => ({ ...l, text: scrubLine(l.text, name) }));
@@ -583,12 +588,14 @@ const Diag = (() => {
   const HOUR = 3600e3, OUTBOX_MAX = 5, OUTBOX_DAYS = 14;
   // Requêtes au site du projet (comptage, rapports). Robot de Google (Firebase Test Lab, à chaque envoi sur Google Play) :
   // rien ne part ; l'erreur « HTTP 400 » fait oublier un rapport au lieu de le garder en attente.
-  function createSiteFetch({ fetch, testLab }) {
+  // Site muet : la requête est abandonnée au bout de 30 s, sinon elle bloquait la file et les boutons du rapport.
+  function createSiteFetch({ fetch, testLab, timeout = 30000 }) {
     let robot = null;
     return async (url, opts) => {
       robot = robot || Promise.resolve().then(() => !!testLab && testLab()).catch(() => false);
       if (await robot === true) throw new Error('HTTP 400 (Test Lab)');
-      return fetch(url, opts);
+      const stop = new AbortController(), t = setTimeout(() => stop.abort(), timeout);
+      try { return await fetch(url, { ...opts, signal: stop.signal }); } finally { clearTimeout(t); }
     };
   }
   function createOutbox({ store, send, now = Date.now, onSent = () => {}, key = 'outbox' }) {
@@ -603,7 +610,8 @@ const Diag = (() => {
         return { queued: true };
       }
     }
-    async function flush() {
+    // force : le réseau vient de revenir, l'heure prévue pour le prochain essai n'a plus de sens
+    async function flush({ force = false } = {}) {
       if (busy) return 0;
       busy = true;
       let sent = 0;
@@ -611,7 +619,7 @@ const Diag = (() => {
         for (const item of read()) {
           const t = now();
           if (t - item.at > OUTBOX_DAYS * 86400e3) { write(read().filter((x) => x.at !== item.at)); continue; }
-          if (item.next > t) continue;
+          if (item.next > t && !force) continue;
           try {
             const id = await send(item.report);
             write(read().filter((x) => x.at !== item.at)); sent++;
@@ -645,7 +653,7 @@ const Diag = (() => {
           let res = null;
           try { res = await probe(part); } catch { res = null; }
           await settle();
-          if (!res || res.complete === false || ready() !== r.model) return false;
+          if (!res || res.complete === false || ready() !== r.model) { if (stopReq) { r.stopped = true; write(r); } return false; }
           let failed = [];
           try { failed = failedOf(part, t0); } catch { failed = []; }
           r.asked.push(...part); r.failed.push(...failed); r.queue = r.queue.slice(part.length); write(r); onChange();

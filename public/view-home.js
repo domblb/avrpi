@@ -77,6 +77,7 @@ function VolumeDial(onChange) {
   // de 60 dB), et un saut d'un coup non plus (doigt passé d'un côté à l'autre entre deux événements). Ces mouvements ne
   // comptent pas : le bouton reste où il est et reprend la rotation du doigt une fois celui-ci revenu vers la graduation.
   const NEAR = 40, JUMP = 60;       // rayon sans effet (la graduation est à 78), écart maximal d'un seul événement en degrés
+  let moved = false, grabbed = 0;   // moved : le doigt a vraiment changé la valeur depuis la prise (grabbed)
   let turn = 0, lastA = 0, lastFar = true, owner;   // owner : le doigt qui tient le bouton ; un autre, posé ailleurs, ne compte pas
   const pointerAt = (e) => {
     const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 200 - C, y = ((e.clientY - r.top) / r.height) * 200 - C;
@@ -98,17 +99,21 @@ function VolumeDial(onChange) {
   grabOnly(svg, onKnob);
   svg.addEventListener('pointerdown', (e) => {
     if (!onKnob(e)) return;
-    dragging = true; owner = e.pointerId; lastA = pointerAt(e).a; lastFar = true; turn = (value / MAXf()) * SWEEP;
+    dragging = true; moved = false; grabbed = value; owner = e.pointerId; lastA = pointerAt(e).a; lastFar = true; turn = (value / MAXf()) * SWEEP;
     svg.setPointerCapture(e.pointerId); e.preventDefault();
   });
   // Seul le doigt qui tient le bouton le lâche : un autre, posé puis levé ailleurs, mettait fin au réglage. Relâchement
   // jamais reçu (capture perdue, souris relâchée hors de la fenêtre) : la capture perdue ou une souris qui repasse sans
   // bouton enfoncé y mettent fin, sinon le simple survol du cadran continuait de régler le volume.
-  const end = (e) => { if (!dragging || e.pointerId !== owner) return; dragging = false; if (known) onChange(value); };
+  const end = (e) => { if (!dragging || e.pointerId !== owner) return; dragging = false; if (known && moved) onChange(value); };
   svg.addEventListener('pointermove', (e) => {
     if (!dragging || e.pointerId !== owner) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) { end(e); return; }   // souris seulement : un doigt posé n'a pas à dire « bouton enfoncé »
-    value = fromEvent(e); draw(); send(value, epoch);
+    // Doigt posé qui tremble : rien n'est envoyé. L'ancienne valeur repartait, et remontait le son si quelqu'un l'avait
+    // baissé entre-temps avec la télécommande.
+    const v = fromEvent(e);
+    if (!moved && v === grabbed) return;
+    moved = true; value = v; draw(); send(value, epoch);
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(ev, end);
   // Molette : seulement si la souris s'est posée sur le bouton ; une page qu'on fait défiler en passant dessus
@@ -139,7 +144,11 @@ function VolumeDial(onChange) {
       max = cp; muted = m; known = v != null;
       // Volume redevenu inconnu (reconnexion) pendant qu'on tient le bouton : on lâche, rien n'est envoyé
       if (!known) { dragging = false; epoch++; }
-      if (!dragging && known) value = v;
+      if (known && !(dragging && moved)) {
+        // Volume changé ailleurs pendant que le doigt est posé : le geste partira de cette nouvelle valeur
+        if (dragging && v !== value) { grabbed = v; turn = (v / MAXf()) * SWEEP; }
+        value = v;
+      }
       draw();
     },
     get dragging() { return dragging; },

@@ -3,8 +3,19 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// Préférences qu'une sauvegarde peut rapporter : une valeur du mauvais type (fichier abîmé ou modifié à la main) est
+// ignorée. Elle rendait un écran inutilisable, et restait enregistrée.
+const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const LOCAL_TYPES = {
+  hiddenInputs: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
+  layout: (v) => isMap(v) && Object.values(v).every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)),
+  avail: (v) => isMap(v) && Object.values(v).every((l) => Array.isArray(l) && l.every((x) => typeof x === 'string')),
+  learnedModes: (v) => isMap(v) && Object.values(v).every((x) => typeof x === 'string'),
+  theme: (v) => typeof v === 'string', radioClass: (v) => /^[A-G]$/.test(v), volumeKeys: (v) => typeof v === 'boolean', volumeKeysZone: (v) => typeof v === 'string',
+};
+function goodLocal(k, v) { return v === null || !LOCAL_TYPES[k] || LOCAL_TYPES[k](v); }
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('pr:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('pr:' + k)); return v == null || !goodLocal(k, v) ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('pr:' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
 // Tout premier lancement après l'installation : rien d'enregistré par l'appli, toutes versions confondues. Relevé avant que
@@ -414,15 +425,18 @@ function connectSSE() {
     }
     const what = Diag.rejectedWhat(r, App.meta);
     if (!what.skip) App.problem(Diag.rejectedEntry(r, what.label));
+    App.render();   // le choix refusé ne reste pas affiché dans sa liste
   });
   es.onerror = () => { App.status = 'disconnected'; App.emit('status', { status: 'disconnected', error: 'serveur local injoignable' }); App.render(); };
 }
 
+// Envoi retenu puis ampli changé (autre adresse, démo) : abandonné, il réglait le nouvel ampli avec la valeur de l'ancien
 function throttle(fn, ms) {
-  let last = 0, timer = null, pending;
+  let last = 0, timer = null, pending, from;
+  const link = () => `${App.host}|${!!App.demo}|${App.demoProfile}`;
   return (...args) => {
-    pending = args;
-    const run = () => { last = Date.now(); timer = null; fn(...pending); };
+    pending = args; from = link();
+    const run = () => { timer = null; if (link() !== from) return; last = Date.now(); fn(...pending); };
     const wait = ms - (Date.now() - last);
     if (wait <= 0) run(); else if (!timer) timer = setTimeout(run, wait);
   };
@@ -657,10 +671,12 @@ App.echoWait = function echoWait() { return Math.max(1800, 3 * (this.meta.comman
 App.set = function set(code, value, confirm) {
   this.markWrite();
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
+  // Ampli changé avant le jugement (autre adresse, démo) : la valeur lue est celle d'un autre, on ne juge ni n'annule rien
+  const link = () => `${this.host}|${!!this.demo}|${this.state?.model || ''}`, from = link();
   const seq = (this.setSeq = this.setSeq || {}), mine = seq[code] = (seq[code] || 0) + 1;
   if (def && !def.writeOnly && !def.readOnly) {
     setTimeout(() => {
-      if (seq[code] !== mine) return;
+      if (seq[code] !== mine || link() !== from) return;
       const now = this.state?.params?.[code];
       if (now !== undefined && now !== +value && !(Date.now() - (this.rejected?.[code] || 0) < 3000)) {
         const o = def.options?.[now];

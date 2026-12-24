@@ -69,21 +69,36 @@
     const DETECT = canDetect();
     App.detectingModes = true;   // les refus de la détection ne sont pas des erreurs
     const d = h('dialog'); document.body.append(d);
-    let abort = false;
+    let abort = false, lost = false, last = orig, tried = orig;
+    const amp = `${App.host}|${App.state.model}`, input = App.state.input;
+    // Liaison coupée, ampli éteint, autre ampli ou autre source : les modes restants ne sont pas « absents »
+    const here = () => App.status === 'connected' && !!App.state && App.state.power !== false && `${App.host}|${App.state.model}` === amp && App.state.input === input;
     const label = h('p', { class: 'muted', text: 'Démarrage…' }), bar = h('div', { class: 'bar' }, h('i'));
     d.append(h('h3', { text: 'Détection des modes' }), label, bar, h('div', { class: 'actions' }, h('button', { class: 'btn', text: 'Arrêter', onclick: () => { abort = true; } })));
     d.addEventListener('cancel', () => { abort = true; }); d.showModal();
-    for (let i = 0; i < DETECT.length && !abort; i++) {
+    for (let i = 0; i < DETECT.length && !abort && !lost; i++) {
       const id = DETECT[i];
       label.textContent = `Mode ${i + 1}/${DETECT.length} : ${App.modeName(id)}`; bar.firstChild.style.width = `${Math.round(((i + 1) / DETECT.length) * 100)}%`;
-      if (App.state.mode !== id) { await App.cmd('modeSet', id); for (let t = 0; t < 14 && App.state.mode !== id; t++) await sleep(100); }
-      if (App.state.mode === id) found.push(id);
+      tried = id;
+      if (App.state.mode !== id) { await App.cmd('modeSet', id); for (let t = 0; t < 14 && here() && App.state.mode !== id; t++) await sleep(100); }
+      if (!here()) lost = true;
+      else if (App.state.mode === id) { found.push(id); last = id; }
     }
-    if (orig) await App.cmd('modeSet', orig);
+    if (orig && !lost) await App.cmd('modeSet', orig);
+    else if (orig) backTo();
     d.close(); d.remove();
     App.detectingModes = false; App.modeRefused = null;
-    if (!abort) { const all = store.get('avail', {}) || {}; all[key] = found; store.set('avail', all); }
-    App.toast(abort ? 'Détection interrompue' : `${found.length} mode(s) disponibles avec cette source`);
+    // Mode de départ remis au retour de la liaison (deux minutes au plus), s'il n'a pas été changé entre-temps
+    async function backTo() {
+      for (let t = 0; t < 240; t++) {
+        await sleep(500);
+        if (!here() || !App.state.mode) continue;
+        if (App.state.mode !== orig && (App.state.mode === last || App.state.mode === tried)) App.cmd('modeSet', orig);
+        return;
+      }
+    }
+    if (!abort && !lost) { const all = store.get('avail', {}) || {}; all[key] = found; store.set('avail', all); }
+    App.toast(abort || lost ? 'Détection interrompue' : `${found.length} mode(s) disponibles avec cette source`);
     modeKey = ''; App.render();
   }
 

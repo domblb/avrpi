@@ -42,11 +42,12 @@ const Guided = (() => {
       id: 'mute', title: 'Sourdine',
       about: "L'appli coupe le son trois secondes, puis le remet.",
       question: () => "Le son s'est-il coupé un instant, ou le témoin MUTE s'est-il allumé ?",
-      available: () => true,
+      // Sourdine pas encore annoncée : pas d'essai, il remettrait le son d'un ampli peut-être coupé
+      available: (s) => typeof s?.mute === 'boolean',
       async run(io) {
         // Ampli déjà en sourdine : rien n'est envoyé ({ muted: true }, l'écran dit de remettre le son). L'essai
         // commençait alors par rétablir le son, au volume en place, pendant trois secondes.
-        if (io.state()?.mute === true) return { muted: true, echo: null, restored: null };
+        if (io.state()?.mute !== false) return { muted: true, echo: null, restored: null };
         await io.cmd('muteOn');
         const changed = await until(io, (s) => s.mute === true, 1500);
         await hold(io);

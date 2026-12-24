@@ -380,6 +380,8 @@ document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || typing || document.querySelector('dialog[open]') || App.status !== 'connected') return;
   // Curseur choisi : ses flèches le règlent, elles ne doivent pas changer aussi le volume
   if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && t.matches?.('input[type=range]')) return;
+  // Touche maintenue : seules les flèches se répètent. P éteignait l'ampli puis le rallumait, M remettait le son.
+  if (e.repeat && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
   if (e.key === 'ArrowUp') { e.preventDefault(); App.cmd('volumeUp'); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); App.cmd('volumeDown'); }
   else if (e.key === 'm' || e.key === 'M') App.cmd(App.state?.mute ? 'muteOff' : 'muteOn');
