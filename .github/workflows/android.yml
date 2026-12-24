@@ -14,8 +14,9 @@ jobs:
     # Signing: secrets PIONEER_KEYSTORE_B64 (base64 of the .jks), PIONEER_STORE_PASSWORD, PIONEER_KEY_PASSWORD.
     # Without them the APK is signed with the debug key: available as an artifact, but never published in a release
     # (it could not update the app already installed).
+    # The key itself is given only to the step that signs; the other steps only know whether there is one.
     env:
-      KS_B64: ${{ secrets.PIONEER_KEYSTORE_B64 }}
+      HAS_KEY: ${{ secrets.PIONEER_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,6 +42,7 @@ jobs:
       - name: APK
         working-directory: mobile/android
         env:
+          KS_B64: ${{ secrets.PIONEER_KEYSTORE_B64 }}
           PIONEER_STORE_PASSWORD: ${{ secrets.PIONEER_STORE_PASSWORD }}
           PIONEER_KEY_PASSWORD: ${{ secrets.PIONEER_KEY_PASSWORD }}
           PIONEER_KEY_ALIAS: pioneer
@@ -62,8 +64,8 @@ jobs:
           path: dist/*.apk
 
       - name: Publish the APK in the release (tag v*)
-        if: startsWith(github.ref, 'refs/tags/v') && env.KS_B64 != ''
-        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v') && env.HAS_KEY == 'true'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65   # v2
         with:
           files: dist/*.apk
           generate_release_notes: true
@@ -72,7 +74,7 @@ jobs:
       # leaves it out and fails if anything still leads to an APK). The bundle stays a workflow artifact: it is uploaded to
       # Play Console by hand and never published in the GitHub release. Built last, so that it can never hold that release back.
       - name: Google Play bundle
-        if: env.KS_B64 != ''
+        if: env.HAS_KEY == 'true'
         working-directory: mobile
         env:
           PIONEER_STORE_PASSWORD: ${{ secrets.PIONEER_STORE_PASSWORD }}
@@ -85,7 +87,7 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/dist/AVRpi-${{ steps.ver.outputs.version }}-play.aab"
 
       - uses: actions/upload-artifact@v4
-        if: env.KS_B64 != ''
+        if: env.HAS_KEY == 'true'
         with:
           name: avrpi-play-bundle
           path: dist/*.aab
