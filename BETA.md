@@ -16,9 +16,21 @@ From then on, updates install by themselves.
 - **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
 - **Better compatibility, and it keeps improving.** Many fixes come from reports sent by owners, on models such as the VSX-923, VSX-1123, VSX-2021, SC-LX59 and SC-LX87. This is ongoing: new reports are reviewed as they arrive, and fixes are added in the next beta updates.
 
-### Latest beta update (23 December 2026)
+### Latest beta update (26 December 2026)
 
 It is available now on Google Play and installs by itself for testers.
+
+- **Back in the app, back in control.** When you return to AVRpi after a break, it tries to reconnect right away instead of waiting for its next attempt.
+- **Incoming signal on recent receivers.** The home screen shows the audio and video signal coming in, when a recent Pioneer, Onkyo or Integra receiver reports it.
+- **Radio within reach.** A *Radio* button appears on the home screen while the tuner is playing.
+- **Safer volume.** Touching the volume knob without moving it sends nothing, and holding the phone's volume keys goes at the same pace as the on-screen buttons.
+- **Settings better protected.** On Android, your volume limit, your presets and the receiver's address now have a second copy on the phone, in case the first one is lost.
+- **Voice and bass, Solo and presets.** The original levels are kept if the connection drops during a change, and a preset saved during a Solo keeps the real levels.
+- **Fewer misleading messages.** *X-Curve* only appears on receivers that have it, a refusal while the app is still reading the receiver is no longer taken for a missing function, and *Detect available* asks you to turn the receiver on first.
+
+These changes were checked on simulated receivers. If something behaves differently on yours, your report tells us.
+
+### Previous update (23 December 2026)
 
 - **Recent receivers are given more time.** A recent Pioneer, Onkyo or Integra receiver that is slow to wake up is now waited for up to 25 seconds, like the older models.
 - **Help even without a connection.** *Send a report* now appears on the connection screen when the receiver can't be reached or found. The report includes the brand and model receivers announce on your network and the ports tested, never their full address or the name you gave them.
