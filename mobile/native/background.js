@@ -18,6 +18,7 @@ function createBackground({ avr, isDemo, delay = 60000 }) {
     visible() {
       clearTimeout(timer); timer = null;
       if (released) { const r = released; released = null; if (avr.reopen && avr.host === r.host) avr.reopen(); else avr.connect(r.host, r.port, r.proto); }
+      if (!isDemo()) avr.wake?.();   // tentative figée ou espacée pendant l'absence : une neuve part tout de suite
     },
   };
 }

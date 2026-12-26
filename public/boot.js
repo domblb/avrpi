@@ -183,7 +183,8 @@ let plainTimer = null, overlayTimer = null;
 // Coupure brève après une connexion réussie (retour dans l'appli, Wi-Fi qui décroche un instant) : l'appli reste
 // visible, grisée et inerte, pendant la reconnexion automatique ; l'écran de connexion ne vient que si elle tarde
 const overlayGate = Diag.createOverlayGate();
-function showOverlay(show) { overlay.hidden = !show; $('#app').classList.toggle('reconnecting', !show && App.status !== 'connected'); }
+let shownAway = false;   // écran de connexion venu pendant que l'appli était cachée
+function showOverlay(show) { shownAway = show && (shownAway || (overlay.hidden && document.hidden)); overlay.hidden = !show; $('#app').classList.toggle('reconnecting', !show && App.status !== 'connected'); }
 App.on('status', (d) => {
   const on = d.status === 'connected';
   clearTimeout(overlayTimer);
@@ -236,6 +237,14 @@ function reconnectNow() {
   // repartait du début
   fetch('/api/reconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
 }
+// Écran de connexion venu pendant l'absence : l'ampli est rejoint en une seconde le plus souvent, « introuvable »
+// s'affichait pour rien au retour. Il revient si la reconnexion tarde.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !shownAway || !wasConnected || App.status === 'connected' || !retrying) return;
+  overlayGate.restart(); showOverlay(false);
+  clearTimeout(overlayTimer);
+  overlayTimer = setTimeout(() => { if (App.status !== 'connected') showOverlay(true); }, 5000);
+});
 document.addEventListener('visibilitychange', reconnectNow);
 window.addEventListener('online', reconnectNow);
 

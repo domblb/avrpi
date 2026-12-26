@@ -64,6 +64,8 @@
   }
 
   async function detectModes() {
+    // Ampli en veille : il ne répond à aucun mode (VSX-922, cinquante essais pour rien)
+    if (App.state?.power === false) { App.toast("L'ampli est en veille. Allume-le pour commencer.", true); return; }
     if (!(await confirmDialog('Détecter les modes disponibles ?', "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection."))) return;
     const orig = App.state.mode, key = sigKey(), found = [];
     const DETECT = canDetect();

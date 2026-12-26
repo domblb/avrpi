@@ -326,10 +326,16 @@ function connectSSE() {
     const r = JSON.parse(e.data);
     // Gardé avec l'état de l'ampli à ce moment, pour le rapport (voir diag.js)
     App.emit('rejected', r);
+    // Lecture de l'ampli en cours : l'erreur peut répondre à une de ses questions, pas à cette commande (VSX-1122 :
+    // « PO » → E04 alors qu'il s'allume ; VSX-80 : « SW_55CLV » → E06 juste avant son écho). Rien n'est masqué ni noté au
+    // journal ; le rapport garde le refus. « Pas maintenant » (E02) a déjà été redemandé : il reste dit.
+    if (!r.sure && App.reading && !App.detectingModes && /^E0[346]$/.test(r.code)) return;
     // Mode d'écoute que ce modèle n'a pas (« 0037SR → E06 », « 0012SR → E03 » sur un SC-LX88) : retenu pour ce modèle, il
     // disparaît de la liste. E03 seulement si le refus répond sûrement à cette commande.
     const mode = /^(\d{4})SR$/.exec(r.cmd)?.[1];
-    const absent = mode && (r.code === 'E06' || (r.code === 'E03' && r.sure)) && App.state?.model;
+    // Ampli en veille : il refuse tout ou presque, son refus ne dit rien de ce que le modèle sait faire.
+    const awake = App.state?.power !== false;
+    const absent = mode && awake && (r.code === 'E06' || (r.code === 'E03' && r.sure)) && App.state?.model;
     if (absent) App.markUnsupported('SR', +mode);
     // « Détecter les disponibles » essaie tous les modes : ses refus sont attendus, ni message ni ligne au journal
     if (mode && App.detectingModes) return;
@@ -343,7 +349,7 @@ function connectSSE() {
     // Entrée nommée par l'ampli mais absente (VSX-1123 : PHONO « 00FN » → E03, CD-R/TAPE « 03FN » → E06) : retenue pour ce
     // modèle, elle disparaît de la liste. Seulement si le refus répond sûrement à cette commande.
     const input = /^(\d{2})FN$/.exec(r.cmd)?.[1];
-    if (input && (r.code === 'E03' || r.code === 'E06') && r.sure && App.state?.model) {
+    if (input && awake && (r.code === 'E03' || r.code === 'E06') && r.sure && App.state?.model) {
       // Service réseau nommé par l'ampli mais refusé (Qobuz « 62FN » → E03 sur VSX-830 et SC-LX59) : il existe, il ne
       // s'ouvre pas d'ici ; le titre ne prétend pas le contraire
       const title = App.meta.mediaSources?.[+input] === 'NW'

@@ -30,7 +30,7 @@ function make(profile, intercept = () => null, delay = () => 5) {
   avr.gapMs = 5;
   return { avr, dev, written, volumes };
 }
-const synced = (avr) => until(() => avr.status === 'connected' && avr.state.model && !avr.lowQueue.length && !avr.timer);
+const synced = (avr, ms) => until(() => avr.status === 'connected' && avr.state.model && !avr.lowQueue.length && !avr.timer, ms);
 
 test('B00 / E02 : la commande est renvoyée, puis acceptée', async () => {
   let busy = 2;
@@ -99,7 +99,7 @@ test('réponse tardive à une question de fond : elle n\'est pas attribuée à l
   avr.connect('x', 23);
   await until(() => avr.state.volume != null && avr.state.input != null);
   user = [CMD.volumeSet(avr.state.volume - 1), `${avr.state.input}FN`];
-  await synced(avr);
+  await synced(avr, 25000);   // lecture ralentie par les réponses tardives : environ 8 s
   assert.equal(n, 8, 'huit commandes envoyées derrière une question à réponse tardive');
   assert.deepEqual(rejected, []);
   assert.equal(avr.isStepOnly(), false);

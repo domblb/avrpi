@@ -110,14 +110,14 @@ test('fiche eISCP : liste de fonctions plafonnée (200), le total annoncé reste
 test('codes reçus que le pont ne traduit pas : comptés, un exemple court, rien des métadonnées ; une ligne au journal la première fois', async () => {
   const k = bridge();
   await k.ready;
-  k.push('DIM01'); k.push('DIM02'); k.push('NATSecret Artist'); k.push('IFVHDMI 1,1920x1080 60Hz,RGB,24bit');
+  k.push('DIM01'); k.push('DIM02'); k.push('NATSecret Artist'); k.push('IFNHDMI 1,1920x1080 60Hz,RGB,24bit');
   k.push('XYZ0123456789ABCDEF0123456789');
   await wait(50);
   const u = k.b.diag.unknown;
   assert.deepEqual(u.DIM, { n: 2, v: '02' });
   assert.deepEqual(u.NAT, { n: 1, v: '' }, 'métadonnée : aucune valeur');
   assert.ok(!JSON.stringify(u).includes('Secret'));
-  assert.ok(u.IFV && u.IFV.v.length <= 24);
+  assert.ok(u.IFN && u.IFN.v.length <= 24);
   assert.ok(!/[0-9A-F]{12}/.test(u.XYZ.v), `pas de longue suite hexadécimale (MAC, texte codé) : ${u.XYZ.v}`);
   assert.deepEqual(k.infos.filter((l) => l.startsWith('eiscpUnknown=DIM')), ['eiscpUnknown=DIM01'], k.infos.join(' | '));
   assert.ok(k.infos.includes('eiscpUnknown=NAT'));

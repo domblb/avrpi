@@ -133,5 +133,5 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (k?.host && k.host === c0.host && newer(k, c0.cache)) config.set({ ...c0, cache: k });
   await localNetwork();
   const c = store.getConfig();
-  if (c.host && c.port && avr.status === 'disconnected' && !avr.host) avr.connect(c.host, c.port, c.proto);
+  if (c.host && c.port && avr.status === 'disconnected' && !avr.host) { avr.connect(c.host, c.port, c.proto); avr.wake(); }
 });

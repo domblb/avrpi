@@ -64,6 +64,14 @@ function CurvesCard() {
   const chips = h('div', { class: 'chips' }, LAYERS.filter((l) => l.id !== 'sum').map((l) =>
     h('button', { class: 'chip', 'data-l': l.id, text: l.label, onclick: () => { active = l.id; paint(); } })));
 
+  // Courbe X : seulement si l'ampli a donné sa valeur. Sur un VSX-LX105 (eISCP), qui n'a pas ce réglage, elle restait
+  // proposée et « 0SST » partait pour rien.
+  function showX() {
+    const has = !!App.meta.params?.SST && state?.params?.SST !== undefined;
+    chips.querySelector('[data-l="x"]').hidden = !has;
+    if (!has && active === 'x') { active = 'eq'; pendingX = null; drag = false; }
+  }
+
   const geo = () => curveGeo(cv.clientWidth, cv.clientHeight);   // la même pour le dessin et pour les appuis
   const toX = (g, f) => g.x0 + lg(f) * (g.x1 - g.x0);
   const toY = (g, db) => g.yc - (db / DB) * ((g.y1 - g.y0) / 2);
@@ -193,5 +201,5 @@ function CurvesCard() {
     h('header', {}, h('h2', { text: 'Courbes 3D' }), h('span', { class: 'badge', text: 'réponse en fréquence' })),
     chips, cv, info,
     h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Chaque couche est un réglage : choisis-en une puis glisse sur le graphe. La courbe blanche est la somme. Approximation visuelle : l’ampli ne mesure pas la réponse réelle de ta salle.' }));
-  return { el, update(s) { state = s; if (!drag && s.eq) vals = [...s.eq]; chips.querySelector('[data-l="x"]').hidden = !App.meta.params?.SST; paint(); } };
+  return { el, update(s) { state = s; if (!drag && s.eq) vals = [...s.eq]; showX(); paint(); } };
 }

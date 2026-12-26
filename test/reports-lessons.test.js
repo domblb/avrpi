@@ -182,7 +182,7 @@ test('diagnostic : un port de contrôle ouvert et totalement muet est distingué
 
 test('récepteur endormi : une seule connexion tenue ouverte, la question reposée jusqu\'à ce qu\'il réponde', async () => {
   fakeNet.written = [];
-  assert.equal(await createProbes(fakeNet({ 23: { slow: 250 } })).wake('10.0.0.9', 23, { patience: 2000, every: 30 }), true);
+  assert.equal(await createProbes(fakeNet({ 23: { slow: 900 } })).wake('10.0.0.9', 23, { patience: 6000, every: 30 }), true);
   assert.ok(fakeNet.written.length > 3, 'question reposée');
   const t0 = Date.now();
   assert.equal(await createProbes(fakeNet({ 23: 'mute' })).wake('10.0.0.9', 23, { patience: 200, every: 30 }), false);

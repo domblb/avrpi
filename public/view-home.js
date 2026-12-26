@@ -205,7 +205,10 @@ function VolumeDial(onChange) {
       mbtn('prev', 'Précédent'), mbtn('rew', 'Retour rapide'), mbtn('play', 'Lecture'), mbtn('pause', 'Pause'),
       mbtn('stop', 'Stop'), mbtn('ff', 'Avance rapide'), mbtn('next', 'Suivant'),
       mbtn('repeat', 'Répétition'), mbtn('shuffle', 'Aléatoire')));
-  const inputCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' })), tiles);
+  // Tuner en écoute : l'écran Radio (stations mémorisées, fréquence) à portée. Un propriétaire de SC-LX88 touchait la
+  // tuile TUNER en boucle, puis demandait à pouvoir rappeler ses stations.
+  const radioBtn = h('button', { class: 'btn small', text: 'Radio', hidden: true, onclick: () => App.show('radio') });
+  const inputCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Entrée' }), radioBtn), tiles);
   // Téléphone : une seule colonne dans l'ordre d'usage (volume, entrée, presets, puis le reste). Les deux colonnes de
   // l'ordinateur s'empilaient : cadran, zones et emphase passaient avant l'entrée, à 1 870 px du haut de l'écran.
   const left = h('div', { class: 'stack' }), right = h('div', { class: 'stack' }), narrow = matchMedia('(max-width:900px)');
@@ -222,7 +225,7 @@ function VolumeDial(onChange) {
   function update(s) {
     // Ampli qui ne transmet pas le texte de son afficheur : on montre au moins l'entrée
     l1.textContent = s.power === false ? 'STANDBY' : s.display || (s.limited && s.input ? App.inputName(s.input) : '—');
-    inEl.textContent = `IN ${App.inputName(s.input)}`; modeEl.textContent = App.modeName(s.mode); sigEl.textContent = signalText(s.audio);
+    inEl.textContent = `IN ${App.inputName(s.input)}`; modeEl.textContent = App.modeName(s.mode); sigEl.textContent = (s.power !== false && [s.signalAudio, s.signalVideo].filter(Boolean).join(' · ')) || signalText(s.audio);
     dialCard.classList.toggle('standby', s.power === false);
     dial.set(s.volume, s.mute, App.meta.maxVolume);
     sleep.update(s);
@@ -236,6 +239,7 @@ function VolumeDial(onChange) {
       for (const id of ids) tiles.append(h('button', { class: 'tile', 'data-id': id, onclick: () => App.cmd('inputSet', id) }, h('span', { html: icon(inputIcon(App.inputName(id))) }), h('span', { text: App.inputName(id) })));
     }
     $$('.tile', tiles).forEach((t) => t.classList.toggle('active', t.dataset.id === s.input));
+    radioBtn.hidden = !(s.power && s.input === '02' && App.views.radio?.available(s));
     mediaCard.hidden = !(s.power && App.meta.mediaSources?.[+s.input]);
     $$('button', mediaCard).forEach((b) => { b.hidden = !!s.limited && !BASIC_MEDIA.includes(b.dataset.a); });
     // Seuls les modes du modèle et compatibles avec le signal (stéréo / multicanal) sont proposés
