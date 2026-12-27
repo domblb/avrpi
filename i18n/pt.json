@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "O volume de «{}» não responde",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "O recetor não reagiu após três tentativas. Envia um relatório para que a app se adapte.",
  "Le mode « {} » n'est pas disponible pour l'instant": "O modo «{}» não está disponível de momento",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "A fonte ou o sinal atual não o aceita. No separador Som, «Detectar os disponíveis» experimenta cada modo e oculta os recusados."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "A fonte ou o sinal atual não o aceita. No separador Som, «Detectar os disponíveis» experimenta cada modo e oculta os recusados.",
+ "Ce nom est introuvable sur le réseau.": "Este nome não foi encontrado na rede.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Introduz antes o endereço IP do recetor, por exemplo 192.168.1.20: aparece no menu de rede.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Endereço IP incompleto: quatro números separados por pontos, por exemplo 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "As caixas B não estão disponíveis",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "Os terminais adicionais do recetor estão configurados para a zona 2. Para usar caixas B, altera «Configuração das caixas acústicas» no menu de configuração.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Verifica se as caixas B estão declaradas no menu de configuração do recetor."
 }

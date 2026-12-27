@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "The “{}” volume is not responding",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "The receiver did not react after three attempts. Send a report so the app can be adapted.",
  "Le mode « {} » n'est pas disponible pour l'instant": "The “{}” mode is not available right now",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "The current source or signal does not accept it. In the Sound tab, “Detect available” tries every mode and hides the refused ones."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "The current source or signal does not accept it. In the Sound tab, “Detect available” tries every mode and hides the refused ones.",
+ "Ce nom est introuvable sur le réseau.": "This name can't be found on the network.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Enter the receiver's IP address instead, for example 192.168.1.20: it is shown in its network menu.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Incomplete IP address: four numbers separated by dots, for example 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "Speakers B are not available",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "The receiver's extra speaker terminals are set up for zone 2. To use speakers B, change “Speaker configuration” in its setup menu.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Check that speakers B are declared in the receiver's setup menu."
 }

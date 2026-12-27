@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "Il volume di «{}» non risponde",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Il ricevitore non ha reagito dopo tre tentativi. Invia un rapporto perché l'app venga adattata.",
  "Le mode « {} » n'est pas disponible pour l'instant": "La modalità «{}» non è disponibile al momento",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "La sorgente o il segnale attuale non la accetta. Nella scheda Audio, «Rileva i disponibili» prova ogni modalità e nasconde quelle rifiutate."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "La sorgente o il segnale attuale non la accetta. Nella scheda Audio, «Rileva i disponibili» prova ogni modalità e nasconde quelle rifiutate.",
+ "Ce nom est introuvable sur le réseau.": "Questo nome non si trova nella rete.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Inserisci invece l'indirizzo IP del ricevitore, per esempio 192.168.1.20: si legge nel suo menu di rete.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Indirizzo IP incompleto: quattro numeri separati da punti, per esempio 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "I diffusori B non sono disponibili",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "I morsetti aggiuntivi del ricevitore sono impostati per la zona 2. Per usare i diffusori B, cambia «Configurazione dei diffusori» nel suo menu di configurazione.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Verifica che i diffusori B siano dichiarati nel menu di configurazione del ricevitore."
 }

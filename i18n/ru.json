@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "Громкость «{}» не реагирует",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Ресивер не отреагировал после трёх попыток. Отправьте отчёт, чтобы приложение было доработано.",
  "Le mode « {} » n'est pas disponible pour l'instant": "Режим «{}» сейчас недоступен",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Текущий источник или сигнал его не поддерживает. На вкладке «Звук» кнопка «Определить доступные» проверяет каждый режим и скрывает отклонённые."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Текущий источник или сигнал его не поддерживает. На вкладке «Звук» кнопка «Определить доступные» проверяет каждый режим и скрывает отклонённые.",
+ "Ce nom est introuvable sur le réseau.": "Это имя не найдено в сети.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Введите вместо него IP-адрес ресивера, например 192.168.1.20: он указан в сетевом меню ресивера.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Неполный IP-адрес: четыре числа через точку, например 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "Колонки B недоступны",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "Дополнительные клеммы ресивера настроены для зоны 2. Чтобы использовать колонки B, измените «Конфигурация акустики» в его меню настройки.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Проверьте, что колонки B заданы в меню настройки ресивера."
 }

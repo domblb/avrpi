@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "Die Lautstärke von „{}“ reagiert nicht",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Der Receiver hat nach drei Versuchen nicht reagiert. Sende einen Bericht, damit die App angepasst wird.",
  "Le mode « {} » n'est pas disponible pour l'instant": "Der Modus „{}“ ist derzeit nicht verfügbar",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Die aktuelle Quelle oder das aktuelle Signal lässt ihn nicht zu. Im Tab „Ton“ probiert „Verfügbare erkennen“ jeden Modus aus und blendet die abgelehnten aus."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Die aktuelle Quelle oder das aktuelle Signal lässt ihn nicht zu. Im Tab „Ton“ probiert „Verfügbare erkennen“ jeden Modus aus und blendet die abgelehnten aus.",
+ "Ce nom est introuvable sur le réseau.": "Dieser Name wurde im Netzwerk nicht gefunden.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Gib stattdessen die IP-Adresse des Receivers ein, zum Beispiel 192.168.1.20: Sie steht in seinem Netzwerkmenü.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Unvollständige IP-Adresse: vier durch Punkte getrennte Zahlen, zum Beispiel 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "Lautsprecher B sind nicht verfügbar",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "Die zusätzlichen Lautsprecheranschlüsse des Receivers sind für Zone 2 eingestellt. Um Lautsprecher B zu nutzen, ändere „Lautsprecherkonfiguration“ in seinem Setup-Menü.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Prüfe, ob Lautsprecher B im Setup-Menü des Receivers eingerichtet sind."
 }

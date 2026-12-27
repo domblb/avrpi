@@ -354,7 +354,7 @@ const Diag = (() => {
     const t = x.test && typeof x.test === 'object' ? x.test : null;
     return {
       target: dev(x.target), found: (Array.isArray(x.found) ? x.found : []).map(dev).filter(Boolean).slice(0, FOUND_MAX),
-      test: t && { verdict: word(t.verdict, /^(ok|eiscp|mute|refused|unreachable)$/), eiscpVerified: typeof t.eiscpVerified === 'boolean' ? t.eiscpVerified : null,
+      test: t && { verdict: word(t.verdict, /^(ok|eiscp|mute|refused|unreachable|name)$/), eiscpVerified: typeof t.eiscpVerified === 'boolean' ? t.eiscpVerified : null,
         ports: (Array.isArray(t.ports) ? t.ports : []).filter((p) => p && port(p.port)).slice(0, 8).map((p) => ({ port: p.port, state: word(p.state, /^(open|refused|none)$/), answers: p.answers === true, silent: p.silent === true })) },
     };
   }

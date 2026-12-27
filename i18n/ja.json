@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "「{}」の音量が反応しません",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "3回試しましたが、レシーバーが反応しませんでした。アプリを対応させるため、レポートを送信してください。",
  "Le mode « {} » n'est pas disponible pour l'instant": "モード「{}」は現在使用できません",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "現在のソースまたは信号では使用できません。「サウンド」タブの「使用可能なモードを検出」で、すべてのモードを試し、拒否されたものを非表示にできます。"
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "現在のソースまたは信号では使用できません。「サウンド」タブの「使用可能なモードを検出」で、すべてのモードを試し、拒否されたものを非表示にできます。",
+ "Ce nom est introuvable sur le réseau.": "この名前はネットワーク上で見つかりません。",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "代わりにレシーバーの IP アドレスを入力してください（例：192.168.1.20）。レシーバーのネットワークメニューに表示されます。",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "IP アドレスが不完全です：ピリオドで区切った 4 つの数字を入力してください（例 192.168.1.20）",
+ "Les enceintes B ne sont pas disponibles": "スピーカー B は使用できません",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "レシーバーの追加スピーカー端子は ZONE 2 用に設定されています。スピーカー B を使うには、設定メニューの「スピーカー構成」を変更してください。",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "レシーバーの設定メニューでスピーカー B が設定されているか確認してください。"
 }

@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "Het volume van ‘{}’ reageert niet",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "De receiver reageerde na drie pogingen niet. Stuur een rapport zodat de app kan worden aangepast.",
  "Le mode « {} » n'est pas disponible pour l'instant": "De modus ‘{}’ is momenteel niet beschikbaar",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "De huidige bron of het huidige signaal accepteert deze niet. In het tabblad Geluid probeert ‘Beschikbare detecteren’ elke modus en verbergt de geweigerde."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "De huidige bron of het huidige signaal accepteert deze niet. In het tabblad Geluid probeert ‘Beschikbare detecteren’ elke modus en verbergt de geweigerde.",
+ "Ce nom est introuvable sur le réseau.": "Deze naam is niet gevonden op het netwerk.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Voer in plaats daarvan het IP-adres van de receiver in, bijvoorbeeld 192.168.1.20: het staat in zijn netwerkmenu.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Onvolledig IP-adres: vier getallen gescheiden door punten, bijvoorbeeld 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "Luidsprekers B zijn niet beschikbaar",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "De extra luidsprekeraansluitingen van de receiver zijn ingesteld voor zone 2. Wijzig ‘Luidsprekerconfiguratie’ in het instelmenu om luidsprekers B te gebruiken.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Controleer of luidsprekers B zijn ingesteld in het instelmenu van de receiver."
 }

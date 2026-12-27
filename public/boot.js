@@ -132,6 +132,9 @@ const DIAG_HELP = {
     "Vérifie que cet appareil est sur le même réseau Wi-Fi que le récepteur (pas le réseau invité ni les données mobiles).",
     "S'il était joignable et ne l'est plus : débranche-le du secteur quelques minutes, sa carte réseau se fige parfois.",
   ]],
+  name: ['Ce nom est introuvable sur le réseau.', [
+    "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.",
+  ]],
   refused: ['Un appareil répond à cette adresse, mais pas comme un récepteur Pioneer.', [
     "Vérifie l'adresse IP dans le menu réseau du récepteur : elle a peut-être changé et appartient maintenant à un autre appareil.",
     "Si c'est bien le récepteur : débranche-le du secteur quelques minutes pour relancer sa carte réseau.",
@@ -164,7 +167,7 @@ function showDiag(d) {
   connHelp.innerHTML = '';
   connHelp.append(h('ul', {}, help[1].map((t) => h('li', { text: t }))),
     // Un nœud de texte par élément : chacun est traduit séparément
-    h('p', { class: 'muted' }, h('span', { text: `Ports testés sur ${d.host} :` }), d.ports.flatMap((p, i) => [i ? ' · ' : ' ', h('span', { text: `${p.port} ${p.answers ? 'répond' : PORT_STATE[p.state]}` })])),
+    !d.ports.length ? '' : h('p', { class: 'muted' }, h('span', { text: `Ports testés sur ${d.host} :` }), d.ports.flatMap((p, i) => [i ? ' · ' : ' ', h('span', { text: `${p.port} ${p.answers ? 'répond' : PORT_STATE[p.state]}` })])),
     h('button', { class: 'btn small', type: 'button', text: 'Refaire le test', onclick: () => runDiag(d.host) }));
 }
 async function runDiag(host) {
@@ -283,6 +286,7 @@ async function connect(host, port, proto) {
   hideDiag(); diagFor = null;
   try { await App.api('/api/connect', lastTarget.proto ? { host, port, proto: lastTarget.proto } : { host, port }); } catch (e) {
     if (mine !== connectionChoice) return;
+    $('#progressWrap').hidden = true;   // la recherche du port est finie : la barre tournait encore à côté de l'échec
     // Rien ne répond comme un récepteur à cette adresse : même ligne d'état qu'une coupure, avec le test en détail
     if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; lostHost = host; showDiag(e.data.diag); }
     else setMsg(e.message, true);

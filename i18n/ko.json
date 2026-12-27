@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "“{}” 음량이 응답하지 않습니다",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "세 번 시도했지만 리시버가 반응하지 않았습니다. 앱이 개선될 수 있도록 보고서를 보내 주세요.",
  "Le mode « {} » n'est pas disponible pour l'instant": "“{}” 모드는 지금 사용할 수 없습니다",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "현재 소스나 신호에서는 사용할 수 없습니다. 소리 탭의 “사용 가능한 모드 감지”가 모든 모드를 시험하고 거부된 모드를 숨깁니다."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "현재 소스나 신호에서는 사용할 수 없습니다. 소리 탭의 “사용 가능한 모드 감지”가 모든 모드를 시험하고 거부된 모드를 숨깁니다.",
+ "Ce nom est introuvable sur le réseau.": "네트워크에서 이 이름을 찾을 수 없습니다.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "대신 리시버의 IP 주소를 입력하세요(예: 192.168.1.20). 리시버의 네트워크 메뉴에 표시됩니다.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "IP 주소가 불완전합니다: 점으로 구분된 숫자 네 개를 입력하세요(예 192.168.1.20)",
+ "Les enceintes B ne sont pas disponibles": "스피커 B를 사용할 수 없습니다",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "리시버의 추가 스피커 단자가 ZONE 2용으로 설정되어 있습니다. 스피커 B를 사용하려면 설정 메뉴에서 “스피커 구성”을(를) 변경하세요.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "리시버의 설정 메뉴에 스피커 B가 설정되어 있는지 확인하세요."
 }

@@ -261,7 +261,10 @@ public class PioneerNetPlugin extends Plugin {
         run(pool, call, () -> {
             Socket s = new Socket();
             try {
-                s.connect(new InetSocketAddress(host, port), timeout);
+                InetSocketAddress target = new InetSocketAddress(host, port);
+                // Nom introuvable : même mot que Node, reconnu par le diagnostic et masqué dans les rapports
+                if (target.isUnresolved()) throw new java.net.UnknownHostException("ENOTFOUND " + host);
+                s.connect(target, timeout);
                 s.setTcpNoDelay(true);
                 s.setKeepAlive(true);   // détecte une connexion à moitié fermée (ampli débranché)
             } catch (Exception e) {

@@ -680,7 +680,19 @@ App.set = function set(code, value, confirm) {
   // Ampli changé avant le jugement (autre adresse, démo) : la valeur lue est celle d'un autre, on ne juge ni n'annule rien
   const link = () => `${this.host}|${!!this.demo}|${this.state?.model || ''}`, from = link();
   const seq = (this.setSeq = this.setSeq || {}), mine = seq[code] = (seq[code] || 0) + 1;
-  if (def && !def.writeOnly && !def.readOnly) {
+  // Enceintes B ou A+B : l'ampli les ignore quand ses bornes supplémentaires servent à autre chose (VSX-922 et VSX-923
+  // réglés sur « Zone 2 » : douze essais, il reste sur A). Le choix n'est pas masqué : il dépend de cette configuration.
+  if (code === 'SPK' && +value >= 2) {
+    setTimeout(() => {
+      const now = this.state?.spk;
+      if (seq[code] !== mine || link() !== from || now == null || now === +value || this.state.power === false) return;
+      const title = 'Les enceintes B ne sont pas disponibles';
+      this.problem({ title, advice: this.state.params?.SSF === 4 ? "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage."
+        : "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.", raw: `SPK ${value} → ${now}` });
+      this.toast(title, true);
+      this.render();
+    }, this.echoWait());
+  } else if (def && !def.writeOnly && !def.readOnly) {
     setTimeout(() => {
       if (seq[code] !== mine || link() !== from) return;
       const now = this.state?.params?.[code];

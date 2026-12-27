@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "",
  "Le mode « {} » n'est pas disponible pour l'instant": "",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": ""
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "",
+ "Ce nom est introuvable sur le réseau.": "",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "",
+ "Les enceintes B ne sont pas disponibles": "",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": ""
 }

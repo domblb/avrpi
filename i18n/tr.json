@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "“{}” ses düzeyi yanıt vermiyor",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Alıcı üç denemeden sonra tepki vermedi. Uygulamanın uyarlanması için bir rapor gönder.",
  "Le mode « {} » n'est pas disponible pour l'instant": "“{}” modu şu anda kullanılamıyor",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Geçerli kaynak veya sinyal bunu kabul etmiyor. Ses sekmesindeki “Kullanılabilenleri algıla” her modu dener ve reddedilenleri gizler."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Geçerli kaynak veya sinyal bunu kabul etmiyor. Ses sekmesindeki “Kullanılabilenleri algıla” her modu dener ve reddedilenleri gizler.",
+ "Ce nom est introuvable sur le réseau.": "Bu ad ağda bulunamadı.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Bunun yerine alıcının IP adresini gir, örneğin 192.168.1.20: ağ menüsünde yazar.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Eksik IP adresi: noktalarla ayrılmış dört sayı, örneğin 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "B hoparlörleri kullanılamıyor",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "Alıcının ek hoparlör terminalleri zone 2 için ayarlı. B hoparlörlerini kullanmak için kurulum menüsünde “Hoparlör yapılandırması” ayarını değiştir.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "B hoparlörlerinin alıcının kurulum menüsünde tanımlı olduğunu kontrol et."
 }

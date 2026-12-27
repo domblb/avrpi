@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "“{}”的音量没有响应",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "尝试三次后接收机仍无反应。请发送报告，以便应用进行适配。",
  "Le mode « {} » n'est pas disponible pour l'instant": "模式“{}”目前不可用",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "当前音源或信号不支持该模式。在“声音”选项卡中，“检测可用项”会逐一尝试各模式，并隐藏被拒绝的模式。"
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "当前音源或信号不支持该模式。在“声音”选项卡中，“检测可用项”会逐一尝试各模式，并隐藏被拒绝的模式。",
+ "Ce nom est introuvable sur le réseau.": "在网络上找不到此名称。",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "请改为输入接收机的 IP 地址，例如 192.168.1.20：可在其网络菜单中查看。",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "IP 地址不完整：四个以点分隔的数字，例如 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "音箱 B 不可用",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "接收机的附加音箱端子已设置为用于 Zone 2。要使用音箱 B，请在其设置菜单中更改“音箱配置”。",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "请检查接收机的设置菜单中是否已设置音箱 B。"
 }

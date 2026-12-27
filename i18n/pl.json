@@ -1166,5 +1166,11 @@
  "Le volume de « {} » ne répond pas": "Głośność „{}” nie reaguje",
  "Le récepteur n'a pas réagi après trois essais. Envoie un rapport pour que l'appli s'adapte.": "Amplituner nie zareagował po trzech próbach. Wyślij raport, aby aplikacja została dostosowana.",
  "Le mode « {} » n'est pas disponible pour l'instant": "Tryb „{}” jest chwilowo niedostępny",
- "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Bieżące źródło lub sygnał go nie obsługuje. Na karcie Dźwięk „Wykryj dostępne” sprawdza każdy tryb i ukrywa odrzucone."
+ "La source ou le signal en cours ne l'accepte pas. Dans l'onglet Son, « Détecter les disponibles » essaie chaque mode et masque ceux qui sont refusés.": "Bieżące źródło lub sygnał go nie obsługuje. Na karcie Dźwięk „Wykryj dostępne” sprawdza każdy tryb i ukrywa odrzucone.",
+ "Ce nom est introuvable sur le réseau.": "Nie znaleziono tej nazwy w sieci.",
+ "Saisis plutôt l'adresse IP du récepteur, par exemple 192.168.1.20 : elle se lit dans son menu réseau.": "Wpisz zamiast niej adres IP amplitunera, na przykład 192.168.1.20: znajdziesz go w jego menu sieciowym.",
+ "Adresse IP incomplète : quatre nombres séparés par des points, par exemple 192.168.1.20": "Niepełny adres IP: cztery liczby oddzielone kropkami, na przykład 192.168.1.20",
+ "Les enceintes B ne sont pas disponibles": "Głośniki B są niedostępne",
+ "Les bornes supplémentaires de l'ampli sont réglées pour la zone 2. Pour utiliser des enceintes B, change « Configuration des enceintes » dans son menu de réglage.": "Dodatkowe zaciski amplitunera są ustawione dla strefy 2. Aby używać głośników B, zmień „Konfiguracja głośników” w jego menu ustawień.",
+ "Vérifie que des enceintes B sont déclarées dans le menu de réglage de l'ampli.": "Sprawdź, czy głośniki B są włączone w menu ustawień amplitunera."
 }
