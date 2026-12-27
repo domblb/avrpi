@@ -16,6 +16,15 @@ From then on, updates install by themselves.
 - **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
 - **Better compatibility, and it keeps improving.** Many fixes come from reports sent by owners, on models such as the VSX-923, VSX-1123, VSX-2021, SC-LX59 and SC-LX87. This is ongoing: new reports are reviewed as they arrive, and fixes are added in the next beta updates.
 
+### Coming in the next beta update
+
+These fixes are ready and not on Google Play yet. They come from the reports you sent on 26 and 27 December.
+
+- **Clearer help when connecting by hand.** If the address is incomplete, or if you typed a name the network does not know, the app says so and asks for the IP address.
+- **Speakers B explained.** Some receivers, such as the VSX-922 and VSX-923, ignore *B* and *A+B* when their extra terminals are set up for zone 2. The app now tells you why nothing happens.
+- **Volume ready sooner on the VSX-824.** The app asks for the model right after connecting, so volume changes made in the first seconds should no longer be lost.
+- **VSX-1123 confirmed** by two owners. Thank you!
+
 ### Latest beta update (26 December 2026)
 
 It is available now on Google Play and installs by itself for testers.
