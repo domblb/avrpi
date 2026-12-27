@@ -2,9 +2,11 @@
 
 | Latest beta update | Stable version | New in the beta | Fixes in the beta |
 |:---:|:---:|:---:|:---:|
-| **26 December 2026** (1.5.6) | **15 December 2026** (1.5.5) | **10 features, 9 receivers confirmed** | **100+** |
+| **26 December 2026** (1.5.6) | **15 December 2026** (1.5.5) | **10 features, 10 receivers confirmed** | **100+** |
 
 <sub>Beta figures are counted since 1.5.5: [details by update](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md#updates-by-date).</sub>
+
+**Looking for your model? [See the fixes by receiver](#fixes-by-receiver)**
 
 > ## 📣 Beta testers needed on Google Play
 > **Help speed up the release.** Google asks for 12 testers over 14 days in a row before AVRpi can open to everyone on Google Play.
@@ -30,13 +32,62 @@ Free and open source: an Android app, and a web version that only needs Node.js 
 |---|---|---|---|
 | **Pioneer** VSX, SC, SC-LX and Elite | 2010–2015 | Pioneer network commands (ports 23 and 8102) | Main family: the widest set of controls. Tested on the VSX-921 and VSX-1021, others confirmed by their owners |
 | **Pioneer** entry-level, such as the VSX-528 and VSX-828 | 2012–2014 | Same, reduced command set | Basic control |
-| **Pioneer** VSX, VSX-LX and SC-LX | 2016 | Pioneer network commands or eISCP (port 60128) | Not confirmed by owners yet |
+| **Pioneer** VSX, VSX-LX and SC-LX | 2016 | Pioneer network commands or eISCP (port 60128) | VSX-S520D confirmed by its owner, the others not yet |
 | **Pioneer** VSX, VSX-LX and SC-LX | 2017–2023 | eISCP | Experimental: main controls |
 | **Onkyo and Integra** network receivers | Models with eISCP | eISCP | Beta, testers wanted |
 
 [See every model and its status](#compatible-receivers)
 
 <sub>Also a replacement for Pioneer's iControlAV2 and iControlAV5 apps, which Android 14 and later refuse to install. **Unofficial** app, not affiliated with Pioneer, Onkyo or Integra. Website: https://avrpi.vercel.app</sub>
+
+## 1.5.6 – Beta on Google Play
+
+**[Get 1.5.6 on Google Play](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md#get-it-in-3-steps)**. It replaces the app you have, keeps your settings, and updates install by themselves.
+
+- **Volume and presets.** On recent Pioneer, Onkyo and Integra receivers, the app checks your limit even when the receiver has not reported its volume scale. If an older or imported preset skips the volume, save it again once the volume appears.
+- **Finding your receiver.** Android can now pick up eISCP announcements. AVRpi checks that the receiver answers and remembers its control port.
+- **Standby and Basic mode.** AVRpi stops retrying sound settings refused in Basic mode and skips an unnecessary network search after standby.
+- **Zones and speakers.** Zones 2 and 3 use the inputs your receiver reports. Solo checks the receiver’s identity before automatically restoring speaker levels, and keeps its backup until the receiver reports the original levels again.
+- **Reliability.** After switching receivers or reconnecting, nothing meant for the previous connection reaches the receiver. An older volume or input command is never sent again once you press − or choose another value, and the volume limit is checked again just before each step is sent.
+- **Confirmed by owners.** VSX-1122, VSX-1028, SC-LX57, SC-LX59, VSX-2021, VSX-922, VSX-923, VSX-930, VSX-1123 and VSX-S520D; the VSX-529 joins the basic-control models.
+
+Version 1.5.6 is only distributed through Google Play. [Everything that changed, update by update](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md).
+
+## Fixes by receiver
+
+What the 1.5.6 beta changes for each model, from the reports owners sent. Not listed? The other improvements apply to every receiver.
+
+<!-- fixes-by-receiver:start -->
+
+| Your receiver | What changed since 1.5.5 |
+|---|---|
+| **SC-1227** | "Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
+| **SC-LX57** | Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub> |
+| **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
+| **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(next update)</sub> |
+| **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub> |
+| **SC-LX87** | Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub><br>The app tells you when the receiver's menu was left open, instead of letting settings snap back. <sub>(21 Dec)</sub> |
+| **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(next update)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
+| **VSX-80** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub> |
+| **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
+| **VSX-529** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
+| **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
+| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(next update)</sub> |
+| **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
+| **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
+| **VSX-930** | Guided discovery: the app warns you before a test that cuts the phone's Bluetooth. <sub>(21 Dec)</sub> |
+| **VSX-935** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
+| **VSX-1028** | HDZone: volume settings the receiver doesn't have are hidden. <sub>(22 Dec)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub> |
+| **VSX-1122** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>A drop right after switching off is no longer taken for a network failure. <sub>(21 Dec)</sub> |
+| **VSX-1123** | Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub><br>HDZone: only the sources it accepts are offered. <sub>(21 Dec)</sub> |
+| **VSX-2021** | "Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub><br>Guided discovery picks better listening modes to compare. <sub>(21 Dec)</sub> |
+| **VSX-LX105** | "X-Curve" only appears if the receiver has it. <sub>(26 Dec)</sub> |
+| **VSX-S520** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
+| **XC-HM72** | This micro system is recognised with its basic commands. <sub>(21 Dec)</sub> |
+
+<!-- fixes-by-receiver:end -->
 
 ## What's new
 
@@ -67,11 +118,11 @@ The app detects each model's features as it connects. This list grows with every
 | Status | Receivers |
 |---|---|
 | **Tested on real hardware** | VSX-921, VSX-1021 |
-| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227 |
-| **Basic control** (power, volume, mute, inputs; Zone 2 on the VSX-828) | VSX-828, VSX-527, VSX-528, VSX-824 |
-| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-827, VSX-529, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
-| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-2021, VSX-LX55, VSX-922, VSX-1122, VSX-923, VSX-1123, VSX-1028, VSX-1128, VSX-1124, VSX-930, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX57, SC-LX77, SC-LX59, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
-| **Experimental** (eISCP translation layer) | The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805 (the Bluetooth-only VSX-534 has no network): power, volume, inputs and listening modes. The 2016 models (VSX-831, VSX-1131, VSX-S520, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901) speak eISCP and were also supported by Pioneer's own app for the classic protocol, which AVRpi uses when the receiver answers it. Own one? A report from the app is what unlocks the rest |
+| **Confirmed by users** | SC-LX88, SC-LX87, SC-LX58, VSX-924, SC-2023, VSX-830, SC-LX78, SC-LX56, SC-1227, VSX-1122, VSX-1028, SC-LX57, SC-LX59, VSX-2021, VSX-923, VSX-930, VSX-922, VSX-1123, VSX-S520D |
+| **Basic control** (power, volume, mute, inputs; Zone 2 on the VSX-828) | VSX-828, VSX-527, VSX-528, VSX-529, VSX-824 |
+| **Basic control, to be confirmed** (sister models of the VSX-828) | VSX-827, VSX-S510, the US VSX-822, VSX-1022, VSX-823, VSX-1023, VSX-1024, VSX-1029 and the Elite VSX-42, VSX-43, VSX-44 |
+| **Supported by the protocol**, not confirmed on each model yet | VSX-1020, VSX-1120, VSX-1121, VSX-LX55, VSX-1128, VSX-1124, VSX-1130, SC-1222, SC-1522, SC-2022, SC-1223, SC-1228, SC-1323, SC-1328, SC-1523, SC-1528, SC-1224, SC-2024, SC-LX73, SC-LX83, SC-LX75, SC-LX85, SC-LX76, SC-LX86, SC-LX77, SC-LX79, SC-LX89, the US VSX-926, VSX-1026, VSX-1126, VSX-1326, SC-1526, VSX-1027, VSX-1127, SC-1527, and the Elite VSX-45, VSX-50, VSX-51, VSX-52, VSX-53, VSX-60, VSX-70, VSX-80, VSX-90, SC-35, SC-37, SC-55, SC-57, SC-61, SC-63, SC-65, SC-67, SC-68, SC-71, SC-72, SC-75, SC-77, SC-79, SC-81, SC-82, SC-85, SC-87, SC-89, SC-91, SC-95, SC-97, SC-99 |
+| **Experimental** (eISCP translation layer) | The network Pioneer receivers from 2017 to 2023: VSX-832, VSX-932, VSX-933, VSX-934, VSX-935, VSX-LX102, VSX-LX302, SC-LX502, VSX-LX103, VSX-LX303, VSX-LX503, VSX-LX104, VSX-LX304, VSX-LX504, SC-LX704, SC-LX904, VSX-LX105, VSX-LX305, VSX-LX505, VSX-LX805 (the Bluetooth-only VSX-534 has no network): power, volume, inputs and listening modes. The 2016 models (VSX-831, VSX-1131, VSX-LX101, VSX-LX301, SC-LX501, SC-LX701, SC-LX801, SC-LX901) speak eISCP and were also supported by Pioneer's own app for the classic protocol, which AVRpi uses when the receiver answers it. Own one? A report from the app is what unlocks the rest |
 | **Beta, testers wanted** (eISCP translation layer) | Onkyo and Integra network receivers: power, volume, mute, inputs, listening modes, bass and treble, radio, network playback, zones 2 and 3; no speaker levels yet. Not confirmed on real hardware: own one? Send a report from the app (see below) or [open an issue](https://github.com/domblb/avrpi/issues/new) to join the test |
 
 Your model isn't listed, or sits in the wrong row? Send a report from the app (see below): it is usually all that's needed to move it up.
