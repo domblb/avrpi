@@ -1,5 +1,11 @@
 # AVRpi 1.5.6 beta: what's new, and how to get it
 
+| Latest update on Google Play | New features | Fixes | Receivers confirmed | Beta updates |
+|:---:|:---:|:---:|:---:|:---:|
+| **26 December 2026** | **10** | **100+** | **9 models** | **4** |
+
+<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 27 December 2026; the next update is [ready](#coming-in-the-next-beta-update), with 5 more fixes.</sub>
+
 AVRpi 1.5.6 is ready to try on Google Play. It updates the app you already have and keeps your settings.
 From then on, updates install by themselves.
 
@@ -7,7 +13,11 @@ From then on, updates install by themselves.
 
 ## What's new
 
-<img src="docs/beta/home-zones.png" width="300" alt="Home screen with the zone buttons under the volume"> <img src="docs/beta/voice-bass.png" width="300" alt="Voice and bass card with two sliders">
+| Zones on the home screen | Voice and bass | Radio within reach |
+|:---:|:---:|:---:|
+| <img src="docs/beta/home-zones.png" width="250" alt="Home screen: volume dial, with Zone 2 switched on by the small buttons below it"> | <img src="docs/beta/voice-bass.png" width="250" alt="Voice raised by 4 dB and bass by 2 dB with two sliders, under the Zone 2 card"> | <img src="docs/beta/radio-home.png" width="250" alt="Input tiles with the tuner playing and the Radio button above them"> |
+
+<sub>Real screens of the app, in demo mode.</sub>
 
 - **Zones from the home screen.** Small buttons under the volume switch each zone on or off, on receivers that have them.
 - **Voice and bass, made simple.** Two sliders replace five technical settings: one brings voices forward, the other adjusts the subwoofer.
@@ -15,6 +25,26 @@ From then on, updates install by themselves.
 - **A stricter volume limit.** Your limit is checked again just before each volume step is sent.
 - **Fewer dead ends.** Inputs your receiver doesn't have are hidden, and the app says so when the receiver's setup menu is blocking a change.
 - **Better compatibility, and it keeps improving.** Many fixes come from reports sent by owners, on models such as the VSX-923, VSX-1123, VSX-2021, SC-LX59 and SC-LX87. This is ongoing: new reports are reviewed as they arrive, and fixes are added in the next beta updates.
+
+### Updates by date
+
+| Update | New features | Fixes |
+|---|:---:|:---:|
+| Next one: ready, not on Google Play yet | – | 5 |
+| **26 December 2026** (latest) | 3 | 25 |
+| 23 December 2026 | 1 | 7 |
+| 22 December 2026 | – | 5 |
+| 21 December 2026 (first beta) | 6 | 80+ |
+
+**The 10 new features**
+
+- **First beta:** zone buttons on the home screen, the *Voice and bass* card, the receiver's *Expert/Basic* operation mode in the settings, automatic detection of recent receivers on Android, zone inputs read from recent receivers, and a clear message when the receiver's setup menu is open.
+- **23 December:** a report can be sent from the connection screen.
+- **26 December:** the incoming signal on recent receivers, the *Radio* button on the home screen, and a second copy of your settings on Android.
+
+**The 9 models confirmed by their owners:** VSX-922, VSX-923, VSX-930, VSX-1028, VSX-1122, VSX-1123, VSX-2021, SC-LX57 and SC-LX59.
+
+<sub>Fixes are counted from the [changes made since 1.5.5](https://github.com/domblb/avrpi/compare/v1.5.5...release-1.5.6). Many were found by testing and code reviews, others come from your reports.</sub>
 
 ### Coming in the next beta update
 

@@ -1,5 +1,11 @@
 # AVRpi – Remote control for Pioneer, Onkyo and Integra AV receivers
 
+| Latest beta update | Stable version | New in the beta | Fixes in the beta |
+|:---:|:---:|:---:|:---:|
+| **26 December 2026** (1.5.6) | **15 December 2026** (1.5.5) | **10 features, 9 receivers confirmed** | **100+** |
+
+<sub>Beta figures are counted since 1.5.5: [details by update](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md#updates-by-date).</sub>
+
 > ## 📣 Beta testers needed on Google Play
 > **Help speed up the release.** Google asks for 12 testers over 14 days in a row before AVRpi can open to everyone on Google Play.
 > It takes about two minutes and an Android phone. No receiver needed: the demo mode is enough.
