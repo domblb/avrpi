@@ -88,7 +88,7 @@ function updateBanners() {
 }
 App.on('status', updateBanners);
 const _render = App.render.bind(App);
-App.render = function render() { _render(); updateBanners(); rememberAvr?.(); };
+App.render = function render() { _render(); updateBanners(); rememberAvr?.(); window.newsRefresh?.(); };
 
 /* --- connexion --- */
 const overlay = $('#connectOverlay'), msg = $('#connMsg'), connHelp = $('#connHelp');
@@ -417,6 +417,7 @@ window.addEventListener('pioneerVolumeKey', (e) => App.volumeKey(e.dir));
 connectSSE();
 // Toujours l'accueil au lancement : c'est là qu'on pilote l'ampli (l'appli rouvrait sur la dernière page vue)
 App.show('home');
+window.offerWhatsNew?.();
 window.syncThemeIcon = syncThemeIcon;
 
 I18N.init();

@@ -18,6 +18,8 @@
   ];
   // Modes plausibles sur un VSX-1021 (sans THX) : ce sont ceux que teste « Détecter ».
   const DETECT_IDS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 29, 30, 31, 32, 33, 37, 38, 39, 101, 102, 103, 104, 105, 106, 107, 109, 110, 112, 113, 116, 117, 118, 151, 152, 153, 200].map((n) => String(n).padStart(4, '0'));
+  // Rang d'un mode dans les familles : « Extended Stereo » va avec la stéréo, même sur les modèles 2015 où son code est 0041
+  const familyOf = (id) => (App.modeName(id) === 'EXTENDED STEREO' ? 112 : +id);
   const sigKey = () => App.signalKey();
   const canDetect = () => { const known = new Set(App.modeIds()); return DETECT_IDS.filter((id) => known.has(id)); };   // sans les modes absents de ce modèle
   // Proposé après un mode refusé (voir core.js) ; en eISCP, les modes viennent de l'ampli
@@ -38,7 +40,7 @@
     const narrow = matchMedia('(max-width:900px)').matches;
     modesBox.innerHTML = '';
     for (const [name, fn, open] of GROUPS) {
-      const list = all.filter((id) => !used.has(id) && fn(+id)); list.forEach((id) => used.add(id));
+      const list = all.filter((id) => !used.has(id) && fn(familyOf(id))); list.forEach((id) => used.add(id));
       const found = list.filter((id) => !q || App.modeName(id).toLowerCase().includes(q) || id.includes(q));
       const shown = found.filter((id) => showNa || q || !na(id));
       hiddenNa += found.length - shown.length;

@@ -328,6 +328,7 @@ function AboutCard() {
     h('p', { class: 'muted', style: 'margin:0;font-size:13px', text: 'AVRpi est une application gratuite et open source, développée sur mon temps libre. Application non officielle, non affiliée à Pioneer ni à Onkyo.' }),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       APK ? h('button', { class: 'btn', type: 'button', text: 'Rechercher une mise à jour', onclick: () => checkUpdate(upd) }) : null,
+      h('button', { class: 'btn', type: 'button', text: 'Nouveautés', onclick: () => newsDialog() }),
       h('button', { class: 'btn', type: 'button', text: 'Code source et versions', onclick: () => openExternal(APK ? `${repoUrl}/releases` : repoUrl) }),
       h('button', { class: 'btn', type: 'button', text: 'Politique de confidentialité', onclick: () => openExternal(APP_INFO.privacy) }),
       supportBtn),
