@@ -1,0 +1,26 @@
+name: Close fixed issues
+
+# An issue labelled "fixed" (its fix is available to users) is closed after 7 days without a new comment.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          limit=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh issue list --state open --label fixed --limit 100 --json number,updatedAt \
+            --jq ".[] | select(.updatedAt < \"$limit\") | .number" |
+          while read -r n; do
+            gh issue close "$n" --reason completed --comment "Closed one week after the fix became available. Still seeing it? Leave a comment here or send a new report from the app, and it will be reopened."
+          done
