@@ -2,7 +2,7 @@
 
 | Latest beta update | Stable version | New in the beta | Fixes in the beta |
 |:---:|:---:|:---:|:---:|
-| **26 December 2026** (1.5.6) | **15 December 2026** (1.5.5) | **10 features, 10 receivers confirmed** | **100+** |
+| **28 December 2026** (1.5.6) | **15 December 2026** (1.5.5) | **11 features, 10 receivers confirmed** | **100+** |
 
 <sub>Beta figures are counted since 1.5.5: [details by update](https://github.com/domblb/avrpi/blob/release-1.5.6/BETA.md#updates-by-date).</sub>
 
@@ -63,20 +63,20 @@ What the 1.5.6 beta changes for each model, from the reports owners sent. Not li
 |---|---|
 | **SC-1227** | "Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
 | **SC-LX57** | Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub> |
-| **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
-| **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(next update)</sub> |
-| **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub> |
+| **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
+| **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub> |
+| **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub> |
 | **SC-LX87** | Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub><br>The app tells you when the receiver's menu was left open, instead of letting settings snap back. <sub>(21 Dec)</sub> |
-| **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(next update)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
+| **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
 | **VSX-80** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub> |
-| **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
-| **VSX-529** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
-| **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
-| **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
-| **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
-| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(next update)</sub> |
-| **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
-| **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
+| **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
+| **VSX-529** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
+| **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
+| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
+| **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
+| **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
 | **VSX-930** | Guided discovery: the app warns you before a test that cuts the phone's Bluetooth. <sub>(21 Dec)</sub> |
 | **VSX-935** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
 | **VSX-1028** | HDZone: volume settings the receiver doesn't have are hidden. <sub>(22 Dec)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub> |
