@@ -2,9 +2,9 @@
 
 | Latest update on Google Play | New features | Fixes | Receivers confirmed | Beta updates |
 |:---:|:---:|:---:|:---:|:---:|
-| **26 December 2026** | **10** | **100+** | **10 models** | **4** |
+| **28 December 2026** | **11** | **100+** | **10 models** | **5** |
 
-<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 27 December 2026; the next update is [ready](#coming-in-the-next-beta-update), with 1 new feature and 9 more fixes.</sub>
+<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 28 December 2026.</sub>
 
 **Looking for your model? [See the fixes by receiver](#fixes-by-receiver)**
 
@@ -30,7 +30,7 @@ From then on, updates install by themselves.
 
 ### Fixes by receiver
 
-Find your model to see what was changed for it. From the next update on, the app shows this list too, starting with your own receiver.
+Find your model to see what was changed for it. After an update, the app shows this list too, starting with your own receiver.
 
 <!-- fixes-by-receiver:start -->
 
@@ -38,20 +38,20 @@ Find your model to see what was changed for it. From the next update on, the app
 |---|---|
 | **SC-1227** | "Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
 | **SC-LX57** | Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub> |
-| **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
-| **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(next update)</sub> |
-| **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub> |
+| **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
+| **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub> |
+| **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub> |
 | **SC-LX87** | Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub><br>The app tells you when the receiver's menu was left open, instead of letting settings snap back. <sub>(21 Dec)</sub> |
-| **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(next update)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
+| **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
 | **VSX-80** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub> |
-| **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
-| **VSX-529** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
-| **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(next update)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
-| **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(next update)</sub> |
-| **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(next update)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
-| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(next update)</sub> |
-| **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
-| **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(next update)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
+| **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
+| **VSX-529** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
+| **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
+| **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
+| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
+| **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
+| **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
 | **VSX-930** | Guided discovery: the app warns you before a test that cuts the phone's Bluetooth. <sub>(21 Dec)</sub> |
 | **VSX-935** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
 | **VSX-1028** | HDZone: volume settings the receiver doesn't have are hidden. <sub>(22 Dec)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub> |
@@ -70,25 +70,26 @@ Find your model to see what was changed for it. From the next update on, the app
 
 | Update | New features | Fixes |
 |---|:---:|:---:|
-| Next one: ready, not on Google Play yet | 1 | 9 |
-| **26 December 2026** (latest) | 3 | 25 |
+| **28 December 2026** (latest) | 1 | 9 |
+| 26 December 2026 | 3 | 25 |
 | 23 December 2026 | 1 | 7 |
 | 22 December 2026 | – | 5 |
 | 21 December 2026 (first beta) | 6 | 80+ |
 
-**The 10 new features**
+**The 11 new features**
 
 - **First beta:** zone buttons on the home screen, the *Voice and bass* card, the receiver's *Expert/Basic* operation mode in the settings, automatic detection of recent receivers on Android, zone inputs read from recent receivers, and a clear message when the receiver's setup menu is open.
 - **23 December:** a report can be sent from the connection screen.
 - **26 December:** the incoming signal on recent receivers, the *Radio* button on the home screen, and a second copy of your settings on Android.
+- **28 December:** the *What's new* window, with the fixes for your receiver.
 
 **The 10 models confirmed by their owners:** VSX-922, VSX-923, VSX-930, VSX-1028, VSX-1122, VSX-1123, VSX-2021, VSX-S520D, SC-LX57 and SC-LX59.
 
 <sub>Fixes are counted from the [changes made since 1.5.5](https://github.com/domblb/avrpi/compare/v1.5.5...release-1.5.6). Many were found by testing and code reviews, others come from your reports.</sub>
 
-### Coming in the next beta update
+### Latest beta update (28 December 2026)
 
-These fixes are ready and not on Google Play yet. They come from the reports you sent on 26 and 27 December.
+It is available now on Google Play and installs by itself for testers. It comes from the reports you sent on 26 and 27 December.
 
 - **What's new, inside the app.** After an update, the app shows what changed since the version you had, starting with the fixes for your own receiver. You can open it again from *Settings*, *About*.
 - **Extended Stereo on 2015 models.** On the VSX-830, SC-LX59 and SC-LX79, this mode was shown under another name, and the *Extended Stereo* button used a code the receiver refuses. *Dolby Surround* also gets its real name on the SC-LX78 and SC-LX88.
@@ -99,9 +100,7 @@ These fixes are ready and not on Google Play yet. They come from the reports you
 - **Volume ready sooner on the VSX-824.** The app asks for the model right after connecting, so volume changes made in the first seconds should no longer be lost.
 - **VSX-1123 confirmed** by two owners, and **VSX-S520D confirmed** by its owner, the first 2016 model. Thank you!
 
-### Latest beta update (26 December 2026)
-
-It is available now on Google Play and installs by itself for testers.
+### Previous update (26 December 2026)
 
 - **Back in the app, back in control.** When you return to AVRpi after a break, it tries to reconnect right away instead of waiting for its next attempt.
 - **Incoming signal on recent receivers.** The home screen shows the audio and video signal coming in, when a recent Pioneer, Onkyo or Integra receiver reports it.
@@ -113,7 +112,7 @@ It is available now on Google Play and installs by itself for testers.
 
 These changes were checked on simulated receivers. If something behaves differently on yours, your report tells us.
 
-### Previous update (23 December 2026)
+### Update of 23 December 2026
 
 - **Recent receivers are given more time.** A recent Pioneer, Onkyo or Integra receiver that is slow to wake up is now waited for up to 25 seconds, like the older models.
 - **Help even without a connection.** *Send a report* now appears on the connection screen when the receiver can't be reached or found. The report includes the brand and model receivers announce on your network and the ports tested, never their full address or the name you gave them.

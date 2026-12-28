@@ -61,7 +61,7 @@ const News = (() => {
         [['VSX-922'], "« Détecter les disponibles » demande d'abord d'allumer l'ampli."],
         [['VSX-LX105'], "« X-Curve » n'apparaît que si l'ampli l'a."],
       ] },
-    { id: 105066, date: null,
+    { id: 105066, date: '2026-12-28',
       features: ["Cette fenêtre : les nouveautés après chaque mise à jour, avec les corrections pour ton ampli."],
       general: ["Adresse IP incomplète ou nom inconnu : l'appli l'explique."],
       fixes: [
