@@ -7,7 +7,7 @@ const path = require('node:path');
 const net = require('node:net');
 const os = require('node:os');
 const { Avr } = require('./lib/avr');
-const { discover, identify, diagnose, wake, askEiscp, askIdentity, upnpMac, netProbe, CONTROL_PORTS } = require('./lib/discovery');
+const { discover, wol, identify, diagnose, wake, askEiscp, askIdentity, upnpMac, netProbe, CONTROL_PORTS } = require('./lib/discovery');
 const { eiscpPortsFor, EISCP_PORT } = require('./lib/discovery-core');
 const presets = require('./lib/presets');
 const { createEngine } = require('./lib/engine');
@@ -43,7 +43,7 @@ async function nodeDemo(profile) {
   return { host: '127.0.0.1', port: fake.tcpPort(), proto: fake.eiscp ? 'eiscp' : null, close: () => fake.close() };
 }
 
-function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, diagnoseFn = null, wakeFn = null, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
+function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, diagnoseFn = null, wakeFn = null, idFn = askIdentity, upnpMacFn = upnpMac, netProbeFn = netProbe, wolFn = wol, presetsFile = presets.FILE, configFile = CONFIG } = {}) {
   // Fichier impossible à écrire, ou abîmé : les réglages valent quand même jusqu'à l'arrêt (voir lib/json-file.js), et le
   // problème est écrit une fois dans la console
   const config = configStore(configFile), presetList = presets.open(presetsFile, warn);
@@ -60,7 +60,7 @@ function createServer({ avr = new Avr(), discoverFn = null, identifyFn = null, d
   diagnoseFn ||= (h) => diagnose(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) });
   wakeFn ||= (h, p) => (p === EISCP_PORT || eiscpPorts(h).includes(p) ? askEiscp(h, p, 5000, { patience: 25000, every: 1000 }).then((r) => r.ok) : wake(h, p));
   const engine = createEngine({
-    avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, startDemo: nodeDemo,
+    avr, discoverFn, identifyFn, diagnoseFn, wakeFn, idFn, upnpMacFn, netProbeFn, wolFn, startDemo: nodeDemo,
     store: {
       getConfig: config.get, saveConfig: config.save, loadPresets: presetList.get, savePresets: presetList.save,
     },

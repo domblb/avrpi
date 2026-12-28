@@ -319,7 +319,7 @@ function connectSSE() {
   es.addEventListener('config', (e) => { Object.assign(App.meta, JSON.parse(e.data)); App.emit('config'); App.render(); });
   es.addEventListener('log', (e) => App.emit('log', JSON.parse(e.data)));
   // Ampli retrouvé par sa MAC à une nouvelle adresse IP : l'appli s'y est reconnectée seule
-  es.addEventListener('relocated', (e) => { const d = JSON.parse(e.data); App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.to}`); });
+  es.addEventListener('relocated', (e) => { const d = JSON.parse(e.data); App.emit('relocated', d); App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.to}`); });
   // Réglage refusé plus tôt et cette fois accepté : noté avec l'état de l'ampli, à côté du refus (voir diag.js)
   es.addEventListener('accepted', (e) => App.emit('accepted', JSON.parse(e.data)));
   es.addEventListener('rejected', (e) => {

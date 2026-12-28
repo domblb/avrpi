@@ -538,6 +538,42 @@ public class PioneerNetPlugin extends Plugin {
         });
     }
 
+    /** « Wake-on-LAN » : six octets FF puis seize fois la MAC, en diffusion sur les ports 9 et 7, trois fois. */
+    @PluginMethod
+    public void wol(PluginCall call) {
+        final String mac = call.getString("mac", "").replaceAll("[^0-9A-Fa-f]", "");
+        if (mac.length() != 12) {
+            call.reject("Adresse invalide");
+            return;
+        }
+        run(pool, call, () -> {
+            byte[] packet = new byte[102];
+            for (int i = 0; i < 6; i++) packet[i] = (byte) 0xff;
+            for (int i = 6; i < packet.length; i++) packet[i] = (byte) Integer.parseInt(mac.substring((i % 6) * 2, (i % 6) * 2 + 2), 16);
+            boolean sent = false;
+            try (DatagramSocket sock = new DatagramSocket()) {
+                sock.setBroadcast(true);
+                Set<InetAddress> targets = new HashSet<>();
+                targets.add(InetAddress.getByName("255.255.255.255"));
+                try {
+                    for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                        if (!ni.isUp() || ni.isLoopback()) continue;
+                        for (java.net.InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                            if (ia.getBroadcast() != null) targets.add(ia.getBroadcast());
+                        }
+                    }
+                } catch (Exception ignored) { /* diffusion générale seulement */ }
+                for (int round = 0; round < 3; round++) {
+                    for (InetAddress t : targets) for (int port : new int[] { 9, 7 }) {
+                        try { sock.send(new DatagramPacket(packet, packet.length, t, port)); sent = true; } catch (Exception ignored) { }
+                    }
+                    Thread.sleep(300);
+                }
+            } catch (Exception ignored) { /* diffusion indisponible : dit par le refus ci-dessous */ }
+            if (sent) call.resolve(); else call.reject("wol");
+        });
+    }
+
     /** Durée totale d'une page de description : le délai de lecture seul laissait un appareil qui répond octet par octet bloquer la recherche. */
     private static final long FETCH_MS = 4000;
 

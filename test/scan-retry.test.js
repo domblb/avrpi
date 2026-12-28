@@ -133,9 +133,9 @@ test('écran de recherche, pas de connexion automatique à un candidat muet ou a
   let finish;
   const empty=()=>{};
   const ctx=vm.createContext({
-    App:{status:'disconnected',api:(url,params)=>url==='/api/discover'?new Promise(r=>{finish=r;}):calls.push(params.host)},
+    App:{status:'disconnected',api:(url,params)=>url==='/api/discover'?new Promise(r=>{finish=r;}):url==='/api/discover/stop'?Promise.resolve({}):calls.push(params.host)},
     $:()=>({classList:{add:empty,remove:empty},style:{}}),connState:{hidden:true},connReport:{hidden:true},lostHost:null,foundEl:{},logEl:{},
-    hideDiag:empty,plog:empty,setMsg:empty,addFound:empty,lastTarget:null,diagFor:null,shown:null,
+    hideDiag:empty,endWait:empty,showWait:empty,setConnState:empty,syncConnButtons:empty,noteLost:empty,lostAgain:()=>false,plog:empty,setMsg:empty,addFound:empty,lastTarget:null,diagFor:null,shown:null,
   });
   const start = src.indexOf('let connectionChoice')>=0 ? src.indexOf('let connectionChoice') : src.indexOf('async function connect(host');
   vm.runInContext(src.slice(start,src.indexOf('for (const [b] of scanBtns) b.onclick')),ctx);
@@ -169,7 +169,7 @@ test('écran de recherche, pas de connexion automatique après le lancement de l
   const ctx = vm.createContext({
     App: { status: 'disconnected', api: (url, params) => (url === '/api/discover' ? new Promise((r) => { finish = r; }) : url === '/api/connect' ? calls.push(params.host) : Promise.resolve({})) },
     $: () => ({ classList: { add: empty, remove: empty }, style: {} }), connState: { hidden: true },connReport:{hidden:true}, lostHost: null, foundEl: {}, logEl: {},
-    hideDiag: empty, plog: empty, setMsg: empty, addFound: empty, lastTarget: null, diagFor: null, shown: null,
+    hideDiag: empty, endWait: empty, showWait: empty, setConnState: empty, syncConnButtons: empty, noteLost: empty, lostAgain: () => false, plog: empty, setMsg: empty, addFound: empty, lastTarget: null, diagFor: null, shown: null,
   });
   const a = src.indexOf('let connectionChoice'), demo = src.indexOf('const startDemo');
   assert.ok(a >= 0 && demo >= 0);

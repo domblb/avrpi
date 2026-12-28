@@ -136,7 +136,7 @@ test('commande refusée « N/A » : la commande eISCP envoyée est gardée par c
   const k = bridge();
   await k.ready;
   k.b.write('5002SR\r');   // LMD02 : inconnu du faux ampli, il répond LMDN/A
-  await wait(80);
+  await until(() => k.lines.includes('E02'), 4000);
   assert.deepEqual(k.b.diag.na.LMD, { sent: 'LMD02', n: 1 });
   assert.ok(k.infos.includes('eiscpNA=LMD02'), k.infos.join(' | '));
   assert.ok(k.lines.includes('E02'), 'l\'appli reçoit toujours son refus');

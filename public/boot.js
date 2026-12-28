@@ -103,15 +103,59 @@ function setMsg(t, err) { msg.textContent = t || ''; msg.className = 'muted msg'
 // réseau » (l'adresse IP de l'ampli a pu changer). Le détail (conseils, ports testés, texte brut de l'erreur) ne
 // s'ouvre qu'en touchant l'icône.
 function showDetail(on) { connDetail.hidden = !on; connWhy.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+// Une seule annonce à la fois : tant que l'appli réessaie d'elle-même, la ligne d'état ne change pas à chaque tentative.
+// À l'allumage de l'ampli, titre, adresse, message et journal de recherche se remplaçaient toutes les deux secondes.
+//   p.wait : attente calme (roue, phrase d'aide) ; sinon panne ou explication (icône, détail)
 function setConnState(p) {
   connState.hidden = connActions.hidden = !p;
+  $('#connLead').hidden = !!p;
   $('#btnDiscover').hidden = !!p;
   connReport.hidden = !p;
+  connState.classList.toggle('waiting', !!p?.wait);
+  $('#connSpin').hidden = !p?.wait; connWhy.hidden = !!p?.wait;
+  $('#connHint').hidden = !p?.hint; $('#connHint').textContent = p?.hint || '';
   if (!p) { showDetail(false); return; }
+  if (p.wait) showDetail(false);
   $('#connTitle').textContent = p.title; $('#connSub').textContent = p.sub || '';
   $('#connAdvice').textContent = p.advice || ''; $('#connRaw').textContent = p.raw || '';
-  $('#btnReconnect').hidden = !lastTarget;
+  waitShown = !!p.wait;
+  syncConnButtons();
 }
+let waitShown = false, choosing = null;   // choosing : adresse choisie, pas encore visée par le moteur
+// Paquet d'allumage possible : il porte la MAC de l'ampli. Certains ne la donnent pas (« 000000000000 » sur un VSX-921).
+function canWake(mac) {
+  const hex = String(mac || '').replace(/[^0-9a-f]/gi, '');
+  return hex.length === 12 && !/^(?:0{12}|f{12})$/i.test(hex);
+}
+function syncConnButtons() {
+  const known = lastTarget && retrying && !App.demo;
+  $('#btnWake').hidden = !(known && canWake(recentOf(lastTarget.host)?.mac) && !waking());
+  $('#btnReconnect').hidden = !lastTarget || waitShown || !$('#btnWake').hidden;
+  $('#btnStop').hidden = !known || scanning;   // pendant une recherche, un seul bouton pour arrêter : le sien
+}
+// Ampli déjà utilisé, retrouvé à une autre adresse mais pas encore rejoint (il démarre) : son entrée est encore à
+// l'ancienne adresse ; sans ce lien, il passait pour un inconnu et l'attente calme laissait place aux alertes.
+var movedTo = null, movedFrom = null;
+const listed = (host) => (store.get('recentAvrs', []) || []).find((x) => x.host === host) || null;
+const recentOf = (host) => listed(host) || (host && host === movedTo ? listed(movedFrom) : null);
+const sameAvr = (a, b) => a === b || (!!recentOf(a) && recentOf(a).host === recentOf(b)?.host);
+App.on('relocated', (d) => noteMove(d.from, d.to));
+function noteMove(from, to) { const at = listed(from) ? from : recentOf(from)?.host; if (at) { movedFrom = at; movedTo = to; } }
+// Nom de l'ampli visé, s'il a déjà servi ; sinon son adresse
+const targetName = (host) => { const r = recentOf(host); return r?.name || (r?.model ? `Pioneer ${r.model}` : host || ''); };
+// Série d'échecs en cours sur un ampli déjà utilisé. Il met jusqu'à une minute à rouvrir son réseau une fois allumé :
+// d'ici là, une attente ; ensuite seulement, le diagnostic (qui ouvre d'autres connexions vers lui).
+const CALM_MS = 60000;
+let waitSince = 0, waitHost = null, wakeAt = 0, calmTimer = null;
+const waking = () => !!wakeAt && Date.now() - wakeAt < CALM_MS;
+function showWait(host) {
+  if (!waitSince || !sameAvr(waitHost, host)) waitSince = Date.now();
+  waitHost = host;
+  setConnState({ wait: true, title: waking() ? 'Allumage du récepteur…' : 'Connexion à ton récepteur…', sub: targetName(host),
+    hint: "S'il vient d'être allumé, son réseau met jusqu'à une minute à répondre. L'appli se connecte toute seule." });
+}
+const calm = (host) => !!recentOf(host) && (waking() || (sameAvr(waitHost, host) && Date.now() - waitSince < CALM_MS));
+const endWait = () => { waitSince = 0; waitHost = null; wakeAt = 0; clearTimeout(calmTimer); };
 connWhy.onclick = () => showDetail(connDetail.hidden);
 // Rapport possible sans connexion : proposé dès qu'une connexion ou une recherche échoue. Il porte ce que la recherche a
 // vu (scanFound), le modèle annoncé par le récepteur visé et le dernier test de ses ports (lastTest).
@@ -122,6 +166,27 @@ App.discovery = () => {
   const host = (App.status === 'connected' ? App.host : lastTarget?.host || App.host) || null;
   return { target: (store.get('announced', []) || []).find((d) => d?.host === host) || null, found: scanFound, test: lastTest && lastTest.host === host ? lastTest : null };
 };
+// Allumer : le récepteur en veille avec sa veille réseau répond à l'appli ; sinon un paquet « Wake-on-LAN » est tenté.
+// Rien au bout d'une minute : l'appli dit quel réglage le permet.
+let wakeFailed = false;
+$('#btnWake').onclick = async () => {
+  if (!lastTarget) return;
+  const host = lastTarget.host;
+  wakeAt = Date.now(); wakeFailed = false; waitSince = 0; setMsg('');
+  hideDiag(); diagFor = null; showWait(host);
+  clearTimeout(calmTimer);
+  calmTimer = setTimeout(() => {
+    if (App.status === 'connected' || !lastTarget || !sameAvr(lastTarget.host, host)) return;
+    wakeAt = 0; wakeFailed = true; showWakeFailed(lastTarget.host);
+  }, CALM_MS);
+  try { await App.api('/api/wake', { mac: recentOf(host)?.mac }); } catch { endWait(); }
+};
+function showWakeFailed(host) {
+  setConnState({ title: "Le récepteur ne s'est pas allumé", sub: targetName(host),
+    hint: "Allume-le avec sa télécommande ou sa face avant. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur." });
+}
+$('#btnStop').onclick = () => { endWait(); wakeFailed = false; setMsg(''); App.api('/api/stop').catch(() => {}); };
+$('#btnStopScan').onclick = () => { App.api('/api/discover/stop').catch(() => {}); };
 $('#btnReconnect').onclick = () => { if (lastTarget) connect(lastTarget.host, lastTarget.port, lastTarget.proto); };
 // Pourquoi la connexion échoue : conclusion du diagnostic (lib/discovery-core.js) et quoi faire, d'après les pannes
 // les plus signalées par les utilisateurs de récepteurs Pioneer (adresse qui change, carte réseau figée, port occupé).
@@ -197,37 +262,47 @@ App.on('status', (d) => {
   $('#app').inert = !on;   // sous l'écran de connexion, plus rien n'est atteignable (clavier, lecteur d'écran)
   // WebView sans « inert » (avant Chrome 102) : au moins masqué au lecteur d'écran
   if (typeof HTMLElement === 'function' && !('inert' in HTMLElement.prototype)) $('#app').toggleAttribute('aria-hidden', !on);
+  // Autre récepteur choisi : les échecs de l'ancien, encore réessayé jusque-là, ne disent plus rien
+  if (!on && choosing && d.host !== choosing && !d.demo) return;
   clearTimeout(plainTimer);
   retrying = d.retry !== false;
   // Le protocole choisi (eISCP annoncé sur un autre port que 60128) reste attaché au même récepteur et au même port
   if (d.host && !d.demo) lastTarget = { host: d.host, port: d.port || null, proto: lastTarget?.host === d.host && (!lastTarget.port || lastTarget.port === d.port) ? lastTarget.proto || null : null };
-  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; setConnState(null); outage.ok(); return; }
-  // Coupure involontaire : l'appli se reconnecte seule ; déconnexion demandée : texte d'accueil
-  if (wasConnected) $('#connLead').textContent = d.retry === false ? 'Connexion à ton récepteur VSX sur le réseau local.' : 'Connexion perdue — nouvelle tentative automatique…';
-  if (d.status === 'connecting') { if (connState.hidden) setMsg(`Connexion à ${d.host}…`); else $('#connSub').textContent = `Connexion à ${d.host}…`; }
+  if (on) { wasConnected = true; setMsg(''); $('#progressWrap').hidden = true; hideDiag(); diagFor = null; endWait(); wakeFailed = false; setConnState(null); outage.ok(); return; }
+  // Tentative en cours : une ligne d'état déjà affichée ne bouge pas
+  if (d.status === 'connecting' && !d.demo && d.host && connState.hidden) showWait(d.host);
+  if (!connState.hidden) syncConnButtons();
   // Ampli qui redémarre son réseau juste après l'allumage : ni alerte ni diagnostic, l'appli retente toutes les 3 s
   // Fermeture propre (sans erreur) par un ampli qui vient de se mettre en veille : même annonce que la coupure, elle ne
   // passe pas pour une simple reconnexion silencieuse
   if (d.status === 'disconnected' && (d.error || d.standbyDrop) && d.host && !d.demo) {
-    if (d.rebooting) { setConnState({ title: 'Le récepteur redémarre son réseau', sub: d.host, advice: "Certains modèles coupent leur réseau une à deux minutes après l'allumage. L'appli se reconnecte seule dès qu'il revient.", raw: d.error }); lostHost = d.host; return; }
+    if (d.rebooting) { setConnState({ title: 'Le récepteur redémarre son réseau', sub: d.host, advice: "Certains modèles coupent leur réseau une à deux minutes après l'allumage. L'appli se reconnecte seule dès qu'il revient.", raw: d.error }); noteLost(d.host); return; }
     // Ampli mis en veille qui a quitté le réseau peu après (VSX-1122 : sa veille réseau ne se lit pas) : ce n'est pas une
     // panne, c'est son réglage « Network Standby ». Ni alerte ni diagnostic ; l'appli se reconnecte dès qu'il revient.
-    if (d.standbyDrop) { setConnState({ title: 'Le récepteur a coupé son réseau en veille', sub: d.host, advice: "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.", raw: d.error }); lostHost = d.host; return; }
+    if (d.standbyDrop && waking()) { noteLost(d.host); return; }
+    if (d.standbyDrop) { setConnState({ title: 'Le récepteur a coupé son réseau en veille', sub: d.host, advice: "Sa veille réseau est sans doute désactivée : rallume-le avec sa télécommande ou sa face avant, l'appli se reconnecte seule. Pour pouvoir l'allumer depuis l'appli, active « Network Standby » dans le menu Network Setup du récepteur.", raw: d.error }); noteLost(d.host); return; }
+    // Ampli déjà utilisé qui ne répond pas encore : attente calme, sans alerte ni diagnostic
+    if (d.error && calm(d.host)) {
+      showWait(d.host); noteLost(d.host); outage.fail(d.error, d.host);
+      return;
+    }
+    // Allumage essayé en vain : son explication reste, le diagnostic n'apprendrait rien de plus
+    if (d.error && wakeFailed) { noteLost(d.host); outage.fail(d.error, d.host); return; }
   }
   if (d.status === 'disconnected' && d.error) {
-    setMsg('');
+    if (!scanSaid) setMsg('');   // « Aucun récepteur trouvé » reste lisible pendant que l'appli réessaie
     const p = Diag.connectionProblem(d.error), tested = diagFor === d.host && connHelp.childElementCount > 0;
     // Le test de la série en cours a déjà donné sa conclusion : elle reste le titre, seul le texte brut est mis à jour
     if (tested && !connState.hidden) { $('#connSub').textContent = d.host || ''; $('#connRaw').textContent = d.error; }
     else setConnState({ title: p.title, sub: d.host || '', advice: p.advice, raw: d.error });
     // Sans hôte, c'est le flux du serveur local qui s'est coupé (rechargement de la page) : rien à voir avec l'ampli.
-    if (d.host) { lostHost = d.host; outage.fail(d.error, d.host); }
+    if (d.host) { noteLost(d.host); outage.fail(d.error, d.host); }
     // Un test par série d'échecs sur le même récepteur (les reconnexions automatiques continuent pendant ce temps)
     if (d.host && !d.demo && diagFor !== d.host) { diagFor = d.host; runDiag(d.host); }
   } else if (d.status === 'disconnected' && d.retry === false) {
     // Déconnexion demandée (« Changer de récepteur ») : retour à l'accueil. Une nouvelle tentative passe aussi par cet
     // état une fraction de seconde : on attend de voir si « connexion en cours » suit, pour que l'écran ne saute pas.
-    plainTimer = setTimeout(() => { setConnState(null); hideDiag(); diagFor = null; }, 600);
+    plainTimer = setTimeout(() => { endWait(); setMsg(''); setConnState(null); hideDiag(); diagFor = null; }, 600);
   }
 });
 // Retour au premier plan ou réseau revenu : nouvelle tentative tout de suite, sans attendre la prochaine tentative
@@ -251,19 +326,39 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('visibilitychange', reconnectNow);
 window.addEventListener('online', reconnectNow);
 
+// Adresse perdue : celle d'un ampli déjà utilisé reste notée quand l'essai suivant échoue à une autre adresse (ampli qui
+// démarre à sa nouvelle adresse) ; remplacée, la liste gardait l'ancienne et le même ampli y figurait deux fois.
+function noteLost(host) { if (!lostHost || listed(host)) lostHost = host; }
+// Appareil trouvé qui est l'ampli que l'appli n'arrive plus à joindre : même modèle, et un seul ampli connu de ce modèle.
+// L'annonce UPnP colle la région au modèle (« VSX-921SYXCN5 »).
+function lostAgain(d) {
+  const from = recentOf(lostHost);
+  if (!from?.model || !d?.model || d.source === 'silent' || d.host === lostHost) return false;
+  const rest = String(d.model).slice(from.model.length);
+  if (!String(d.model).startsWith(from.model) || /^\d/.test(rest)) return false;
+  return (store.get('recentAvrs', []) || []).filter((x) => x.model === from.model).length === 1;
+}
 const logEl = $('#progressLog');
 function plog(text, ok) { logEl.append(h('li', { class: ok ? 'ok' : '', text })); logEl.scrollTop = logEl.scrollHeight; while (logEl.childElementCount > 40) logEl.firstChild.remove(); }
 App.on('progress', (p) => {
+  // Connexion à une adresse saisie : la ligne d'état suffit ; seul le réveil d'un ampli muet, qui peut durer, est dit
+  if (p.phase === 'identify') { if (p.message && !/^Recherche du port/.test(p.message)) { $('#connHint').textContent = p.message; $('#connHint').hidden = false; } return; }
+  if (!scanning) return;   // recherche finie ou arrêtée : ses dernières progressions arrivent encore
   $('#progressWrap').hidden = false;
   const b = $('#progressBar'), bw = $('#progressWrap .bar');
   if (p.phase === 'scan' && p.total) { bw.classList.remove('indet'); b.style.width = `${Math.round((p.done / p.total) * 100)}%`; }
-  else if (p.phase === 'ssdp' || p.phase === 'identify') { bw.classList.add('indet'); }
+  else if (p.phase === 'ssdp') { bw.classList.add('indet'); }
   if (p.message && (p.phase !== 'scan' || p.done === 0 || p.done === p.total || p.done % 128 === 0)) plog(p.message, p.phase === 'found');
 });
 
 const foundEl = $('#found');
 let shown = new Set();   // récepteurs déjà listés : annoncés dès qu'ils sont trouvés, puis repris dans le résultat final
-App.on('progress', (p) => { if (p.phase === 'found' && p.device) addFound(p.device); });
+App.on('progress', (p) => {
+  if (p.phase !== 'found' || !p.device) return;
+  addFound(p.device);
+  // L'ampli cherché est là : inutile de balayer le reste du réseau, discover() s'y connecte
+  if (scanning && lostAgain(p.device)) App.api('/api/discover/stop').catch(() => {});
+});
 function addFound(d) {
   if (!d?.host || shown.has(d.host)) return;
   shown.add(d.host);
@@ -276,43 +371,57 @@ function addFound(d) {
   foundEl.append(h('li', {}, b));
 }
 let connectionChoice = 0;
+var scanSaid = false;   // le message affiché est le résultat de la dernière recherche
+var scanning = false;   // var : lu par syncConnButtons et la progression, plus haut
 // Récepteur eISCP (annonce ECN, port vérifié, protocole mémorisé ou port 60128) : son protocole suit le choix
 function isEiscpDev(d) { return !!d && (d.eiscp === true || d.proto === 'eiscp' || d.port === 60128); }
 function protoOf(d) { return isEiscpDev(d) ? 'eiscp' : null; }
 async function connect(host, port, proto) {
   const mine = ++connectionChoice;
   lastTarget = { host, port: port || null, proto: proto === 'eiscp' ? 'eiscp' : null };
-  if (connState.hidden) setMsg(`Connexion à ${host}…`); else { setMsg(''); $('#connSub').textContent = `Connexion à ${host}…`; }
-  hideDiag(); diagFor = null;
+  setMsg(''); scanSaid = false; hideDiag(); diagFor = null; endWait(); wakeFailed = false; showWait(host);
+  if (scanning) App.api('/api/discover/stop').catch(() => {});   // récepteur choisi : la recherche n'a plus d'objet
+  choosing = host;
   try { await App.api('/api/connect', lastTarget.proto ? { host, port, proto: lastTarget.proto } : { host, port }); } catch (e) {
     if (mine !== connectionChoice) return;
+    choosing = null;
     $('#progressWrap').hidden = true;   // la recherche du port est finie : la barre tournait encore à côté de l'échec
     // Rien ne répond comme un récepteur à cette adresse : même ligne d'état qu'une coupure, avec le test en détail
-    if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; lostHost = host; showDiag(e.data.diag); }
-    else setMsg(e.message, true);
+    if (e.data?.diag) { setMsg(''); setConnState({ title: Diag.connectionProblem('').title, sub: host, raw: e.message }); diagFor = host; noteLost(host); showDiag(e.data.diag); }
+    else { setConnState(null); setMsg(e.message, true); }
+    return;
   }
+  if (mine === connectionChoice) choosing = null;
 }
 // Recherche sur le réseau : aussi le moyen de retrouver un ampli dont l'adresse IP a changé
 const scanBtns = [[$('#btnDiscover'), 'Rechercher le récepteur'], [$('#btnRescan'), 'Rechercher sur le réseau']];
 async function discover() {
   const before = connectionChoice;
   for (const [b] of scanBtns) { b.disabled = true; b.textContent = 'Recherche en cours…'; }
+  scanning = true; syncConnButtons();
   foundEl.innerHTML = ''; shown = new Set(); scanFound = []; connReport.hidden = connState.hidden; logEl.innerHTML = ''; $('#progressBar').style.width = '0';
   $('#progressWrap').hidden = false; $('#progressWrap .bar').classList.add('indet');
-  setMsg('');
+  setMsg(''); scanSaid = false;
   try {
-    const { found, wifiLost } = await App.api('/api/discover');
-    $('#progressWrap .bar').classList.remove('indet'); $('#progressBar').style.width = '100%';
-    if (!found.length) { setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); connReport.hidden = false; plog('Terminé : aucun résultat'); }
+    const { found, wifiLost, stopped } = await App.api('/api/discover');
+    scanning = false;
+    $('#progressWrap .bar').classList.remove('indet'); $('#progressBar').style.width = '100%'; $('#progressWrap').hidden = true;
+    if (!found.length && stopped) { /* recherche arrêtée par l'utilisateur : rien à dire */ }
+    else if (!found.length) { scanSaid = true; setMsg(wifiLost ? 'Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.' : "Aucun récepteur trouvé. Vérifie qu'il est allumé (réseau activé) et sur le même réseau, ou saisis son IP.", true); connReport.hidden = false; plog('Terminé : aucun résultat'); }
     else {
       plog(`Terminé : ${found.length} récepteur(s)`, true); found.forEach(addFound);
-      if (found.length === 1 && found[0].source !== 'silent' && before === connectionChoice && App.status !== 'connected' && !App.demo) {
+      // Arrêtée à la main avec un seul récepteur trouvé : l'utilisateur choisit dans la liste, sauf si c'est l'ampli cherché
+      const again = found.length > 1 || stopped ? found.find(lostAgain) : null;
+      const pick = again || (found.length === 1 && !stopped ? found[0] : null);
+      if (pick && pick.source !== 'silent' && before === connectionChoice && App.status !== 'connected' && !App.demo) {
         // Même modèle ou seul récepteur trouvé ne prouvent pas que c'est le même ampli : annoncé après comparaison des MAC
-        moveNotice = !!lostHost && found[0].host !== lostHost;
-        connect(found[0].host, found[0].port, protoOf(found[0]));
+        moveNotice = !!lostHost && pick.host !== lostHost;
+        if (lostAgain(pick)) noteMove(lostHost, pick.host);
+        connect(pick.host, pick.port, protoOf(pick));
       }
     }
   } catch (e) { setMsg(e.message, true); }
+  scanning = false; syncConnButtons();
   for (const [b, label] of scanBtns) { b.disabled = false; b.textContent = label; }
 }
 for (const [b] of scanBtns) b.onclick = discover;
@@ -347,15 +456,18 @@ function rememberAvr() {
   const key = JSON.stringify(d);
   if (key === recentKey) return;
   recentKey = key;
-  // Même ampli retrouvé à une autre adresse après un échec sur l'ancienne : l'ancienne entrée est remplacée. Même modèle
-  // et même nom ne suffisent pas (deux amplis identiques) ; sans MAC, les deux entrées restent.
+  // Même ampli à une autre adresse : l'ancienne entrée est remplacée. Même MAC : c'est lui, quoi qu'il se soit passé entre
+  // les deux. Sans MAC d'aucun côté (certains modèles ne la donnent pas) : même modèle et même nom, l'ancienne adresse ne
+  // répond plus et la nouvelle n'était pas déjà dans la liste (deux amplis identiques y ont chacun leur entrée). Une seule
+  // des deux MAC connue : la comparaison attend l'autre.
   const list = store.get('recentAvrs', []);
-  const moved = (x) => !!mac && !!lostHost && x.host === lostHost && x.host !== d.host && x.mac === mac;
+  const alike = (x) => !x.mac && !mac && x.model === d.model && (x.name || '') === d.name && !!lostHost && x.host === lostHost && !list.some((y) => y.host === d.host);
+  const moved = (x) => x.host !== d.host && (mac && x.mac ? x.mac === mac : alike(x));
   const found = list.some(moved);
   store.set('recentAvrs', [d, ...list.filter((x) => x.host !== d.host && !moved(x))].slice(0, 6));
   if (found && moveNotice) App.toast(`Récepteur retrouvé à une nouvelle adresse : ${d.host}`);
   // Sans MAC (pas encore lue), la comparaison attend : l'adresse perdue reste notée
-  if (mac) { lostHost = null; moveNotice = false; }
+  if (mac || found) { lostHost = null; moveNotice = false; }
 }
 App.on('status', (d) => { if (d.status !== 'connected') showRecent(); });
 showRecent();
@@ -367,7 +479,7 @@ $('#manualForm').onsubmit = (e) => {
   const m = /^(.+):(\d{1,5})$/.exec(v);
   if (m) connect(m[1], +m[2]); else connect(v);
 };
-const startDemo = (profile) => { connectionChoice++; setMsg('Démarrage de la démo…'); App.api('/api/demo', { on: true, profile }).catch((e) => setMsg(e.message, true)); };
+const startDemo = (profile) => { connectionChoice++; choosing = null; setMsg('Démarrage de la démo…'); App.api('/api/demo', { on: true, profile }).catch((e) => setMsg(e.message, true)); };
 // Choix du modèle simulé et de la langue : sur l'écran de connexion et dans le bandeau démo
 const demoPick = DemoModelSelect({ style: 'width:100%' });
 $('#demoPick').append(demoPick);

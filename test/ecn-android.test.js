@@ -113,10 +113,24 @@ test('récepteurs déjà utilisés : même MAC à une nouvelle adresse = même a
   assert.deepEqual(twin.list.map((x) => x.host), ['192.0.2.20', '192.0.2.9'], 'autre ampli du même modèle gardé');
   assert.equal(twin.toasts.length, 0, 'pas de « retrouvé » pour un autre ampli');
 
-  const unknown = remember({ list: [old(undefined)], lostHost: '192.0.2.9', moveNotice: true, mac: undefined });
-  assert.equal(unknown.list.length, 2, 'sans MAC, rien n\'est fusionné');
-  assert.equal(unknown.toasts.length, 0);
-  assert.equal(unknown.lostHost, '192.0.2.9', 'la comparaison attend la MAC');
+  const wait = remember({ list: [old('0009B0123456')], lostHost: '192.0.2.9', moveNotice: true, mac: undefined });
+  assert.equal(wait.list.length, 2, 'une seule des deux MAC connue : rien n\'est fusionné');
+  assert.equal(wait.toasts.length, 0);
+  assert.equal(wait.lostHost, '192.0.2.9', 'la comparaison attend la MAC');
+
+  // Même MAC, sans échec noté sur l'ancienne adresse (appli relancée, essai raté à la nouvelle) : le même ampli figurait
+  // deux fois dans la liste (VSX-921, 27 décembre)
+  const later = remember({ list: [old('0009B0123456')], lostHost: null, moveNotice: false, mac: '0009B0123456' });
+  assert.deepEqual(later.list.map((x) => x.host), ['192.0.2.20']);
+});
+
+test('récepteurs déjà utilisés, sans MAC : remplacé seulement si l\'ancienne adresse ne répond plus et que la nouvelle est inconnue', () => {
+  const hosts = (o) => remember({ moveNotice: true, mac: undefined, ...o }).list.map((x) => x.host);
+  assert.deepEqual(hosts({ list: [old(undefined)], lostHost: '192.0.2.9' }), ['192.0.2.20'], 'mis à jour');
+  assert.deepEqual(hosts({ list: [old(undefined)], lostHost: null }), ['192.0.2.20', '192.0.2.9'], 'l\'ancienne adresse n\'a pas échoué');
+  assert.deepEqual(hosts({ list: [{ ...old(undefined), model: 'TX-NR636' }], lostHost: '192.0.2.9' }), ['192.0.2.20', '192.0.2.9'], 'autre modèle');
+  assert.deepEqual(hosts({ list: [{ ...old(undefined), name: 'Salon' }], lostHost: '192.0.2.9' }), ['192.0.2.20', '192.0.2.9'], 'autre nom');
+  assert.deepEqual(hosts({ list: [{ ...old(undefined), host: '192.0.2.20' }, old(undefined)], lostHost: '192.0.2.9' }), ['192.0.2.20', '192.0.2.9'], 'deux amplis identiques déjà connus');
 });
 
 test('rapport : identifiant ECN (MAC sans séparateur) masqué, source ECN nommée', () => {

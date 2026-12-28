@@ -55,7 +55,7 @@ const avr = new Avr({ createSocket });
 // (l'ampli mémorisé passait pour injoignable). Refusée ou indisponible : on essaie quand même, l'échec est alors expliqué.
 let permission = null;
 const localNetwork = () => (permission ||= plugin ? plugin.requestPermissions().catch(() => null) : Promise.resolve(null));
-async function discoverFn({ onProgress = () => {}, avoid } = {}) {
+async function discoverFn({ onProgress = () => {}, avoid, stop } = {}) {
   if (!plugin) return { found: [] };
   await localNetwork();
   return discoverWith({
@@ -64,7 +64,7 @@ async function discoverFn({ onProgress = () => {}, avoid } = {}) {
     networks: async () => rankPrefixes((await plugin.localAddresses()).addresses.map((a) => a.split('.').slice(0, 3).join('.'))),
     scan: (o) => probes.scan(o),
     scanOpts: { concurrency: 48, timeout: 800, retryTimeout: 2000 },
-    onProgress, avoid,
+    onProgress, avoid, stop,
   });
 }
 
@@ -73,7 +73,9 @@ const wakeFn = (h, p) => (p === EISCP_PORT || eiscpPorts(h).includes(p) ? probes
 const engine = createEngine({ avr, store, discoverFn,
   identifyFn: (h) => probes.identify(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) }),
   diagnoseFn: (h) => probes.diagnose(h, CONTROL_PORTS, undefined, { eiscpPorts: eiscpPorts(h) }),
-  wakeFn, idFn: (h, p) => probes.askIdentity(h, p), upnpMacFn: (h) => probes.upnpMac(h), netProbeFn: probes.netProbe, startDemo });
+  wakeFn, idFn: (h, p) => probes.askIdentity(h, p), upnpMacFn: (h) => probes.upnpMac(h), netProbeFn: probes.netProbe, startDemo,
+  // Greffon ancien sans « wol » : l'appel est refusé, le moteur s'en tient aux tentatives de connexion
+  wolFn: plugin ? (mac) => localNetwork().then(() => plugin.wol({ mac })).then(() => true) : null });
 
 /* --- remplacement du transport HTTP/SSE --- */
 const realFetch = window.fetch.bind(window);

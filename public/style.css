@@ -250,6 +250,13 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
 .conn-state b { display:block; } .conn-state .muted { font-size:13px; word-break:break-all; }
 /* Les textes d'état changent à chaque tentative (titre du diagnostic, « Connexion à… ») : place fixe, les boutons
    ne bougent plus (1.5.5, 19 décembre). Le titre complet et le détail restent sous l'icône. */
+.conn-spin { width:26px; height:26px; margin:8px; flex:none; border-radius:50%; border:3px solid var(--line2); border-top-color:var(--accent); animation:conn-spin 1s linear infinite; }
+@keyframes conn-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .conn-spin { animation-duration:4s; } }
+#connState.waiting #connTitle { min-height:0; }
+.conn-hint { margin:0; font-size:13px; }
+.scan-line { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
+#progressMore summary { cursor:pointer; font-size:12px; padding:8px 0 0; }
 #connTitle { min-height:2.6em; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 #connSub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; word-break:normal; }
 #connMsg { min-height:2.6em; }
@@ -342,9 +349,10 @@ select.small { width:auto; max-width:260px; padding:6px 30px 6px 10px; font-size
 .emph-adv summary { cursor:pointer; padding:6px 0; }
 /* Le remplissage part du 0 (réglage actuel, au tiers de la piste) et non du bout gauche : à 0 dB, rien n'est orange.
    Navigateur trop ancien pour min()/max() dans un dégradé : la règle est ignorée, le remplissage habituel reste. */
-input[type=range].emph-range { background:linear-gradient(90deg,var(--line2) min(var(--p),33.333%),var(--accent) min(var(--p),33.333%),var(--accent) max(var(--p),33.333%),var(--line2) max(var(--p),33.333%)); }
+input[type=range].emph-range { background:linear-gradient(90deg,var(--line2) min(var(--p),var(--zero,33.333%)),var(--accent) min(var(--p),var(--zero,33.333%)),var(--accent) max(var(--p),var(--zero,33.333%)),var(--line2) max(var(--p),var(--zero,33.333%))); }
 .emph-scale { position:relative; }
-.emph-scale .emph-zero { position:absolute; left:33.333%; transform:translateX(-50%); }
+.emph-scale .emph-zero { position:absolute; left:var(--zero,33.333%); transform:translateX(-50%); }
+.emph-row.off { opacity:.45; }
 /* Boutons des zones dans la carte du volume (Accueil) : petits, centrés sous les touches, état en petit */
 .zone-strip { justify-content:center; gap:6px; }
 .zone-strip .chip { padding:4px 11px; font-size:12px; }

@@ -97,6 +97,7 @@
     <div class="row between"><div class="brand big"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="42.4 56.6" transform="rotate(135 16 16)"/><path d="M16 16l5.2-5.2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span><b>AVRpi</b></div><span id="connLang"></span></div>
     <p class="muted" id="connLead">Connexion à ton récepteur VSX sur le réseau local.</p>
     <div id="connState" class="conn-state" hidden>
+      <span id="connSpin" class="conn-spin" aria-hidden="true" hidden></span>
       <button id="connWhy" class="icon-btn diag" type="button" aria-expanded="false" aria-controls="connDetail" title="Voir le détail" aria-label="Voir le détail"></button>
       <div class="grow"><b id="connTitle"></b><div id="connSub" class="muted"></div></div>
     </div>
@@ -105,14 +106,18 @@
       <div id="connHelp"></div>
       <code id="connRaw"></code>
     </div>
+    <p id="connHint" class="muted conn-hint" hidden></p>
     <div id="connActions" class="row" hidden>
+      <button id="btnWake" class="btn primary grow" type="button" hidden>Allumer le récepteur</button>
       <button id="btnReconnect" class="btn primary grow" type="button">Reconnecter</button>
       <button id="btnRescan" class="btn grow" type="button">Rechercher sur le réseau</button>
+      <button id="btnStop" class="btn grow" type="button" hidden>Arrêter</button>
     </div>
     <button id="btnDiscover" class="btn primary wide">Rechercher le récepteur</button>
     <div id="progressWrap" hidden>
+      <div class="scan-line"><span id="progressText" class="muted">Recherche sur le réseau…</span><button id="btnStopScan" class="btn small" type="button">Arrêter la recherche</button></div>
       <div class="bar"><i id="progressBar"></i></div>
-      <ul id="progressLog"></ul>
+      <details id="progressMore"><summary class="muted">Détails</summary><ul id="progressLog"></ul></details>
     </div>
     <ul id="found" class="found"></ul>
     <div class="or"><span>ou saisir l'adresse IP</span></div>
