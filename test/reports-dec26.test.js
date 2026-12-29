@@ -87,7 +87,7 @@ test('signal eISCP : un ampli qui ne le donne pas (« N/A ») ne produit pas de 
 
 test('journal : touches de lecture et touches de menu nommées, plus de code brut', () => {
   const { rejectedWhat } = require('../public/journal.js');
-  for (const [cmd, label] of [['10BT', 'Lecture'], ['10NW', 'Lecture'], ['00IP', 'Lecture'], ['ATA', 'Paramètres audio'], ['VPA', 'Paramètres vidéo'], ['HPA', 'Sortie HDMI'], ['CLC', 'Sélection du canal']])
+  for (const [cmd, label] of [['10BT', 'Lecture'], ['10NW', 'Lecture'], ['00IP', 'Lecture'], ['APA', 'Paramètres audio'], ['VPA', 'Paramètres vidéo'], ['HPA', 'Sortie HDMI'], ['CLC', 'Sélection du canal']])
     assert.deepEqual(rejectedWhat({ cmd, code: 'E04' }), { label }, cmd);
 });
 

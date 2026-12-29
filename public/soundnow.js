@@ -247,7 +247,7 @@ if (typeof App !== 'undefined') (function soundNow() {
   let body = null, testBtn = null, keys = {}, cells = {};
   const EFFECTS = ['ATH', 'ATM', 'ATP', 'ATR', 'ATQ', 'ATS', 'ATT', 'ATU'];
   function effectRows(s) {
-    const caps = App.caps(s), known = (c) => s.params[c] !== undefined && !(c === 'ATH' && [2, 3, 4, 5].every((v) => App.unsupported('ATH').includes(v)));
+    const caps = App.caps(s), known = (c) => s.params[c] !== undefined;
     const has = (c) => s.levels?.[chans().indexOf(c)] != null;
     return [...(has('C') ? ['voice'] : []), ...(has('SW') ? ['bass'] : []), ...(caps.tone ? ['tone'] : []), ...(caps.eq ? ['eq'] : []), ...EFFECTS.filter(known)]
       .map((code) => ({ code, label: labelOf(code), ...effectOf(code, s) }));

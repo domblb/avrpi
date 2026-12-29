@@ -56,12 +56,15 @@ async function applyPreset(p) {
 // Ambiance prête à l'emploi (scenes.js) : envoie seulement les réglages que l'ampli connaît et qui diffèrent.
 const scenePlan = (sc) => Scenes.plan(sc, App.state, App.meta, (c) => App.unsupported(c));
 async function applyScene(sc) {
-  const todo = scenePlan(sc).filter((x) => x.from !== x.value);
+  // Autre valeur du même réglage demandée à l'instant et peut-être en attente d'une relance : celle-ci part aussi, sinon
+  // l'ancienne revenait après elle (« Musique » choisie juste après « Dialogues clairs », relevé sur un SC-91)
+  const todo = scenePlan(sc).filter((x) => x.from !== x.value || App.stillAsking(x.code, x.value));
   if (!todo.length) { App.toast(`« ${sc.name} » est déjà en place`); return; }
   // Seuls les réglages acceptés sont comptés. Connexion perdue : les suivants ne partiraient pas, l'ambiance n'est pas
   // annoncée appliquée ; un réglage refusé (déjà signalé) n'empêche pas les autres.
   let sent = 0;
   for (const x of todo) {
+    App.noteAsked(x.code, x.value);
     try { await App.api('/api/set', { code: x.code, value: String(x.value), confirm: false }); sent++; }
     catch (e) {
       if (e.data?.offline) { App.toast(`« ${sc.name} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.`, true); return; }

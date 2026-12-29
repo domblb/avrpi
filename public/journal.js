@@ -75,8 +75,8 @@ const Diag = (() => {
   const REJECT_LABELS = [[/^\d*BA$/, 'Graves'], [/^\d*TR$/, 'Aigus'], [/^P[OF]$/, 'Alimentation'], [/^T[PF][ID]$|^[A-G]\d{2}PR$|^\d+TP$/, 'Radio'],
     [/^\d{2}FN$/, 'Entrée'], [/^\d{3}VL$|^V[UD]$/, 'Volume'], [/^\d{4}SR$/, "Mode d'écoute"], [/^M[OF]$/, 'Mute'], [/^\dTO$/, 'Tonalité'],
     [/^\d{14,}ILV$/, 'Niveaux des enceintes'], [/^\d{22}ATB$/, 'Égaliseur'],
-    // Touches de lecture (réseau, iPod, Bluetooth) et touches de menu : « 10BT » et « ATA » s'affichaient tels quels
-    [/^\d{2}(?:NW|IP|BT)$/, 'Lecture'], [/^ATA$/, 'Paramètres audio'], [/^VPA$/, 'Paramètres vidéo'], [/^HPA$/, 'Sortie HDMI'], [/^CLC$/, 'Sélection du canal']];
+    // Touches de lecture (réseau, iPod, Bluetooth) et touches de menu : « 10BT » et « VPA » s'affichaient tels quels
+    [/^\d{2}(?:NW|IP|BT)$/, 'Lecture'], [/^A[PT]A$/, 'Paramètres audio'], [/^VPA$/, 'Paramètres vidéo'], [/^HPA$/, 'Sortie HDMI'], [/^CLC$/, 'Sélection du canal']];
   const CLV_CHANNEL = { L__: 'FL', C__: 'C', R__: 'FR', SL_: 'SL', SR_: 'SR', SBL: 'SBL', SBR: 'SBR', SW_: 'SW', LH_: 'FHL', RH_: 'FHR', LW_: 'FWL', RW_: 'FWR' };
   function rejectedWhat({ cmd, code }, meta = {}) {
     const c = String(cmd || '');

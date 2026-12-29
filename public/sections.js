@@ -278,7 +278,7 @@ const Sections = (() => {
         e?.state === 'blocked' ? h('span', { class: 'badge warn', text: 'sans effet en ce moment' }) : null),
       h('p', { text }),
       c.list.length ? h('p', {}, 'Choix sur ton ampli :', ' ', ...c.list.flatMap(([v, l]) => [h('span', { class: `badge ${+v === raw ? 'ok' : ''}`, text: l }), ' '])) : null,
-      c.lost ? h('p', { text: "Les autres valeurs citées n'existent pas sur ton modèle." }) : null,
+      c.lost && code !== 'ATH' ? h('p', { text: "Les autres valeurs citées n'existent pas sur ton modèle." }) : null,
       e?.state === 'ok' ? h('p', { text: 'Agit en ce moment.' }) : null,
       e?.state === 'unknown' && e.why ? h('p', { text: e.why }) : null,
       note?.el);

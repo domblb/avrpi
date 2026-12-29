@@ -1297,11 +1297,11 @@ test('preset remplacé par un autre pendant qu\'il attendait son volume : aucun 
   assert.deepEqual(JSON.parse(L.run('JSON.stringify(__toasts)')), []);
 });
 
-// Retour du 28 décembre : « Voix plus claires » n'offrait que Off et Flat sur un VSX-921, sous un texte parlant de Up 1 à 4
-test('options absentes connues d\'avance : VSX-921 sans « Up 1 à 4 », dès la première connexion ; les autres modèles gardent tout', () => {
+// Rapports du 29 décembre : « Up 1 à 4 » dépend des enceintes qui jouent, pas du modèle (voir reports-dec29.test.js)
+test('« Up 1 à 4 » n\'est plus masqué d\'avance sur tous les VSX-921 : deux propriétaires s\'en servent', () => {
   const L = load(['core.js']), App = L.run('App');
   App.state = { model: 'VSX-921/SYXCN5' };
-  assert.deepEqual([...App.unsupported('ATH')], [2, 3, 4, 5]);
+  assert.deepEqual([...App.unsupported('ATH')], []);
   assert.deepEqual([...App.unsupported('ATM')], []);
   App.state = { model: 'VSX-1021' };
   assert.deepEqual([...App.unsupported('ATH')], []);

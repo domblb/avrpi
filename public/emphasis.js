@@ -176,7 +176,7 @@ function EmphasisCard() {
   } });
 
   // Réglages de l'ampli qui vont dans le même sens, pour qui veut aller plus loin : libellés sans jargon
-  const ath = ParamRow('ATH', { label: "Voix plus claires (traitement de l'ampli)", hint: "Flat = neutre ; Up 1 à 4 mettent la voix de plus en plus en avant. Sans effet en Direct et Pure Direct." });
+  const ath = ParamRow('ATH', { label: "Voix plus claires (traitement de l'ampli)", hint: "Détache la voix du reste de la bande-son. Up 1 à 4 placent aussi la voix plus haut ; ils demandent plus de cinq enceintes (surround arrière ou hauteur). Indisponible en Pure Direct, Direct ou THX selon le modèle" });
   const lfe = ParamRow('ATM', { label: 'Explosions et grondements des films', hint: 'Baisse les effets de basses des films Dolby et DTS, sans toucher à la musique.' });
   const adv = h('details', { class: 'emph-adv' }, h('summary', { class: 'muted', text: 'Réglages avancés' }), ath.el, lfe.el);
   const waiting = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Niveaux inconnus (interrogation en cours)' });
@@ -209,8 +209,6 @@ function EmphasisCard() {
     if (path) why.textContent = E.WHY[path];
     stereo.hidden = !path; filmBtn.hidden = !filmId || filmId === s.mode;
     voice.lock(!!path);
-    // Ampli sans aucun niveau « Up » : ce réglage n'a plus rien à offrir pour la voix
-    if ([2, 3, 4, 5].every((v) => App.unsupported('ATH').includes(v))) ath.el.hidden = true;
     adv.hidden = ath.el.hidden && lfe.el.hidden;
     el.hidden = !!levels && !hasC && !hasSW && adv.hidden;
   } };

@@ -98,8 +98,8 @@ test('curseur déplacé sur un ampli lent (délai entre commandes de 400 ms) : p
   } finally { r.close(); }
 });
 
-test('option que le modèle ne connaît pas (ramenée à une autre par l\'ampli) : toujours détectée et masquée', async () => {
-  // Comme un VSX-921 : Dialog Enhancement « Up 1 à 4 » ramené à « Off »
+test('option ramenée à une autre par l\'ampli : toujours détectée et masquée', async () => {
+  // Comme un VSX-921 en 5.1 : Dialog Enhancement « Up 1 à 4 » ramené à « Off »
   const r = await rig({ rewrite: (c) => (/^0*[2-5]ATH$/.test(c) ? '0ATH' : c) });
   try {
     r.App.set('ATH', 2, false);

@@ -435,6 +435,9 @@ function connectSSE() {
       App.render();
       return;
     }
+    // Configuration des enceintes que ce modèle n'a pas (« 07SSF » → E06 sur un VSX-921) : retirée de sa liste
+    if (code2 === 'SSF' && r.code === 'E06' && r.sure && awake) App.markUnsupported('SSF', parseInt(r.cmd, 10));
+    if (code2 === 'ATH' && r.code === 'E02') App.markUnsupported('ATH', parseInt(r.cmd, 10));
     const what = Diag.rejectedWhat(r, App.meta);
     if (!what.skip) App.problem(Diag.rejectedEntry(r, what.label));
     App.render();   // le choix refusé ne reste pas affiché dans sa liste
@@ -686,7 +689,7 @@ const _origSet = App.set, _origCmd = App.cmd;
 // Délai au bout duquel une écriture est jugée. Ampli lent : la consigne puis sa relecture attendent chacune un délai.
 App.echoWait = function echoWait() { return Math.max(1800, 3 * (this.meta.commandDelay || 0) + 600); };
 App.set = function set(code, value, confirm) {
-  this.markWrite(); this.emit('touched', { code, value: +value });
+  this.markWrite(); this.noteAsked(code, value); this.emit('touched', { code, value: +value });
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
   // Ampli changé avant le jugement (autre adresse, démo) : la valeur lue est celle d'un autre, on ne juge ni n'annule rien
   const link = () => `${this.host}|${!!this.demo}|${this.state?.model || ''}`, from = link();
@@ -708,10 +711,13 @@ App.set = function set(code, value, confirm) {
       if (seq[code] !== mine || link() !== from) return;
       const now = this.state?.params?.[code];
       if (now !== undefined && now !== +value && !(Date.now() - (this.rejected?.[code] || 0) < 3000)) {
-        const o = def.options?.[now];
-        // L'ampli a changé de valeur, mais pas pour celle demandée : ce modèle ne connaît pas cette option
-        // (ex. VSX-921 : Dialog Enhancement Up 1 à 4 ramenés à Off/Flat). On la retire de la liste pour ce modèle.
-        if (def.type === 'enum' && before !== undefined && now !== before) {
+        // « Up » ramené à Off : la valeur d'avant est rendue. Ramené à Flat, il y reste : c'est le plus proche de la demande.
+        const back = code === 'ATH' && now === 0 && before > 0;
+        const o = def.options?.[back ? before : now];
+        // L'ampli a changé de valeur, mais pas pour celle demandée : ce modèle ne connaît pas cette option.
+        // On la retire de la liste pour ce modèle (Dialog Enhancement Up 1 à 4 : pour ce mode d'écoute, voir voiceUp).
+        if (code === 'ATH' && VOICE_UP.includes(+value)) { this.markUnsupported(code, +value); if (back) _origSet.call(this, code, before, confirm); }
+        if (code !== 'ATH' && def.type === 'enum' && before !== undefined && now !== before) {
           this.markUnsupported(code, +value);
           _origSet.call(this, code, before, confirm);   // on annule ce changement non demandé
           this.problem({ title: `« ${def.label} : ${def.options[value] ?? value} » n'existe pas sur ce modèle (l'ampli est passé à ${o ?? now})`, advice: 'Cette option est désormais masquée pour ce modèle.', raw: `${code} ${value} → ${now}` });
@@ -723,22 +729,33 @@ App.set = function set(code, value, confirm) {
   }
   return r;
 };
-// Options qu'un modèle remplace par une autre : mémorisées par modèle, masquées dans les listes.
-// Celles qu'on sait déjà absentes d'un modèle, sans attendre un premier essai refusé : le texte parlait de « Up 1 à 4 » devant
-// deux boutons « Off » et « Flat » (VSX-921, vérifié sur l'ampli).
-const KNOWN_ABSENT = [{ re: /^VSX-921(?!\d)/, ATH: [2, 3, 4, 5] }];
-App.unsupported = function unsupported(code) {
-  const model = this.state?.model || '', known = KNOWN_ABSENT.find((k) => k.re.test(model))?.[code] || [];
-  return [...new Set([...(store.get(`unsup:${model}`, {})[code] || []), ...known])];
+// Dialog Enhancement « Up 1 à 4 » : question d'enceintes, pas de modèle. Dans tous les rapports reçus, acceptés seulement
+// quand plus de cinq enceintes jouent, surround arrière ou hauteur (VSX-80, VSX-1028, VSX-921) ; en stéréo et en 5.1, refusés
+// ou ramenés à Flat (SC-91, SC-LX88, VSX-830, VSX-922, VSX-923). Rien n'est donc retenu pour le modèle : un essai en 5.1 les
+// masquait pour toujours, et tous les VSX-921 les avaient perdus. Aucune enceinte ne joue (pause) : la dernière réponse vaut.
+const VOICE_UP = [2, 3, 4, 5], FIVE_ONE = new Set(['FL', 'C', 'FR', 'SL', 'SR', 'SW', 'SW2']);
+App.voiceUpKey = function voiceUpKey() { return `${this.state?.model || ''}|${this.state?.mode || ''}`; };
+App.voiceUp = function voiceUp() {
+  const model = this.state?.model || '', out = this.state?.audio?.output, chans = this.meta.channels || [];
+  if (chans.length && out?.some(Boolean)) this.voiceUpSeen = { model, up: chans.some((c, i) => out[i] && !FIVE_ONE.has(c)) };
+  if (this.voiceUpRefused === this.voiceUpKey()) return false;
+  return this.voiceUpSeen?.model === model ? this.voiceUpSeen.up : null;
 };
-// Options qui existent ensemble ou pas du tout (Dialog Enhancement : Up 1 à 4, absents du VSX-921)
-const OPTION_FAMILIES = { ATH: [2, 3, 4, 5] };
+// Options qu'un modèle remplace par une autre : mémorisées par modèle, masquées dans les listes.
+App.unsupported = function unsupported(code) {
+  if (code === 'ATH') return this.voiceUp() === false ? [...VOICE_UP] : [];
+  return [...new Set(store.get(`unsup:${this.state?.model || ''}`, {})[code] || [])];
+};
 App.markUnsupported = function markUnsupported(code, v) {
+  if (code === 'ATH') { if (VOICE_UP.includes(v)) this.voiceUpRefused = this.voiceUpKey(); return; }   // ce mode seulement
   const k = `unsup:${this.state?.model || ''}`, all = store.get(k, {});
-  const fam = OPTION_FAMILIES[code]?.includes(v) ? OPTION_FAMILIES[code] : [v];
-  all[code] = [...new Set([...(all[code] || []), ...fam])];
+  all[code] = [...new Set([...(all[code] || []), v])];
   store.set(k, all);
 };
+// Dernière valeur demandée d'un réglage. Refusée pour l'instant (E02), elle est reposée par le moteur pendant 5 s environ :
+// tant qu'elle peut revenir, la valeur que l'ampli donne ne suffit pas pour dire « déjà en place » (voir applyScene).
+App.noteAsked = function noteAsked(code, value) { (this.asked = this.asked || {})[code] = { value: +value, at: Date.now() }; };
+App.stillAsking = function stillAsking(code, value) { const a = this.asked?.[code]; return !!a && a.value !== +value && Date.now() - a.at < 8000; };
 App.cmd = function cmd(name, arg) {
   if (name === 'modeSet') this.modeAsked = { id: arg, at: Date.now() };
   if (/^(tone|bass|treble)/.test(name)) this.emit('touched', { code: 'tone' });
