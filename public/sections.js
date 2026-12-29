@@ -1,11 +1,13 @@
 'use strict';
 // Sections repliables et aide « ? » de chaque carte.
 //  - toute carte qui a un titre se replie en touchant son en-tête ; l'état est gardé par écran et par titre ;
-//  - le « ? » ouvre une fenêtre : à quoi sert la section, ce que fait chaque réglage (seulement ceux que l'ampli a)
-//    et des exemples. Les explications des réglages sont celles du bouton « i » et de la vue Aide (lib/help.js).
+//  - le « ? » ouvre une fenêtre : à quoi sert la section, ce que fait chaque réglage (seulement ceux que l'ampli a), à
+//    déplier : valeur actuelle, choix de ce modèle, effet dans le mode en cours, puis des exemples. Les explications des
+//    réglages sont celles du bouton « i » et de la vue Aide (lib/help.js).
 const Sections = (() => {
   // Clé : « écran:titre de la carte ». gloss : entrées du glossaire (groupe → noms, null = tout le groupe) ;
-  // params / groups : réglages de l'ampli ; video : réglages vidéo (lettres VT) ; items : [terme, explication].
+  // params / groups : réglages de l'ampli ; video : réglages vidéo (lettres VT) ; items : [terme, explication, effet suivi].
+  // examples : un texte, ou [réglages nécessaires, texte] : montré seulement si l'ampli les a.
   const HELP = {
     "sound:Mode d'écoute": {
       intro: "Le mode d'écoute décide comment le son est réparti entre tes enceintes : tel qu'il est enregistré, étendu à toutes les enceintes, ou avec un effet de salle.",
@@ -18,7 +20,11 @@ const Sections = (() => {
     },
     'sound:Voix et basses': {
       intro: "Deux curseurs pour mieux entendre les voix ou régler les basses, sans chercher dans les réglages. Ils partent de ton réglage actuel ; « Réglage d'origine » le rétablit.",
-      params: ['ATH', 'ATM'], gloss: { 'Son et acoustique': ['Niveaux des canaux', 'LFE'] },
+      items: [
+        ['Voix', "Monte ou baisse l'enceinte du milieu, celle des dialogues. C'est le même réglage que « C » dans l'onglet Enceintes.", 'voice'],
+        ['Basses', "Monte ou baisse le caisson. C'est le même réglage que « SW » dans l'onglet Enceintes.", 'bass'],
+      ],
+      params: ['ATH', 'ATM'], gloss: { 'Son et acoustique': ['LFE'] },
       examples: [
         "Dialogues couverts par la musique ou les bruits d'un film : monte Voix vers +6 dB ; au-delà, les autres enceintes baissent un peu pour que la voix ressorte.",
         'Basses trop présentes le soir : baisse Basses de 3 dB, ou baisse « Explosions et grondements des films » dans les réglages avancés.',
@@ -28,9 +34,9 @@ const Sections = (() => {
       intro: "Les traitements audio de l'ampli, rangés par famille. Seuls ceux que ton modèle connaît sont affichés ; certains dépendent du mode d'écoute et de la source. Les ambiances en haut de la carte en règlent plusieurs d'un coup.",
       groups: ['dialogue', 'espace', 'synchro', 'correction', 'signal'],
       examples: [
-        'Film tard le soir : Dynamic Range sur Max et LFE Attenuator à -10 dB (ambiance « Film de nuit »).',
-        "Son en avance sur l'image : augmente Sound Delay jusqu'à ce que les lèvres soient synchronisées.",
-        'Musique compressée (MP3, radio internet) : active Sound Retriever.',
+        [['ATL', 'ATM'], 'Film tard le soir : Dynamic Range sur Max et LFE Attenuator à -10 dB (ambiance « Film de nuit »).'],
+        [['ATF'], "Son en avance sur l'image : augmente Sound Delay jusqu'à ce que les lèvres soient synchronisées."],
+        [['ATA'], 'Musique compressée (MP3, radio internet) : active Sound Retriever.'],
       ],
     },
     'sound:Tonalité': {
@@ -78,13 +84,35 @@ const Sections = (() => {
     },
     "speakers:Salle d'écoute": {
       intro: "Le plan de ta pièce. Touche une enceinte pour régler son niveau ; déplace le point d'écoute pour que l'appli rééquilibre les niveaux vers l'endroit où tu es assis.",
+      items: [
+        ['Enceintes en couleur ou grises', "En couleur : l'ampli utilise cette enceinte dans le mode d'écoute en cours. En gris : elle ne reçoit rien, ou tu ne l'as pas."],
+        ['Tester les enceintes', "L'appli fait ressortir chaque enceinte l'une après l'autre et te demande si tu l'entends. À la fin, elle dit quoi vérifier et remet tes réglages."],
+        ["Balance dirigée (point d'écoute)", "Quand elle est active, déplacer le point au milieu du plan change le niveau des enceintes. L'arrêter remet les niveaux d'avant."],
+      ],
       examples: [
         "Pour entendre davantage les enceintes de gauche, glisse le point d'écoute vers la gauche. Elles montent et celles de droite baissent.",
         '« Déplacer les enceintes » reproduit ta vraie disposition sur le plan ; avec la balance dirigée, les niveaux sont recalculés.',
       ],
     },
-    "speakers:Système d'enceintes": {
-      params: ['SPK'],
+    'speakers:Enceinte choisie': {
+      intro: "Les réglages d'une seule enceinte : celle que tu as touchée sur le plan ou dans le tableau des niveaux.",
+      items: [
+        ["Niveau de l'enceinte", "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement."],
+        ['Niveau envoyé', "Le volume général plus le niveau de l'enceinte : ce que l'ampli lui envoie vraiment. Exemple : volume à -30 dB et enceinte à +4 dB donnent -26 dB."],
+        ['Joue en ce moment / Ne joue pas', "Dit si le mode d'écoute en cours envoie du son à cette enceinte. Si elle ne joue pas, changer son niveau ne s'entend pas : change d'abord de mode d'écoute."],
+        ['Présente dans la source', "Le film ou la musique contient une piste faite pour cette enceinte."],
+        ['Écouter seule', "Baisse les autres enceintes au minimum pour vérifier celle-ci. Un second appui remet tout comme avant."],
+      ],
+      examples: ["Tu montes une enceinte arrière et rien ne change : elle ne joue sans doute pas en stéréo. Choisis un mode surround."],
+    },
+    'speakers:Quelles enceintes jouent (A / B)': {
+      intro: "Ton ampli a deux départs d'enceintes, A et B. Ce réglage choisit ceux qui reçoivent du son. Si tu n'as branché qu'un jeu d'enceintes, laisse sur A.",
+      items: [
+        ['A', "Tes enceintes principales, celles du salon. C'est le réglage normal."],
+        ['B', "Le second jeu d'enceintes, dans une autre pièce par exemple. Sur certains modèles, ce sont les enceintes de hauteur, en plus des principales."],
+        ['A + B', 'Les deux jeux jouent ensemble. Selon le modèle, les enceintes arrière peuvent alors se taire.'],
+        ['Aucune', "Plus aucune enceinte ne joue. Si l'ampli semble muet alors que le volume est monté, regarde ici."],
+      ],
       examples: ['Enceintes B dans une autre pièce : choisis A+B pour les deux, ou B seule.'],
     },
     'speakers:Niveaux': {
@@ -97,6 +125,21 @@ const Sections = (() => {
       groups: ['installation'],
       examples: ['Petites enceintes satellites : fréquence de coupure à 100 ou 120 Hz, pour laisser les graves au caisson.'],
     },
+    'install:Calibration mesurée': {
+      intro: "Ce que l'ampli a mesuré avec son micro (MCACC) : niveau et distance de chaque enceinte. L'appli le montre sans pouvoir le changer.",
+      gloss: { 'Son et acoustique': ['MCACC'] },
+      examples: ["Une distance très loin de la réalité : refais la calibration avec le micro, sans bruit dans la pièce."],
+    },
+    'install:Récepteur': { intro: "L'identité de l'ampli connecté : modèle, version de son logiciel et adresses sur ton réseau. Utile pour demander de l'aide." },
+    'install:Entrées': {
+      intro: "Les entrées que ton ampli annonce. Masque celles qui ne servent pas et donne un nom clair aux autres.",
+      items: [
+        ['Masquer', "Retire l'entrée de l'appli seulement. L'ampli n'est pas modifié."],
+        ['Renommer', "Écrit le nouveau nom dans l'ampli : il apparaît aussi sur sa façade."],
+        ['Par défaut', "Remet le nom d'origine."],
+      ],
+      examples: ['Une console branchée sur « DVD » : renomme cette entrée « CONSOLE ».'],
+    },
     'install:HDMI': {
       groups: ['hdmi'], gloss: { 'Entrées et zones': ['HDMI'] },
       examples: ["Son de la TV dans l'ampli par le même câble : active ARC HDMI et le contrôle HDMI."],
@@ -107,6 +150,41 @@ const Sections = (() => {
     },
     'home:Entrée': { gloss: { 'Entrées et zones': ['Entrées'] } },
     'home:Lecture': { gloss: { 'Entrées et zones': ['Lecture'] } },
+    'home:Presets': {
+      intro: "Un preset retient un ensemble de réglages (entrée, mode d'écoute, volume, niveaux…) et les rappelle d'un appui.",
+      examples: ["« Film du soir » : entrée du lecteur, mode surround, volume bas et explosions atténuées, d'un seul appui."],
+    },
+    'zone:*': {
+      intro: "Une zone est une autre pièce, avec ses propres enceintes ou son propre ampli. Sa source et son volume ne changent rien dans la pièce principale.",
+      gloss: { 'Entrées et zones': ['Zone 2 / Zone 3', 'HDZone'] },
+      examples: ["La zone s'allume mais reste muette : vérifie qu'elle est câblée et essaie une source analogique ou réseau. Beaucoup de modèles n'y envoient pas le son HDMI."],
+    },
+    'radio:Tuner': {
+      intro: "La radio FM ou AM de l'ampli. Elle a besoin de l'antenne branchée à l'arrière.",
+      examples: ["Beaucoup de souffle : déplace l'antenne, ou choisis une station plus forte."],
+    },
+    'radio:Mémoires': {
+      intro: "Les stations enregistrées dans l'ampli. Un appui en rappelle une.",
+    },
+    'remote:Navigation': {
+      intro: "Les flèches de la télécommande, pour circuler dans les menus de l'ampli. Ces menus s'affichent sur la télé reliée à l'ampli, pas dans l'appli.",
+      examples: ["Pour déclarer un caisson : Menu principal, puis le réglage manuel des enceintes. Les noms varient selon le modèle."],
+    },
+    'remote:Menus de paramètres': {
+      intro: "Ouvre directement les menus son, image et sortie de l'ampli. Ils se lisent sur sa façade ou sur la télé.",
+    },
+    'video:Signal vidéo': {
+      intro: "Ce que l'ampli reçoit et ce qu'il envoie à la télé : définition, format et couleurs. Rien à régler ici.",
+      examples: ["La télé reçoit moins bien que la source : regarde « Résolution » dans Mode vidéo."],
+    },
+    'terminal:Terminal': {
+      intro: "Envoie des commandes brutes à l'ampli et montre ses réponses. Pour les curieux et les rapports de bug : rien d'indispensable ici.",
+      examples: ["« ?V » demande le volume, « ?S » le mode d'écoute. Une commande qui commence par « ? » ne change rien."],
+    },
+    'system:Récepteur': { intro: "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche." },
+    'system:Sauvegarde': { intro: "Copie tes presets et tes réglages d'appli pour les remettre sur un autre téléphone. Les réglages de l'ampli lui-même n'y sont pas." },
+    'system:Mode démo': { intro: "Un ampli simulé, pour essayer l'appli sans rien changer sur le vrai." },
+    'system:Noms de modes appris': { intro: "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage." },
     'presets:Ambiances': {
       intro: "Une ambiance règle d'un coup plusieurs traitements audio. Seuls les réglages que ton ampli connaît sont envoyés ; « Ajouter à mes presets » en fait un preset que tu peux renommer ou supprimer.",
       params: ['ATL', 'ATM', 'ATH', 'ATW', 'ATG', 'ATA'],
@@ -122,13 +200,13 @@ const Sections = (() => {
       examples: ["L'ampli saute des commandes quand tu enchaînes vite : passe le délai à 150 ms."],
     },
   };
-  const ALIAS = { "home:Mode d'écoute": "sound:Mode d'écoute" };
-  const helpFor = (view, title) => HELP[`${view}:${title}`] || HELP[ALIAS[`${view}:${title}`]] || null;
+  const ALIAS = { "home:Mode d'écoute": "sound:Mode d'écoute", 'home:Voix et basses': 'sound:Voix et basses' };
+  const helpFor = (view, title) => HELP[`${view}:${title}`] || HELP[ALIAS[`${view}:${title}`]] || (/^(Zone \d|HDZone)$/.test(title) ? HELP['zone:*'] : null);
 
-  // Termes expliqués dans l'aide d'une section : [terme, explication]. Sans les réglages que l'ampli n'a pas répondus
+  // Termes expliqués dans l'aide d'une section : [terme, explication, réglage suivi]. Sans les réglages que l'ampli n'a pas répondus
   // (state connu) : l'aide ne parle que de ce qui existe sur ce modèle.
   function entries(help, meta = {}, state = null) {
-    const out = [], params = meta.params || {};
+    const out = [...(help.items || [])], params = meta.params || {};
     for (const [group, names] of Object.entries(help.gloss || {})) {
       const g = (meta.glossary || []).find((x) => x.title === group);
       for (const [t, d] of g?.items || []) if (!names || names.includes(t)) out.push([t, d]);
@@ -137,7 +215,7 @@ const Sections = (() => {
     for (const c of codes) {
       const d = params[c];
       if (!d?.help || (state && state.params?.[c] === undefined && !d.writeOnly)) continue;
-      out.push([d.label, d.help.startsWith(`${d.label} : `) ? d.help.slice(d.label.length + 3) : d.help]);
+      out.push([d.label, d.help.startsWith(`${d.label} : `) ? d.help.slice(d.label.length + 3) : d.help, c]);
     }
     for (const k of help.video || []) {
       const t = meta.videoHelp?.[k];
@@ -145,7 +223,16 @@ const Sections = (() => {
       const i = t.indexOf(' : ');
       out.push(i > 0 ? [t.slice(0, i), t.slice(i + 3)] : [`VT${k}`, t]);
     }
-    return [...out, ...(help.items || [])];
+    return out;
+  }
+  // Exemples qui valent pour cet ampli
+  const examplesFor = (help, state = null) => (help.examples || [])
+    .filter((x) => !Array.isArray(x) || !state || x[0].every((c) => state.params?.[c] !== undefined)).map((x) => (Array.isArray(x) ? x[1] : x));
+  // Choix d'un réglage à liste que l'ampli accepte ; lost : le texte général en cite d'autres, absents de ce modèle
+  function choices(def, absent = []) {
+    if (def?.type !== 'enum') return { list: [], lost: false };
+    const all = Object.entries(def.options), list = all.filter(([v]) => !absent.includes(+v));
+    return { list, lost: list.length < all.length };
   }
 
   /* ---------- interface ---------- */
@@ -173,19 +260,47 @@ const Sections = (() => {
     syncHead(view);
   }
 
+  // Valeur en cours d'un réglage, en texte ; null : l'ampli ne la donne pas
+  function valueText(def, raw) {
+    if (!def || raw === undefined || raw === null) return null;
+    if (def.type === 'bool') return raw === 1 ? 'Oui' : 'Non';
+    if (def.type === 'enum') return def.options[raw] ?? String(raw);
+    return fmtParamValue(def, paramFromCode(def, raw), raw);
+  }
+  // Un terme à déplier : fermé, il montre sa valeur ; ouvert, l'explication, les choix de cet ampli et l'effet maintenant
+  function fold([term, text, code], open) {
+    const def = App.meta.params?.[code], raw = App.state?.params?.[code], now = valueText(def, raw);
+    const c = choices(def, def ? App.unsupported(code) : []);
+    const e = code && App.effectOf ? App.effectOf(code) : null, note = e && typeof EffectNote === 'function' ? EffectNote(code) : null;
+    note?.update();
+    return h('details', { class: 'help-fold', open },
+      h('summary', {}, h('span', { text: term }), now ? h('span', { class: 'badge', text: now }) : null,
+        e?.state === 'blocked' ? h('span', { class: 'badge warn', text: 'sans effet en ce moment' }) : null),
+      h('p', { text }),
+      c.list.length ? h('p', {}, 'Choix sur ton ampli :', ' ', ...c.list.flatMap(([v, l]) => [h('span', { class: `badge ${+v === raw ? 'ok' : ''}`, text: l }), ' '])) : null,
+      c.lost ? h('p', { text: "Les autres valeurs citées n'existent pas sur ton modèle." }) : null,
+      e?.state === 'ok' ? h('p', { text: 'Agit en ce moment.' }) : null,
+      e?.state === 'unknown' && e.why ? h('p', { text: e.why }) : null,
+      note?.el);
+  }
+
   function helpDialog(title, help) {
     const d = $('#dlg'); d.innerHTML = '';
-    const list = entries(help, App.meta, App.state);
+    const list = entries(help, App.meta, App.state), examples = examplesFor(help, App.state);
+    const own = list.some((x) => App.meta.params?.[x[2]]) && App.state?.model;
     d.append(h('h3', { text: title }),
       h('div', { class: 'help-body' },
         help.intro ? h('p', { text: help.intro }) : null,
         list.length ? h('h4', { text: 'Les réglages et leur effet' }) : null,
-        list.length ? h('dl', { class: 'gloss' }, list.flatMap(([t, x]) => [h('dt', { text: t }), h('dd', { text: x })])) : null,
-        help.examples?.length ? h('h4', { text: 'Exemples' }) : null,
-        help.examples?.length ? h('ul', {}, help.examples.map((x) => h('li', { text: x }))) : null),
+        own ? h('p', { class: 'muted', text: `Aide adaptée à ton ampli (${App.state.model}) : seuls les réglages qu'il a sont montrés.` }) : null,
+        ...list.map((x) => fold(x, list.length === 1)),
+        examples.length ? h('h4', { text: 'Exemples' }) : null,
+        examples.length ? h('ul', {}, examples.map((x) => h('li', { text: x }))) : null),
       h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', autofocus: true, text: 'Fermer', onclick: () => d.close() })));
     d.onclose = null; d.showModal();
   }
+
+  const helpButton = (title, help) => h('button', { class: 'info-btn help-btn', type: 'button', text: '?', title: 'Aide de cette section', 'aria-label': 'Aide de cette section', onclick: (e) => { e.stopPropagation(); helpDialog(title, help); } });
 
   // Titre d'origine (français) de la carte, même si l'affichage est déjà traduit
   function titleOf(h2) {
@@ -206,12 +321,12 @@ const Sections = (() => {
       h2.prepend(h('button', { class: 'fold-btn', type: 'button', title: 'Replier ou déplier', 'aria-label': 'Replier ou déplier', 'aria-expanded': 'true', onclick: (e) => { e.stopPropagation(); toggle(); } }));
       head.addEventListener('click', (e) => { if (!e.target.closest('button, input, select, label, a')) toggle(); });
       const help = helpFor(id, title);
-      if (help) h2.append(h('button', { class: 'info-btn help-btn', type: 'button', text: '?', title: 'Aide de cette section', 'aria-label': 'Aide de cette section', onclick: (e) => { e.stopPropagation(); helpDialog(title, help); } }));
+      if (help) h2.append(helpButton(title, help));
       setFolded(card, !!folded()[card.dataset.fold], false);
     }
     syncHead(view);
   }
 
-  return { HELP, helpFor, entries, adopt, foldAll, syncHead, helpDialog };
+  return { HELP, helpFor, entries, examplesFor, choices, adopt, foldAll, syncHead, helpDialog, helpButton };
 })();
 if (typeof module !== 'undefined') module.exports = Sections;

@@ -32,6 +32,9 @@ function load(files, { asyncClose = true, extra = {} } = {}) {
     APP_INFO: require(PUB + 'version.js').APP_INFO, guidedDialog() {}, matchMedia: () => ({ matches: false }), I18N: { LANGS: {}, lang: 'fr', t: (s) => s, set() {} },
     fetch: async (path, o) => { calls.push({ path: String(path), body: o && o.body ? JSON.parse(o.body) : null }); return { ok: true, status: 200, json: async () => ({}) }; }, ...extra };
   vm.createContext(ctx);
+  // Les écrans Son et Enceintes s'appuient sur soundnow.js, chargé avant eux comme dans index.html
+  const at = files.findIndex((f) => f === 'view-sound.js' || f === 'view-speakers.js');
+  if (at >= 0 && !files.includes('soundnow.js')) files = [...files.slice(0, at), 'soundnow.js', ...files.slice(at)];
   for (const f of files) vm.runInContext(fs.readFileSync(PUB + f, 'utf8'), ctx, { filename: f });
   // recherche dans un arbre d'elements
   const all = (root, out = []) => { const d = root && root._; if (!d) return out; out.push(root); for (const k of d.kids) all(k, out); return out; };

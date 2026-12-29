@@ -129,7 +129,9 @@ function reportDialog() {
   const d = $('#dlg'); d.innerHTML = '';
   const note = h('textarea', { class: 'note', placeholder: "Qu'est-ce qui ne marche pas ? (ex. « le réglage Dialogue ne fait rien »)", 'aria-label': 'Description du problème' });
   const connected = App.status === 'connected';
-  const probe = h('input', { type: 'checkbox', checked: connected, disabled: !connected });
+  // Décoché : le rapport part tout de suite, avec ce que l'appli a déjà lu depuis la connexion. Il relisait tout l'ampli à
+  // chaque envoi (retour du 28 décembre). Coché d'office seulement quand l'ampli n'a pas été reconnu.
+  const probe = h('input', { type: 'checkbox', checked: connected && !App.state?.model, disabled: !connected });
   const status = h('p', { class: 'muted msg' });
   const preview = h('pre', { class: 'report-pre', hidden: true });
   // Aperçu : le rapport tel qu'il partirait maintenant (mêmes arguments que l'envoi), refait quand la note ou la case
@@ -209,7 +211,7 @@ function reportDialog() {
   d.append(h('h3', { text: 'Envoyer un rapport à l\'auteur' }),
     h('p', { class: 'muted', style: 'font-size:13px', text: "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées." }),
     note,
-    h('label', { class: 'check' }, probe, h('span', {}, 'Diagnostic complet', h('small', { class: 'muted', style: 'display:block', text: "Relit tous les réglages de l'ampli (environ 30 s, rien n'est modifié). Recommandé pour un modèle mal reconnu." }))),
+    h('label', { class: 'check' }, probe, h('span', {}, 'Diagnostic complet', h('small', { class: 'muted', style: 'display:block', text: "Facultatif : relit d'abord tous les réglages de l'ampli (30 s à 2 min, rien n'est modifié). Utile seulement si ton modèle est mal reconnu." }))),
     standby, status, code, reopen,
     h('details', { ontoggle: (e) => { previewOpen = !!e.target.open; showPreview(); } },
       h('summary', { class: 'muted', style: 'cursor:pointer;font-size:13px', text: 'Voir le contenu du rapport' }), previewNote, preview),

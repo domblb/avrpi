@@ -127,6 +127,8 @@ function spkPick(x, y, spots, radius) {
   /* --- état d'un canal --- */
   const hasAudio = () => !!App.state?.audio;
   const isActive = (c) => { const a = App.state?.audio; const i = idxOf(c); return !!(a && i >= 0 && a.output[i]); };
+  // Caisson : l'ampli l'annonce actif même quand il ne lui envoie rien, on ne l'affirme pas
+  const knownState = (c) => hasAudio() && c !== 'SW' && c !== 'SW2';
   const isInput = (c) => { const a = App.state?.audio; const i = (App.meta.inputChannels || []).indexOf(c); return !!(a && i >= 0 && a.input[i]); };
   const flatLevels = () => Array((App.state?.levels || chans()).length).fill(50);
   const levelOf = (c) => { const l = App.state?.levels, i = idxOf(c); return l && i >= 0 ? l[i] : null; };
@@ -146,7 +148,11 @@ function spkPick(x, y, spots, radius) {
   const strayLevel = grabThumb(dSlider);
   dSlider.addEventListener('input', () => { if (strayLevel()) { rangeFill(dSlider); return; } draggingLevel = true; rangeFill(dSlider); dVal.textContent = fmtDb(+dSlider.value); sendOne(selected, +dSlider.value); });
   dSlider.addEventListener('change', () => { draggingLevel = false; });
-  const solo = h('button', { class: 'btn', text: 'Isoler (maintenir)', title: 'Maintiens appuyé : les autres canaux descendent au minimum' });
+  // Un appui met en marche, un autre arrête. Il fallait garder le doigt dessus : le téléphone y voyait un appui long,
+  // sélectionnait le texte du bouton et l'écoute s'arrêtait aussitôt (retour du 28 décembre).
+  const SOLO_ON = 'Écouter seule', SOLO_OFF = 'Arrêter : retour normal';
+  const solo = h('button', { class: 'btn', type: 'button', text: SOLO_ON, 'aria-pressed': 'false' });
+  const soloHelp = h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Baisse les autres enceintes au minimum pour entendre surtout celle-ci. Il faut un son en cours. Touche une autre enceinte pour passer à elle.' });
   const restoreSolo = () => App.api('/api/solo', { restore: true }).catch(() => {});
   // Sauvegarde Solo en attente : chaque choix vaut pour la sauvegarde et la liaison montrées (soloKey), que le moteur
   // vérifie de nouveau. Rien n'est envoyé à un autre ampli, rien n'est effacé sans confirmation.
@@ -164,25 +170,47 @@ function spkPick(x, y, spots, radius) {
     pending: "Une sauvegarde Solo est en attente",
   };
   const soloNote = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px' });
-  let soloOn = false;
-  // Refusé (remise en cours, sauvegarde en attente) : rien à relâcher, une seule alerte
-  solo.addEventListener('pointerdown', (e) => { soloOn = true; solo.setPointerCapture(e.pointerId); App.api('/api/solo', { index: idxOf(selected) }).catch(() => { soloOn = false; }); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) solo.addEventListener(ev, () => { if (soloOn) { soloOn = false; restoreSolo(); } });
-  window.addEventListener('blur', () => { if (soloOn) { soloOn = false; restoreSolo(); } });
-  // Appli passée en arrière-plan ou fermée bouton tenu : niveaux remis tout de suite. Dans l'APK, seul fetch atteint le
+  const zero = h('button', { class: 'btn small', text: '0 dB', onclick: () => { dSlider.value = 50; dSlider.dispatchEvent(new Event('input')); dSlider.dispatchEvent(new Event('change')); } });
+  let soloOn = false, soloCh = null;
+  // Refusé (remise en cours, sauvegarde en attente) : rien à arrêter, une seule alerte
+  function startSolo(c) {
+    soloOn = true; soloCh = c;
+    App.api('/api/solo', { index: idxOf(c) }).catch(() => { if (soloCh === c) { soloOn = false; soloCh = null; redraw(); } });
+  }
+  const redraw = () => { if (App.state) update(App.state); };
+  function stopSolo() { if (!soloOn) return; soloOn = false; soloCh = null; restoreSolo(); redraw(); }
+  solo.addEventListener('click', () => { if (soloOn) stopSolo(); else { startSolo(selected); redraw(); } });
+  App.on('view', (id) => { if (id !== 'speakers') stopSolo(); });   // écran quitté : personne ne verrait plus le bouton
+  // Liaison perdue : le moteur remet les niveaux à son retour, l'écoute seule ne reprend pas
+  App.on('status', (d) => { if (d.status !== 'connected') { soloOn = false; soloCh = null; } });
+  // Appli passée en arrière-plan ou fermée pendant l'écoute seule : niveaux remis tout de suite. Dans l'APK, seul fetch atteint le
   // moteur (sendBeacon partait vers le serveur de fichiers de l'appli) ; sur le Web, sendBeacon survit à la fermeture.
-  document.addEventListener('visibilitychange', () => { if (document.hidden && soloOn) { soloOn = false; restoreSolo(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSolo(); });
   window.addEventListener('pagehide', () => {
     if (!soloOn) return;
-    soloOn = false;
+    soloOn = false; soloCh = null;
     if (window.PIONEER_NATIVE?.native) restoreSolo();
     else navigator.sendBeacon?.('/api/solo', new Blob([JSON.stringify({ restore: true })], { type: 'application/json' }));
   });
+  const sameAs = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px' });
+  const SPK_TEXT = {
+    0: ['Aucune', "Aucune enceinte ne joue : choisis A pour retrouver le son."],
+    1: ['A', "Tes enceintes principales jouent. C'est le réglage normal."],
+    2: ['B', "Le second départ joue : des enceintes d'une autre pièce. Sur certains modèles, ce sont les enceintes de hauteur, en plus des principales."],
+    3: ['A + B', 'Les deux départs jouent ensemble.'],
+  };
+  const SAME_AS = {
+    SW: "C'est le même réglage que « Basses » sur l'accueil.",
+    C: "C'est le même réglage que « Voix » sur l'accueil.",
+  };
+  App.on('speakerTest', () => stopSolo());   // le test des enceintes prend la main sur les niveaux
+  const sentLine = h('p', { class: 'muted', hidden: true, style: 'margin:0;font-size:12px' });
+  const detailHelp = Sections.helpButton?.('Enceinte choisie', Sections.HELP['speakers:Enceinte choisie']);
   const detail = h('div', { class: 'card' },
-    h('header', {}, dName, dBadges),
-    h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('span', { class: 'muted', text: 'Niveau du canal' }), dVal), dSlider,
-      h('div', { class: 'row' }, h('button', { class: 'btn small', text: '0 dB', onclick: () => { dSlider.value = 50; dSlider.dispatchEvent(new Event('input')); dSlider.dispatchEvent(new Event('change')); } }), solo), soloNote, recover, forget),
-    h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Niveaux au pas de 0,5 dB (±12 dB). Active = le canal reçoit du signal dans le mode d\'écoute actuel.' }));
+    h('header', {}, h('div', { class: 'row', style: 'gap:6px' }, dName, detailHelp), dBadges),
+    h('div', { class: 'stack' }, h('div', { class: 'row between' }, h('span', { class: 'muted', text: "Niveau de l'enceinte" }), dVal), dSlider, sentLine, sameAs,
+      h('div', { class: 'row' }, zero, solo), soloHelp, soloNote, recover, forget),
+    h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "De -12 à +12 dB, par pas de 0,5 dB. « Ne joue pas » : le mode d'écoute en cours n'envoie rien à cette enceinte." }));
 
   /* --- commandes de la vue --- */
   const emphToggle = h('input', { type: 'checkbox', onchange: () => {
@@ -217,14 +245,16 @@ function spkPick(x, y, spots, radius) {
         h('div', { class: 'card' },
           h('header', {}, h('h2', { text: 'Salle d\'écoute' }), h('span', { class: 'badge', id: 'spkMode' })),
           svg, roomCap,
+          h('button', { class: 'btn', type: 'button', text: 'Tester les enceintes', onclick: () => App.testSpeakers() }),
           h('div', { class: 'row between' },
             h('label', { class: 'row', style: 'gap:8px' }, h('span', { class: 'switch' }, emphToggle, h('i')), 'Balance dirigée (point d\'écoute)'),
             h('label', { class: 'row', style: 'gap:8px' }, h('span', { class: 'switch' }, editToggle, h('i')), 'Déplacer les enceintes'),
             resetLayout))),
       h('div', { class: 'stack' }, detail,
-        h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Système d\'enceintes' }), spkHint), spkSeg),
+        h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Quelles enceintes jouent (A / B)' })), spkSeg, spkHint),
         h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Niveaux' }), resetLevels), table))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('header', {}, h('h2', { text: 'Réglages système (SSC, lecture)' }), h('span', { class: 'muted', text: 'Écriture : voir Terminal, format « ccivv SSC »' })), sscList));
+    h('details', { class: 'raw-data' }, h('summary', { class: 'muted', text: "Données techniques de l'ampli" }),
+      h('p', { class: 'muted', text: "Codes bruts, utiles seulement pour un rapport ou à qui connaît le protocole Pioneer. Rien à régler ici." }), sscList));
 
   let built = false, tableKey = '';
   App.on('meta', () => { built = false; tableKey = ''; spkSeg.innerHTML = ''; });
@@ -255,23 +285,31 @@ function spkPick(x, y, spots, radius) {
     }
     capLvl.textContent = lv == null ? '' : fmtDb(lv);
     dBadges.innerHTML = '';
-    dBadges.append(h('span', { class: `badge ${isActive(c) ? 'ok' : ''}`, text: !a ? 'état inconnu' : isActive(c) ? 'sortie active' : 'inactive' }));
-    if (isInput(c)) dBadges.append(h('span', { class: 'badge', text: 'dans le signal source' }));
+    dBadges.append(h('span', { class: `badge ${knownState(c) && isActive(c) ? 'ok' : ''}`, text: !knownState(c) ? 'état inconnu' : isActive(c) ? 'Joue en ce moment' : 'Ne joue pas' }));
+    if (isInput(c)) dBadges.append(h('span', { class: 'badge', text: 'Présente dans la source' }));
+    const sent = SoundNowCore.speakers(s, App.meta, App.volScale()).list.find((x) => x.c === c);
+    sentLine.hidden = !sent || sent.on !== true || sent.db == null;
+    if (!sentLine.hidden) setParts(sentLine, 'Niveau envoyé :', ` ${sent.db > 0 ? '+' : ''}${sent.db.toFixed(1)} dB`);
+    sameAs.hidden = !SAME_AS[c]; if (SAME_AS[c]) sameAs.textContent = SAME_AS[c];
+    if (soloOn && soloCh !== c) startSolo(c);   // autre enceinte touchée pendant l'écoute seule
     if (!draggingLevel && lv != null) { dSlider.value = lv; rangeFill(dSlider); dVal.textContent = fmtDb(lv); }
     const soloWhy = App.state.soloBlocked ? SOLO_NOTES[App.state.soloBlocked] || SOLO_NOTES.host : App.state.soloPending ? SOLO_NOTES.pending : '';
     recover.hidden = !App.state.soloPending || !!App.state.soloBlocked;
     forget.hidden = soloNote.hidden = !soloWhy;
     soloNote.textContent = soloWhy;
     // Remise des niveaux d'un Solo en cours (relecture jusqu'à une dizaine de secondes) : pas de nouveau Solo d'ici là
-    solo.disabled = lv == null || !!soloWhy || !!App.state.soloRestoring; dSlider.disabled = lv == null;
+    solo.disabled = !soloOn && (lv == null || !!soloWhy || !!App.state.soloRestoring);
+    // Écoute seule : le niveau montré est celui de l'essai, le moteur refuserait qu'on le change
+    dSlider.disabled = zero.disabled = lv == null || soloOn;
+    solo.textContent = soloOn ? SOLO_OFF : SOLO_ON; solo.classList.toggle('primary', soloOn); solo.setAttribute('aria-pressed', String(soloOn));
 
-    // Système d'enceintes (SPK)
+    // Départs d'enceintes (SPK) : libellé court, et sous les boutons ce que fait le choix en cours
     const sp = App.meta.params.SPK;
     if (sp) {
       if (!spkSeg.childElementCount) {
-        for (const [v, label] of Object.entries(sp.options)) spkSeg.append(h('button', { 'data-v': v, text: label, onclick: () => App.set('SPK', v) }));
-        spkHint.textContent = sp.hint || '';
+        for (const [v, label] of Object.entries(sp.options)) spkSeg.append(h('button', { 'data-v': v, text: SPK_TEXT[v]?.[0] || label, onclick: () => App.set('SPK', v) }));
       }
+      spkHint.textContent = SPK_TEXT[s.spk]?.[1] || "L'ampli n'a pas encore dit quelles enceintes jouent.";
       $$('button', spkSeg).forEach((b) => b.classList.toggle('active', s.spk === +b.dataset.v));
     }
     // Tableau des canaux et SSC : reconstruits seulement quand leur contenu change (sinon un clic peut se perdre)
@@ -286,8 +324,8 @@ function spkPick(x, y, spots, radius) {
       if (absent(ch, l)) continue;
       const pick =() => { selected = ch; update(App.state); };
       body.append(h('tr', { tabindex: 0, onclick: pick, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } } },
-        h('td', {}, h('span', { class: `pill ${isActive(ch) ? 'on' : ''}` }), App.meta.channelNames[ch] || ch),
-        h('td', { class: 'muted', text: !a ? '—' : isActive(ch) ? 'actif' : 'inactif' }),
+        h('td', {}, h('span', { class: `pill ${knownState(ch) && isActive(ch) ? 'on' : ''}` }), App.meta.channelNames[ch] || ch),
+        h('td', { class: 'muted', text: !knownState(ch) ? '—' : isActive(ch) ? 'actif' : 'inactif' }),
         h('td', { class: 'mono', text: l == null ? '—' : fmtDb(l) })));
     }
     table.append(body);

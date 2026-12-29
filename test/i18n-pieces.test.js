@@ -46,9 +46,9 @@ test('« Plus » : l\'onglet veut dire « davantage », pas le mode PLUS du cais
   assert.match(read('public/view-install.js'), /1: 'PLUS'/, 'le réglage du caisson porte le nom que lui donne l\'ampli');
 });
 
-test('état d\'une sortie : « inactive » traduit dans chaque langue (accordé avec « sortie »)', async () => {
-  const want = { de: 'inaktiv', es: 'inactiva', ru: 'неактивен', ja: '無効' };
-  for (const [lang, word] of Object.entries(want)) assert.equal((await translator(lang))('inactive'), word, lang);
+test('état d\'une enceinte : « Ne joue pas » traduit dans chaque langue', async () => {
+  const want = { de: 'Spielt nicht', es: 'No suena', ru: 'Не играет', ja: '鳴っていません' };
+  for (const [lang, word] of Object.entries(want)) assert.equal((await translator(lang))('Ne joue pas'), word, lang);
 });
 
 test('écrans : plus de morceau collé à une valeur, ni de virgule décimale française', () => {

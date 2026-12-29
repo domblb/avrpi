@@ -849,18 +849,33 @@ test('balance dirigée : sur le même ampli, l\'arrêter rétablit toujours les 
 
 // ---------- Seconde passe : « Voir le contenu du rapport » montre ce qui part ----------
 
-function reportWindow() {
+function reportWindow(full = true, model = 'VSX-1021') {
   const L = load(['core.js', 'diag.js']);
   const shared = [];
   L.ctx.window.PIONEER_NATIVE = { native: true, shareReport: async (o) => { shared.push(o.text); } };
   const App = L.run('App');
-  App.status = 'connected'; App.host = '10.0.0.5'; App.state = Object.assign(newState(), { model: 'VSX-1021', power: true, volume: 100 });
+  App.status = 'connected'; App.host = '10.0.0.5'; App.state = Object.assign(newState(), { model, power: true, volume: 100 });
   L.run('reportDialog()');
   const els = () => L.dlg.kids.flatMap((k) => L.all(k));
   const details = els().find((e) => e._.tag === 'details'), pre = els().find((e) => e._.tag === 'pre');
   const note = els().find((e) => e._.p.textContent === "Le diagnostic complet y ajoutera les réglages relus sur l'ampli et le test de ses accès réseau.");
-  return { L, shared, details, pre, note, box: els().find((e) => e._.tag === 'input' && e._.a.type === 'checkbox') };
+  const box = els().find((e) => e._.tag === 'input' && e._.a.type === 'checkbox');
+  const first = [box._.p.checked, box._.a.checked].some((v) => v === true || v === '');
+  if (!first) box.checked = false;   // faux DOM : une propriété jamais posée n'y vaut pas false
+  if (full) { box.checked = true; box.fire('change'); }
+  return { L, shared, details, pre, note, box, first };
 }
+
+test('rapport : il part tout de suite, sans relire l\'ampli ; diagnostic complet d\'office seulement si le modèle est inconnu', async () => {
+  const w = reportWindow(false);
+  assert.equal(w.first, false);
+  w.L.dlgFind('Partager autrement').fire('click');
+  for (let i = 0; i < 40 && !w.shared.length; i++) await tick(20);
+  assert.equal(w.shared.length, 1);
+  assert.equal(JSON.parse(w.shared[0]).probe, false);
+  assert.deepEqual(w.L.calls.filter((c) => /refresh|netprobe/.test(c.path)), [], 'aucune relecture');
+  assert.equal(reportWindow(false, null).first, true);
+});
 
 test('rapport : l\'aperçu dit que le diagnostic complet, coché, ajoutera la relecture des réglages', async () => {
   const w = reportWindow();
@@ -1280,4 +1295,14 @@ test('preset remplacé par un autre pendant qu\'il attendait son volume : aucun 
   L.run(`applyPreset(${JSON.stringify({ id: 'p1', name: 'Soir', data: { volume: 79, mute: false } })})`);
   await tick();
   assert.deepEqual(JSON.parse(L.run('JSON.stringify(__toasts)')), []);
+});
+
+// Retour du 28 décembre : « Voix plus claires » n'offrait que Off et Flat sur un VSX-921, sous un texte parlant de Up 1 à 4
+test('options absentes connues d\'avance : VSX-921 sans « Up 1 à 4 », dès la première connexion ; les autres modèles gardent tout', () => {
+  const L = load(['core.js']), App = L.run('App');
+  App.state = { model: 'VSX-921/SYXCN5' };
+  assert.deepEqual([...App.unsupported('ATH')], [2, 3, 4, 5]);
+  assert.deepEqual([...App.unsupported('ATM')], []);
+  App.state = { model: 'VSX-1021' };
+  assert.deepEqual([...App.unsupported('ATH')], []);
 });

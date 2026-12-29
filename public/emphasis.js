@@ -93,7 +93,11 @@ const EmphasisCore = (() => {
     for (const re of FILM) { const id = ok.find((x) => re.test(String(names[x] || ''))); if (id) return id; }
     return null;
   }
-  return { levelsFor, overflow, range, offsets, changedElsewhere, rebase, isStereo, voicePath, filmMode, LO, HI };
+  const WHY = {
+    silent: "L'enceinte du milieu ne joue pas dans ce mode d'écoute : le réglage Voix n'aurait aucun effet.",
+    all: "Dans ce mode d'écoute, toutes les enceintes jouent la même chose : les voix ne peuvent pas ressortir.",
+  };
+  return { levelsFor, overflow, range, offsets, changedElsewhere, rebase, isStereo, voicePath, filmMode, WHY, LO, HI };
 })();
 
 function EmphasisCard() {
@@ -132,6 +136,7 @@ function EmphasisCard() {
     r.addEventListener('input', () => {
       if (stray()) { rangeFill(r); return; }
       if (!App.levelsReady()) { r.value = off[key]; rangeFill(r); return; }
+      App.emit('touched', { code: key });
       drag = true; off[key] = +r.value; rangeFill(r); show(+r.value); write({ ...off });
     });
     r.addEventListener('change', () => { drag = false; });
@@ -161,11 +166,6 @@ function EmphasisCard() {
   const filmBtn = h('button', { class: 'btn small', type: 'button', text: 'Passer en mode Film', onclick: () => { if (filmId) App.cmd('modeSet', filmId); } });
   const why = h('p', {});
   const stereo = h('div', { class: 'conn-help emph-stereo', hidden: true }, why, filmBtn);
-  const WHY = {
-    silent: "L'enceinte du milieu ne joue pas dans ce mode d'écoute : le réglage Voix n'aurait aucun effet.",
-    all: "Dans ce mode d'écoute, toutes les enceintes jouent la même chose : les voix ne peuvent pas ressortir.",
-  };
-
   const reset = h('button', { class: 'btn small', type: 'button', text: "Réglage d'origine", onclick: () => {
     const b = load();
     if (!b?.levels || !App.levelsReady()) return;
@@ -204,9 +204,9 @@ function EmphasisCard() {
     reset.disabled = !b;
     note.hidden = !levels || (!hasC && !hasSW);
     const ids = App.modeIds(s), names = Object.fromEntries(ids.map((id) => [id, App.modeName(id)]));
-    filmId = E.filmMode(ids, names, (id) => App.modeFitsSignal(id, s));
+    filmId = E.filmMode(ids, names, (id) => App.modeFitsSignal(id, s) !== false && !App.modeRefusedHere?.(id));
     const path = hasC && s.power !== false ? E.voicePath(s.mode, names, s.audio?.output, chans()) : null;
-    if (path) why.textContent = WHY[path];
+    if (path) why.textContent = E.WHY[path];
     stereo.hidden = !path; filmBtn.hidden = !filmId || filmId === s.mode;
     voice.lock(!!path);
     // Ampli sans aucun niveau « Up » : ce réglage n'a plus rien à offrir pour la voix

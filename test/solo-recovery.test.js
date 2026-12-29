@@ -147,7 +147,7 @@ test('interface : sauvegarde bloquée ou en attente, Solo désactivé, choix env
   const btn = (t) => L.find(view.el, (d) => d.tag === 'button' && d.p.textContent === t);
   const soloCalls = () => L.calls.filter((c) => c.path === '/api/solo').map((c) => c.body);
   view.update(App.state);
-  const solo = btn('Isoler (maintenir)'), forget = btn('Oublier la sauvegarde Solo'), recover = btn('Récupérer les niveaux avant Solo');
+  const solo = btn('Écouter seule'), forget = btn('Oublier la sauvegarde Solo'), recover = btn('Récupérer les niveaux avant Solo');
   assert.equal(solo._.p.disabled, true);
   assert.equal(forget._.p.hidden, false);
   assert.equal(recover._.p.hidden, true, 'jamais récupérable depuis un autre ampli');
@@ -215,22 +215,33 @@ test('Solo relâché pendant l\'identification : rien ne démarre ; ampli sans i
 });
 
 // Relevé par la contre-expertise de Neon
-test('interface : Solo désactivé pendant la remise des niveaux ; appli en arrière-plan bouton tenu : niveaux remis', async () => {
+test('interface : Solo désactivé pendant la remise des niveaux ; un appui le met en marche, une autre enceinte le suit, arrière-plan ou nouvel appui : niveaux remis', async () => {
   const L = load(['core.js', 'view-speakers.js']);
   L.run(`App.meta.channels = ['FL', 'C', 'FR', 'SL', 'SR', 'SW']; App.meta.channelNames = {}; App.status = 'connected';
     App.state = { model: 'X', mode: '0001', levels: [56, 44, 56, 50, 50, 60], audio: null, ssc: {}, spk: 0, params: {}, soloRestoring: true };`);
   const App = L.run('App'), view = App.views.speakers;
   view.update(App.state);
-  const solo = L.find(view.el, (d) => d.tag === 'button' && d.p.textContent === 'Isoler (maintenir)');
+  const solo = L.find(view.el, (d) => d.tag === 'button' && d.p.textContent === 'Écouter seule');
   assert.equal(solo._.p.disabled, true, 'remise en cours');
   L.run('App.state = { ...App.state, soloRestoring: false };');
   view.update(App.state);
   assert.equal(solo._.p.disabled, false);
-  solo.fire('pointerdown', { pointerId: 1 }); await tick();
+  // Un appui long du téléphone ne passe plus par là : rien ne dépend du doigt gardé sur le bouton
+  solo.fire('pointerdown', { pointerId: 1 }); solo.fire('pointercancel'); await tick();
+  assert.equal(L.calls.filter((c) => c.path === '/api/solo').length, 0);
+  solo.fire('click'); await tick(); view.update(App.state);
+  assert.equal(solo._.p.textContent, 'Arrêter : retour normal');
+  assert.equal(solo._.p.disabled, false);
+  // Le centre touché dans le tableau : c'est lui qu'on écoute
+  const rows = L.all(view.el).filter((e) => e._.tag === 'tr');
+  rows[2].fire('click'); await tick();
+  solo.fire('click'); await tick(); view.update(App.state);
+  assert.equal(solo._.p.textContent, 'Écouter seule');
+  solo.fire('click'); await tick();
   L.ctx.document.hidden = true;
   L.fireDoc('visibilitychange'); await tick();
   const calls = L.calls.filter((c) => c.path === '/api/solo').map((c) => c.body);
-  assert.deepEqual(calls, [{ index: 0 }, { restore: true }]);
+  assert.deepEqual(calls, [{ index: 0 }, { index: 1 }, { restore: true }, { index: 1 }, { restore: true }]);
 });
 
 // Relevés par la relecture de Neon
@@ -269,4 +280,17 @@ test('ampli à une autre adresse, même MAC, remise automatique refusée : récu
   assert.equal(a.avr.state.soloBlocked ?? null, null);
   assert.equal(a.avr.state.soloPending, true);
   stop(a);
+});
+
+test('interface : le caisson n\'est jamais dit « Joue en ce moment », l\'ampli l\'annonce actif sans rien lui envoyer', () => {
+  const L = load(['core.js', 'view-speakers.js']);
+  L.run(`App.meta.channels = ['FL', 'C', 'FR', 'SL', 'SR', 'SW']; App.meta.channelNames = {}; App.status = 'connected';
+    App.state = { model: 'X', mode: '0001', levels: [50, 50, 50, 50, 50, 50], audio: { input: [], output: [1, 0, 1, 0, 0, 1] }, ssc: {}, spk: 0, params: {} };`);
+  const App = L.run('App'), view = App.views.speakers;
+  view.update(App.state);
+  const badge = (t) => !!L.find(view.el, (d) => d.tag === 'span' && /badge/.test(d.a.class || '') && d.p.textContent === t);
+  assert.ok(badge('Joue en ce moment'), 'avant gauche');
+  const rows = L.all(view.el).filter((e) => e._.tag === 'tr');
+  rows.at(-1).fire('click');   // le caisson, dernier du tableau
+  assert.ok(badge('état inconnu'));
 });

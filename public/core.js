@@ -132,9 +132,11 @@ const App = {
   problem(e) {
     this.journal.add(e);
     if (e.sev === 'major') this.toast(e.title, true);
+    this.emit('problem', e);
   },
 
   async api(path, body, method = 'POST') {
+    if (path === '/api/eq') this.emit('touched', { code: 'eq' });
     try {
       const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
       const j = await r.json().catch(() => ({}));
@@ -246,6 +248,7 @@ const App = {
       this.renderTop();
       const v = this.views[this.current];
       if (v && this.state) v.update?.(this.state);
+      this.emit('render', this.state);
     };
     requestAnimationFrame(run); setTimeout(run, 120);
   },
@@ -276,6 +279,8 @@ function onState(s) {
     App.learned[pl.id] = s.display; store.set('learnedModes', App.learned); App.pendingLearn = null;
   }
   if (prev && s.display !== prev.display && /NOT AVAILABLE/i.test(s.display) && Date.now() - (App.lastWrite || 0) < 2500) {
+    // Mode qui vient d'être demandé et pas obtenu : il n'est plus conseillé avec cette source (voir soundnow.js)
+    if (App.modeAsked && Date.now() - App.modeAsked.at < 2500 && s.mode !== App.modeAsked.id) App.noteModeRefused?.(App.modeAsked.id);
     App.problem({ title: "Réglage indisponible dans le mode d'écoute ou la source actuels", advice: "Change de mode d'écoute ou de source, puis réessaie.", raw: s.display });
   }
   App.render();
@@ -409,6 +414,7 @@ function connectSSE() {
     }
     // Mode que la source en cours n'accepte pas : « Détecter les disponibles » les essaie tous et masque les refusés
     if (mode && r.code === 'E02') {
+      App.noteModeRefused?.(mode);
       if (App.canDetectModes?.()) {
         const title = `Le mode « ${App.modeName(mode)} » n'est pas disponible pour l'instant`;
         App.modeRefused = App.signalKey();
@@ -596,6 +602,7 @@ function fmtParamValue(def, v, code) {
 function ParamRow(code, { compact = false, label: plainLabel = null, hint: plainHint = null } = {}) {
   const def = App.meta.params[code];
   const row = h('div', { class: 'param' });
+  const fx = typeof EffectNote === 'function' ? EffectNote(code) : null;   // sans effet dans ce mode : dit pourquoi
   const info = def.help && !plainHint ? InfoToggle(def.help.startsWith(`${def.label} : `) ? def.help.slice(def.label.length + 3) : def.help) : null;
   const hint = plainHint || def.hint;
   const label = h('div', {}, plainLabel || def.label, info?.btn, def.risky ? h('span', { class: 'badge warn', style: 'margin-left:8px', text: 'installation' }) : null,
@@ -653,9 +660,13 @@ function ParamRow(code, { compact = false, label: plainLabel = null, hint: plain
       r.value = clamp(v, def.min, def.max); rangeFill(r); val.textContent = fmtParamValue(def, v, raw);
     };
   }
+  const controls = fx ? $$('input, select, .seg button', row) : [];
+  if (fx) row.append(fx.el);
   return {
     el: row, code,
     update(s) {
+      const blocked = fx?.update().state === 'blocked';
+      if (fx) { row.classList.toggle('na-now', blocked); for (const c of controls) c.disabled = blocked; }
       const raw = s.params[code];
       // Les réglages en écriture seule n'ont pas de valeur lisible : on les montre tant que l'ampli est connecté.
       // (sauf sur un ampli eISCP, qui n'a aucun de ces réglages classiques)
@@ -675,7 +686,7 @@ const _origSet = App.set, _origCmd = App.cmd;
 // Délai au bout duquel une écriture est jugée. Ampli lent : la consigne puis sa relecture attendent chacune un délai.
 App.echoWait = function echoWait() { return Math.max(1800, 3 * (this.meta.commandDelay || 0) + 600); };
 App.set = function set(code, value, confirm) {
-  this.markWrite();
+  this.markWrite(); this.emit('touched', { code, value: +value });
   const def = this.meta.params?.[code], before = this.state?.params?.[code], r = _origSet.call(this, code, value, confirm);
   // Ampli changé avant le jugement (autre adresse, démo) : la valeur lue est celle d'un autre, on ne juge ni n'annule rien
   const link = () => `${this.host}|${!!this.demo}|${this.state?.model || ''}`, from = link();
@@ -713,7 +724,13 @@ App.set = function set(code, value, confirm) {
   return r;
 };
 // Options qu'un modèle remplace par une autre : mémorisées par modèle, masquées dans les listes.
-App.unsupported = function unsupported(code) { return store.get(`unsup:${this.state?.model || ''}`, {})[code] || []; };
+// Celles qu'on sait déjà absentes d'un modèle, sans attendre un premier essai refusé : le texte parlait de « Up 1 à 4 » devant
+// deux boutons « Off » et « Flat » (VSX-921, vérifié sur l'ampli).
+const KNOWN_ABSENT = [{ re: /^VSX-921(?!\d)/, ATH: [2, 3, 4, 5] }];
+App.unsupported = function unsupported(code) {
+  const model = this.state?.model || '', known = KNOWN_ABSENT.find((k) => k.re.test(model))?.[code] || [];
+  return [...new Set([...(store.get(`unsup:${model}`, {})[code] || []), ...known])];
+};
 // Options qui existent ensemble ou pas du tout (Dialog Enhancement : Up 1 à 4, absents du VSX-921)
 const OPTION_FAMILIES = { ATH: [2, 3, 4, 5] };
 App.markUnsupported = function markUnsupported(code, v) {
@@ -723,6 +740,8 @@ App.markUnsupported = function markUnsupported(code, v) {
   store.set(k, all);
 };
 App.cmd = function cmd(name, arg) {
+  if (name === 'modeSet') this.modeAsked = { id: arg, at: Date.now() };
+  if (/^(tone|bass|treble)/.test(name)) this.emit('touched', { code: 'tone' });
   // Pas « + » déjà au plafond : le moteur le refuserait, on ne l'envoie pas (pas d'erreur à chaque répétition du bouton)
   if (Zones.stepBlocked(name, this.state, this.meta)) { this.toast('Limite de sécurité atteinte'); return Promise.resolve(); }
   // Pas écarté par le moteur pour la même raison (taille du pas pas encore lue, un cran sous la limite) : même message

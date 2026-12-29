@@ -137,6 +137,9 @@
     return { row: h('div', { class: 'stack' }, h('div', { class: 'row between' }, label, v), r), set(x) { if (drag || x == null) return; r.value = x; rangeFill(r); v.textContent = `${x > 0 ? '+' : ''}${x} dB`; } };
   };
   let toneCard = null;
+  // Direct, Pure Direct, ou refus tout juste reçu : curseurs grisés, avec la raison et le mode qui les accepte
+  const toneFx = EffectNote('tone'), eqFx = EffectNote('eq');
+  const greyOut = (fx, list, box) => { const off = fx.update().state === 'blocked'; for (const c of list) c.disabled = off; box.classList.toggle('na-now', off); };
 
   /* --- niveau d'entrée de la source en cours (modèles récents, ILA : 50 = 0 dB, ±12 dB) --- */
   const ilaR = h('input', { type: 'range', min: 26, max: 74, step: 1, value: 50, 'aria-label': "Niveau d'entrée" });
@@ -229,13 +232,13 @@
     h('div', { class: 'stack' },
       emphasis.el,
       h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Réglages audio' })), sceneBox, advanced.el),
-      toneCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Tonalité' }), h('label', { class: 'switch' }, toneSw, h('i'))), bass.row, treble.row,
+      toneCard = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Tonalité' }), h('label', { class: 'switch' }, toneSw, h('i'))), toneFx.el, bass.row, treble.row,
         h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Indisponible selon le mode (ex. Direct) : le récepteur affiche alors « NOT AVAILABLE ».' })),
       ilaCard)),
     h('div', { style: 'margin-top:16px' }, curves.el),
     h('div', { class: 'card', style: 'margin-top:16px' },
       h('header', {}, h('h2', { text: 'Égaliseur graphique' }), h('div', { class: 'row' }, eqMode, h('button', { class: 'btn small', text: 'Remettre à plat', onclick: () => { if (!eqVals) return; for (let i = 1; i < eqVals.length; i++) eqVals[i] = 50; $$('.band', eqBox).forEach((b) => { b.querySelector('input').value = 50; b.querySelector('.val').textContent = '0'; }); App.markWrite(); sendEq([...eqVals]); } }))),
-      curveBox, curveHint, eqBox,
+      eqFx.el, curveBox, curveHint, eqBox,
       h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: 'Chaque unité = 0,5 dB, plage ±6 dB. La première valeur (mode) est conservée telle quelle.' })));
 
   let modeKey = '';
@@ -250,9 +253,11 @@
     toneCard.hidden = s.tone == null && s.bass == null; toneSw.checked = !!s.tone; bass.set(s.bass); treble.set(s.treble);
     const eqCard = eqBox.closest('.card'); if (eqCard) eqCard.hidden = !s.eq;
     if (s.eq && (!eqBuilt || s.eq.length - 1 !== eqCount)) buildEq(s.eq.length - 1);
+    greyOut(toneFx, [toneSw, ...$$('input', bass.row), ...$$('input', treble.row)], toneCard);
     buildScenes(s);
     if (s.eq) {
       buildCurves(s);
+      greyOut(eqFx, [...$$('input', eqBox), ...$$('button', curveBox)], eqBox);
       eqMode.textContent = `mode ${String(s.eq[0]).padStart(2, '0')}`;
       if (!eqDrag) { eqVals = [...s.eq]; $$('.band', eqBox).forEach((b) => { const i = +b.dataset.i; b.querySelector('input').value = s.eq[i]; b.querySelector('.val').textContent = eqDb(s.eq[i]); }); }
     }
