@@ -121,10 +121,15 @@ const Diag = (() => {
   // SC-LX87 et SC-LX58, lents à répondre au démarrage : l'alerte restait affichée alors que tout fonctionnait).
   const ASLEEP_MS = 60000;
   const OUTAGE_OVER = ['La connexion a été interrompue un moment', "Elle est revenue d'elle-même. C'est courant juste après l'allumage du récepteur ou au réveil du téléphone."];
-  function createOutage({ journal, now = Date.now, graceMs = 30000 }) {
+  // Appli cachée (away) : Android lui coupe le réseau, un échec n'y dit rien de l'ampli. Il n'est pas compté, et le temps
+  // passé cachée non plus (SC-91, RMM4-PKAH : une alerte à chaque passage en arrière-plan).
+  function createOutage({ journal, now = Date.now, graceMs = 30000, away = () => false }) {
     let since = null, last = 0, logged = null;   // logged : { title, raw } de la ligne mise au journal
+    const pause = () => { if (!logged) since = null; };
     return {
+      pause,
       fail(error, host) {
+        if (away()) { pause(); return; }
         const t = now();
         if (since === null || (!logged && t - last > ASLEEP_MS)) since = t;
         last = t;

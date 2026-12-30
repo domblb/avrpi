@@ -246,7 +246,8 @@ async function runDiag(host) {
   diagBusy = false;
 }
 // Une coupure brève (téléphone qui sort de veille) ne laisse rien au journal ; une coupure qui dure y met une ligne
-const outage = Diag.createOutage({ journal: App.journal });
+const outage = Diag.createOutage({ journal: App.journal, away: () => document.hidden });
+document.addEventListener('visibilitychange', () => { if (document.hidden) outage.pause(); });
 let plainTimer = null, overlayTimer = null;
 // Coupure brève après une connexion réussie (retour dans l'appli, Wi-Fi qui décroche un instant) : l'appli reste
 // visible, grisée et inerte, pendant la reconnexion automatique ; l'écran de connexion ne vient que si elle tarde

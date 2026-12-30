@@ -44,6 +44,8 @@ const SoundNowCore = (() => {
       if (!inp[8]) return result('idle', WHY.lfe);
       return s.audio.output?.[8] === false ? result('unknown') : result('ok');   // caisson muet dans ce mode : rien n'est affirmé
     }
+    // Refusé en Direct et Pure Direct (SC-91, MM3F-KQTC : E02, « STREAM DIRECT » affiché). Ailleurs, il dépend de la source.
+    if (code === 'ATL') return m === 7 || m === 8 ? result('blocked', WHY.direct, NORMAL) : result('unknown');
     const rule = ONLY[code];
     if (!rule || m == null) return result('unknown');
     if (rule[0].includes(m) || ALSO[code]?.includes(m)) return result('ok');
@@ -245,7 +247,7 @@ if (typeof App !== 'undefined') (function soundNow() {
 
   /* --- fenêtre de détail --- */
   let body = null, testBtn = null, keys = {}, cells = {};
-  const EFFECTS = ['ATH', 'ATM', 'ATP', 'ATR', 'ATQ', 'ATS', 'ATT', 'ATU'];
+  const EFFECTS = ['ATH', 'ATL', 'ATM', 'ATP', 'ATR', 'ATQ', 'ATS', 'ATT', 'ATU'];
   function effectRows(s) {
     const caps = App.caps(s), known = (c) => s.params[c] !== undefined;
     const has = (c) => s.levels?.[chans().indexOf(c)] != null;
