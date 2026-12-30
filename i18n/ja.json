@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "どのスピーカーが鳴っているか、アンプからまだ通知がありません。",
  "Ils agissent sur le son": "現在、音に効いている設定",
  "L'ampli ne dit pas s'ils agissent": "効果があるかどうかをアンプが知らせない設定",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "グレー：このスピーカーに音が送られていることを、アンプは確認していません。"
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "グレー：このスピーカーに音が送られていることを、アンプは確認していません。",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "タブの上に「現在の状態」バーを追加：入力、リスニングモード、音量、各スピーカーに送られるレベルを示す部屋の図。",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "サブウーファーを含むスピーカーを 1 台ずつテストし、聞こえ方に応じてアドバイスします。",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "すべての設定に説明を追加：現在の値、お使いのレシーバーで選べる項目、使用例。",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "レシーバーの検索をいつでも停止できます。",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "現在のリスニングモードで効果のない設定は、理由とともにグレー表示されます。",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "アプリを最小化しても誤った障害を報告しなくなり、戻ると再接続します。",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "接続画面を見やすくしました：レシーバーの起動中に表示されるメッセージは 1 つだけです。",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "雰囲気をすばやく切り替えても、前の雰囲気の設定が戻らなくなりました。",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "スピーカー構成：レシーバーが拒否する項目は表示されなくなりました。",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "リモコン：「オーディオ設定」キーは Pioneer の公式リストにあるコードを送信します。",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "「Dialog Enhancement」：Up 1～4 は、6 台以上のスピーカーが鳴っているときだけ選べます。",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "「Dynamic Range」は、レシーバーが受け付けない Direct モードではグレー表示されます。",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "声と低音：声を際立たせることができないリスニングモードでは、「声」スライダーがロックされ、理由が表示されます。"
 }

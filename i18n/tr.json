@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "Amfi hangi hoparlörlerin çaldığını henüz bildirmedi.",
  "Ils agissent sur le son": "Bunlar sesi etkiliyor",
  "L'ampli ne dit pas s'ils agissent": "Amfi bunların etkili olup olmadığını bildirmiyor",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "Gri: amfi bu hoparlöre ses gittiğini doğrulamıyor."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "Gri: amfi bu hoparlöre ses gittiğini doğrulamıyor.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "Sekmelerin üstünde “Şu anda” çubuğu: kaynak, dinleme modu, ses düzeyi ve her hoparlöre gönderilen seviyeyle oda.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Subwoofer dahil hoparlörler tek tek test edilir; duyduğuna göre bir öneri verilir.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Her ayar açıklanır: şu anki değeri, alıcının sunduğu seçenekler ve örnekler.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "Alıcı araması istediğin an durdurulabilir.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Geçerli dinleme modunda etkisi olmayan ayarlar, nedeniyle birlikte gri gösterilir.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "Uygulama simge durumundayken artık yanlış arıza bildirmiyor ve geri döndüğünde yeniden bağlanıyor.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Daha sakin bağlantı ekranı: alıcı açılırken tek bir mesaj.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "Ortamı hızlıca değiştirdiğinde önceki ortamın bir ayarı artık geri gelmiyor.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Hoparlör yapılandırması: alıcının reddettiği bir seçenek artık sunulmuyor.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Uzaktan kumanda: “Ses parametreleri” tuşu, Pioneer'ın resmi listesindeki kodu gönderiyor.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "“Dialog Enhancement”: Up 1 ile 4 arası seviyeler yalnızca beşten fazla hoparlör çalarken sunulur.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "“Dynamic Range”, alıcının reddettiği Direct modunda gri gösterilir.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Ses ve bas: dinleme modu konuşmaları öne çıkaramadığında Ses kaydırıcısı kilitlenir ve nedenini söyler."
 }

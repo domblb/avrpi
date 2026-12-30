@@ -2,9 +2,9 @@
 
 | Latest update on Google Play | New features | Fixes | Receivers confirmed | Beta updates |
 |:---:|:---:|:---:|:---:|:---:|
-| **28 December 2026** | **11** | **100+** | **10 models** | **5** |
+| **28 December 2026** | **11** | **100+** | **15 models** | **5** |
 
-<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 28 December 2026.</sub>
+<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 30 December 2026; the next update is [on its way](#coming-in-the-next-beta-update).</sub>
 
 **Looking for your model? [See the fixes by receiver](#fixes-by-receiver)**
 
@@ -36,6 +36,7 @@ Find your model to see what was changed for it. After an update, the app shows t
 
 | Your receiver | What changed since 1.5.5 |
 |---|---|
+| **SC-91** | Remote control: the "Audio parameters" key sends the code from Pioneer's official list. <sub>(next update)</sub><br>"Dialog Enhancement": levels Up 1 to 4 are only offered when more than five speakers are playing. <sub>(next update)</sub><br>"Dynamic Range" is greyed out in Direct mode, where the receiver refuses it. <sub>(next update)</sub> |
 | **SC-1227** | "Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
 | **SC-LX57** | Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub> |
 | **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
@@ -49,7 +50,7 @@ Find your model to see what was changed for it. After an update, the app shows t
 | **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
 | **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
 | **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
-| **VSX-921** | Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
+| **VSX-921** | "Dialog Enhancement": levels Up 1 to 4 are only offered when more than five speakers are playing. <sub>(next update)</sub><br>Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out. <sub>(next update)</sub><br>Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
 | **VSX-922** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
 | **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
 | **VSX-930** | Guided discovery: the app warns you before a test that cuts the phone's Bluetooth. <sub>(21 Dec)</sub> |
@@ -70,6 +71,7 @@ Find your model to see what was changed for it. After an update, the app shows t
 
 | Update | New features | Fixes |
 |---|:---:|:---:|
+| Next one: not on Google Play yet | 4 | 9 |
 | **28 December 2026** (latest) | 1 | 9 |
 | 26 December 2026 | 3 | 25 |
 | 23 December 2026 | 1 | 7 |
@@ -83,9 +85,26 @@ Find your model to see what was changed for it. After an update, the app shows t
 - **26 December:** the incoming signal on recent receivers, the *Radio* button on the home screen, and a second copy of your settings on Android.
 - **28 December:** the *What's new* window, with the fixes for your receiver.
 
-**The 10 models confirmed by their owners:** VSX-922, VSX-923, VSX-930, VSX-1028, VSX-1122, VSX-1123, VSX-2021, VSX-S520D, SC-LX57 and SC-LX59.
+**The 15 models confirmed by their owners:** VSX-832, VSX-922, VSX-923, VSX-930, VSX-1028, VSX-1122, VSX-1123, VSX-1326, VSX-2021, VSX-S520D, SC-91, SC-1223, SC-LX57, SC-LX59 and SC-LX89.
 
 <sub>Fixes are counted from the [changes made since 1.5.5](https://github.com/domblb/avrpi/compare/v1.5.5...release-1.5.6). Many were found by testing and code reviews, others come from your reports.</sub>
+
+### Coming in the next beta update
+
+This update is not on Google Play yet. It comes from the reports you sent from 27 to 30 December, and from tests on a real VSX-921.
+
+- **See what your receiver is doing.** A *Right now* bar above the tabs shows the source, the listening mode, the volume, and a small plan of the room. Tap it to see the level sent to each speaker. These levels follow your settings, not the loudness of the sound: receivers do not report that.
+- **Test your speakers.** The app plays them one at a time, subwoofer included, and gives advice based on what you hear. Your levels are put back at the end.
+- **Clearer help.** Each setting unfolds to show what it does, its current value, the choices your receiver has, and examples.
+- **No more dead settings.** A setting that has no effect in the current listening mode is greyed out, with the reason and a mode that accepts it.
+- **No more false alert after minimizing the app.** Android cuts the network of a hidden app, and AVRpi took that for a fault. It now lets go of the connection and reconnects when you come back.
+- **Calmer connection screen.** One steady message while the receiver starts up, and a search can be stopped.
+- **SC-91.** The *Audio parameters* key now sends the code from Pioneer's own list. *Dynamic Range* is greyed out in Direct mode, where the receiver refuses it.
+- **Dialog Enhancement.** In the reports, receivers accept levels *Up 1* to *Up 4* only when more than five speakers are playing. The app now offers them in that case only.
+- **Voice slider.** It is locked, with the reason, when the listening mode cannot make voices stand out.
+- **Five more models confirmed by their owners:** SC-91, SC-1223, SC-LX89, VSX-1326 and VSX-832, the first 2017 model. Thank you!
+
+The bar, the speaker test, the greyed-out settings and the fixes from the latest reports were checked with automated tests, not yet on a real receiver.
 
 ### Latest beta update (28 December 2026)
 

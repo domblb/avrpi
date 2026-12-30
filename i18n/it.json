@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "L'ampli non ha ancora indicato quali diffusori suonano.",
  "Ils agissent sur le son": "Queste agiscono sul suono",
  "L'ampli ne dit pas s'ils agissent": "L'ampli non dice se queste hanno effetto",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In grigio: l'ampli non conferma che questo diffusore riceva audio."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In grigio: l'ampli non conferma che questo diffusore riceva audio.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "Barra «In questo momento» sopra le schede: sorgente, modalità di ascolto, volume e la stanza con il livello inviato a ogni diffusore.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Prova dei diffusori uno alla volta, subwoofer compreso, con un consiglio in base a ciò che senti.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Ogni impostazione è spiegata: il valore attuale, le scelte del tuo ricevitore ed esempi.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "La ricerca di un ricevitore si può interrompere in qualsiasi momento.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Le impostazioni senza effetto nella modalità di ascolto attuale sono in grigio, con il motivo.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "Quando l'app è ridotta a icona, non segnala più un falso guasto e si riconnette al tuo ritorno.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Schermata di connessione più calma: un solo messaggio mentre il ricevitore si avvia.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "Quando cambi rapidamente ambiente sonoro, un'impostazione di quello precedente non ritorna più.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Configurazione dei diffusori: una scelta che il ricevitore rifiuta non viene più proposta.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Telecomando: il tasto «Parametri audio» invia il codice dell'elenco ufficiale di Pioneer.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "«Dialog Enhancement»: i livelli da Up 1 a Up 4 sono proposti solo se suonano più di cinque diffusori.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "«Dynamic Range» è in grigio in modalità Direct, dove il ricevitore lo rifiuta.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voce e bassi: il cursore Voce si blocca, e dice perché, quando la modalità di ascolto non può far risaltare le voci."
 }

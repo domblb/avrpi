@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "어떤 스피커에서 소리가 나는지 앰프가 아직 알려 주지 않았습니다.",
  "Ils agissent sur le son": "지금 소리에 작용하는 설정",
  "L'ampli ne dit pas s'ils agissent": "효과가 있는지 앰프가 알려 주지 않는 설정",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "회색: 이 스피커가 소리를 받는지 앰프가 확인해 주지 않습니다."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "회색: 이 스피커가 소리를 받는지 앰프가 확인해 주지 않습니다.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "탭 위에 \"현재 상태\" 표시줄 추가: 입력, 청취 모드, 음량, 각 스피커로 보내는 레벨을 보여 주는 방 그림.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "서브우퍼를 포함한 스피커를 하나씩 테스트하고, 들리는 결과에 따라 조언합니다.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "모든 설정에 설명 추가: 현재 값, 내 리시버에서 고를 수 있는 항목, 예시.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "리시버 검색을 언제든지 중지할 수 있습니다.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "현재 청취 모드에서 효과가 없는 설정은 이유와 함께 회색으로 표시됩니다.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "앱을 최소화해도 더 이상 잘못된 장애를 알리지 않으며, 돌아오면 다시 연결합니다.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "더 차분해진 연결 화면: 리시버가 켜지는 동안 메시지는 하나만 표시됩니다.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "분위기를 빠르게 바꿔도 이전 분위기의 설정이 더 이상 되돌아오지 않습니다.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "스피커 구성: 리시버가 거부하는 항목은 더 이상 표시되지 않습니다.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "리모컨: \"오디오 설정\" 키가 Pioneer 공식 목록의 코드를 보냅니다.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "\"Dialog Enhancement\": Up 1~4 단계는 스피커가 여섯 개 이상 재생 중일 때만 제공됩니다.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "\"Dynamic Range\"는 리시버가 거부하는 Direct 모드에서 회색으로 표시됩니다.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "목소리와 저음: 청취 모드가 목소리를 돋보이게 할 수 없으면 목소리 슬라이더가 잠기고 이유가 표시됩니다."
 }

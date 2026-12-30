@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "功放尚未说明哪些音箱在发声。",
  "Ils agissent sur le son": "这些设置正在影响声音",
  "L'ampli ne dit pas s'ils agissent": "功放不会说明这些设置是否有效果",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "灰色：功放未确认此音箱收到声音。"
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "灰色：功放未确认此音箱收到声音。",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "标签页上方新增“当前状态”栏：输入源、聆听模式、音量，以及显示各音箱发送电平的房间图。",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "逐个测试音箱（包括低音炮），并根据你听到的结果给出建议。",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "每项设置都有说明：当前值、你的接收机可用的选项和示例。",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "可以随时停止搜索接收机。",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "在当前聆听模式下无效的设置会变灰，并说明原因。",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "应用最小化时不再误报故障，返回后会重新连接。",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "连接界面更清爽：接收机启动期间只显示一条消息。",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "快速切换氛围时，上一个氛围的设置不会再恢复。",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "音箱配置：不再提供接收机拒绝的选项。",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "遥控器：“音频参数”键发送 Pioneer 官方列表中的代码。",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "“Dialog Enhancement”：只有超过五只音箱发声时才提供 Up 1 至 4 级。",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "“Dynamic Range”在 Direct 模式下变灰，因为接收机在该模式下会拒绝它。",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "人声与低音：当聆听模式无法突出人声时，“人声”滑块会锁定并说明原因。"
 }

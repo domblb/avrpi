@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "Ресивер ещё не сообщил, какие колонки играют.",
  "Ils agissent sur le son": "Эти настройки действуют на звук",
  "L'ampli ne dit pas s'ils agissent": "Ресивер не сообщает, действуют ли эти настройки",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "Серым: ресивер не подтверждает, что на эту колонку подаётся звук."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "Серым: ресивер не подтверждает, что на эту колонку подаётся звук.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "Панель «Прямо сейчас» над вкладками: источник, режим прослушивания, громкость и комната с уровнем, который идёт на каждую колонку.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Проверка колонок по одной, включая сабвуфер, с советом в зависимости от того, что вы слышите.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Каждая настройка объясняется: текущее значение, варианты вашего ресивера и примеры.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "Поиск ресивера можно остановить в любой момент.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Настройки, которые не действуют в текущем режиме прослушивания, показаны серым с указанием причины.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "Когда приложение свёрнуто, оно больше не сообщает о ложном сбое и подключается снова, когда вы возвращаетесь.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Более спокойный экран подключения: одно сообщение, пока ресивер запускается.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "При быстрой смене атмосферы настройка предыдущей больше не возвращается.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Конфигурация акустики: вариант, который ресивер отклоняет, больше не предлагается.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Пульт: кнопка «Параметры аудио» отправляет код из официального списка Pioneer.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "«Dialog Enhancement»: уровни Up 1–4 предлагаются, только если играет больше пяти колонок.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "«Dynamic Range» показан серым в режиме Direct, где ресивер его отклоняет.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Голос и басы: ползунок «Голос» блокируется с указанием причины, когда режим прослушивания не позволяет выделить голоса."
 }

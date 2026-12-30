@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "Der Verstärker hat noch nicht gemeldet, welche Lautsprecher spielen.",
  "Ils agissent sur le son": "Diese wirken auf den Ton",
  "L'ampli ne dit pas s'ils agissent": "Der Verstärker meldet nicht, ob diese wirken",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In Grau: Der Verstärker bestätigt nicht, dass dieser Lautsprecher Ton bekommt."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In Grau: Der Verstärker bestätigt nicht, dass dieser Lautsprecher Ton bekommt.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "Leiste „Im Moment“ über den Tabs: Quelle, Hörmodus, Lautstärke und der Raum mit dem Pegel, der an jeden Lautsprecher geht.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Lautsprechertest, einer nach dem anderen, auch der Subwoofer, mit einem Rat je nachdem, was du hörst.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Jede Einstellung wird erklärt: ihr aktueller Wert, die Auswahl deines Receivers und Beispiele.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "Eine Receiver-Suche lässt sich jederzeit stoppen.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Einstellungen, die im aktuellen Hörmodus nichts bewirken, sind ausgegraut, mit Begründung.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "Ist die App im Hintergrund, meldet sie keine falsche Störung mehr und verbindet sich wieder, wenn du zurückkommst.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Ruhigerer Verbindungsbildschirm: nur eine Meldung, während der Receiver startet.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "Wenn du die Stimmung schnell wechselst, kommt keine Einstellung der vorherigen mehr zurück.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Lautsprecherkonfiguration: Eine Auswahl, die der Receiver ablehnt, wird nicht mehr angeboten.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Fernbedienung: Die Taste „Audioparameter“ sendet den Code aus der offiziellen Pioneer-Liste.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "„Dialog Enhancement“: Die Stufen Up 1 bis 4 werden nur angeboten, wenn mehr als fünf Lautsprecher spielen.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "„Dynamic Range“ ist im Modus Direct ausgegraut, weil der Receiver es dort ablehnt.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Stimme und Bass: Der Regler „Stimme“ wird gesperrt und nennt den Grund, wenn der Hörmodus Stimmen nicht hervorheben kann."
 }

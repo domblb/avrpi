@@ -72,6 +72,26 @@ const News = (() => {
         [['VSX-922', 'VSX-923'], "Enceintes B : l'appli explique pourquoi rien ne change quand les bornes servent à la zone 2."],
         [['VSX-824'], 'Le volume réglé dès la connexion ne devrait plus se perdre.'],
       ] },
+    { id: 105067, date: null,
+      features: [
+        "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.",
+        "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.",
+        "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.",
+        "Une recherche de récepteur peut être arrêtée à tout moment.",
+      ],
+      general: [
+        "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.",
+        "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.",
+        "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.",
+        "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.",
+        "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.",
+      ],
+      fixes: [
+        [['SC-91'], "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer."],
+        [['SC-91', 'VSX-921'], "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent."],
+        [['SC-91'], "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse."],
+        [['VSX-921'], "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix."],
+      ] },
   ];
   const latest = () => UPDATES[UPDATES.length - 1].id;
   // Mises à jour plus récentes que `seen` (dernière déjà montrée), la plus récente d'abord

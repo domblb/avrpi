@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "De versterker heeft nog niet gemeld welke luidsprekers spelen.",
  "Ils agissent sur le son": "Deze werken op het geluid",
  "L'ampli ne dit pas s'ils agissent": "De versterker meldt niet of deze effect hebben",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In grijs: de versterker bevestigt niet dat deze luidspreker geluid krijgt."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In grijs: de versterker bevestigt niet dat deze luidspreker geluid krijgt.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "Balk „Op dit moment” boven de tabbladen: bron, luistermodus, volume en de kamer met het niveau dat naar elke luidspreker gaat.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Luidsprekertest, één voor één, ook de subwoofer, met advies op basis van wat je hoort.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Elke instelling wordt uitgelegd: de huidige waarde, de keuzes van je receiver en voorbeelden.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "Het zoeken naar een receiver kan op elk moment worden gestopt.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Instellingen zonder effect in de huidige luistermodus zijn grijs, met de reden erbij.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "Als de app op de achtergrond staat, meldt die geen valse storing meer en maakt die opnieuw verbinding zodra je terugkomt.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Rustiger verbindingsscherm: één melding terwijl de receiver opstart.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "Als je snel van sfeer wisselt, komt een instelling van de vorige sfeer niet meer terug.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Luidsprekerconfiguratie: een keuze die de receiver weigert, wordt niet meer aangeboden.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Afstandsbediening: de toets „Audio-instellingen” stuurt de code uit de officiële lijst van Pioneer.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "„Dialog Enhancement”: de niveaus Up 1 tot 4 worden alleen aangeboden als er meer dan vijf luidsprekers spelen.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "„Dynamic Range” is grijs in de modus Direct, waar de receiver het weigert.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Stem en bas: de schuifregelaar Stem wordt vergrendeld, met de reden erbij, als de luistermodus stemmen niet naar voren kan halen."
 }

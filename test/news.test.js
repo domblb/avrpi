@@ -45,7 +45,7 @@ test('mise à jour depuis une version inconnue : tout depuis la 1.5.5, une seule
 });
 
 test('mise à jour depuis une version connue : seulement ce qui est plus récent, et « Tout voir »', () => {
-  const a = app({ seen: News.UPDATES[News.UPDATES.length - 2].id, model: 'VSX-830' });
+  const a = app({ seen: 105065, model: 'VSX-830' });
   a.offer();
   assert.ok(a.texts().includes(EXT)); assert.ok(!a.texts().includes(News.UPDATES[0].features[0]));
   a.L.dlgFind('Tout voir').fire('click');

@@ -1351,5 +1351,18 @@
  "L'ampli n'a pas encore dit quelles enceintes jouent.": "The amp hasn't reported which speakers are playing yet.",
  "Ils agissent sur le son": "These act on the sound",
  "L'ampli ne dit pas s'ils agissent": "The amp doesn't say whether these have an effect",
- "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In gray: the amp doesn't confirm that this speaker is receiving sound."
+ "En gris : l'ampli ne confirme pas que cette enceinte reçoit du son.": "In gray: the amp doesn't confirm that this speaker is receiving sound.",
+ "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.": "\"Right now\" bar above the tabs: source, listening mode, volume, and the room with the level sent to each speaker.",
+ "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.": "Speaker test, one speaker at a time, subwoofer included, with advice based on what you hear.",
+ "Chaque réglage s'explique : sa valeur actuelle, les choix de ton ampli et des exemples.": "Every setting is explained: its current value, the choices your receiver has, and examples.",
+ "Une recherche de récepteur peut être arrêtée à tout moment.": "A receiver search can be stopped at any time.",
+ "Les réglages sans effet dans le mode d'écoute actuel sont grisés, avec la raison.": "Settings with no effect in the current listening mode are greyed out, with the reason.",
+ "Quand l'appli est réduite, elle ne signale plus de fausse panne, et elle se reconnecte à ton retour.": "When the app is minimized, it no longer reports a false fault, and it reconnects when you come back.",
+ "Écran de connexion plus calme : un seul message pendant que l'ampli démarre.": "Calmer connection screen: a single message while the receiver starts up.",
+ "Quand tu changes vite d'ambiance, un réglage de l'ambiance précédente ne revient plus.": "When you change sound atmosphere quickly, a setting from the previous one no longer comes back.",
+ "Configuration des enceintes : un choix que l'ampli refuse n'est plus proposé.": "Speaker configuration: a choice the receiver refuses is no longer offered.",
+ "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Remote control: the \"Audio parameters\" key sends the code from Pioneer's official list.",
+ "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "\"Dialog Enhancement\": levels Up 1 to 4 are only offered when more than five speakers are playing.",
+ "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "\"Dynamic Range\" is greyed out in Direct mode, where the receiver refuses it.",
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out."
 }
