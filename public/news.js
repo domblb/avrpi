@@ -72,7 +72,7 @@ const News = (() => {
         [['VSX-922', 'VSX-923'], "Enceintes B : l'appli explique pourquoi rien ne change quand les bornes servent à la zone 2."],
         [['VSX-824'], 'Le volume réglé dès la connexion ne devrait plus se perdre.'],
       ] },
-    { id: 105067, date: null,
+    { id: 105067, date: '2026-12-30',
       features: [
         "Barre « En ce moment » au-dessus des onglets : source, mode d'écoute, volume, et la pièce avec le niveau envoyé à chaque enceinte.",
         "Test des enceintes une par une, caisson compris, avec un conseil selon ce que tu entends.",
@@ -91,6 +91,19 @@ const News = (() => {
         [['SC-91', 'VSX-921'], "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent."],
         [['SC-91'], "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse."],
         [['VSX-921'], "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix."],
+      ] },
+    { id: 105068, date: null, features: [],
+      general: [
+        "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.",
+        "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.",
+        "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.",
+        "Trois aides qui restaient en français sont traduites.",
+        "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.",
+      ],
+      fixes: [
+        [['VSX-922'], "Vidéo : une résolution que l'ampli refuse n'est plus proposée."],
+        [['VSX-921', 'VSX-922', 'VSX-2021'], "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse."],
+        [['SC-LX87'], "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse."],
       ] },
   ];
   const latest = () => UPDATES[UPDATES.length - 1].id;
