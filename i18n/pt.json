@@ -368,7 +368,7 @@
  "Large D": "Wide D",
  "Large G": "Wide E",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "O relatório contém o modelo e o firmware do amplificador, o que suporta, os últimos comandos trocados e o registo de erros. Nenhum dado pessoal: os endereços IP e MAC estão ocultos.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "O receiver vai testar cada modo de audição (~1 s cada, cerca de um minuto) para ver quais a fonte atual aceita e depois volta ao modo atual. O volume não muda, mas o som muda durante a detecção.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "O receiver vai testar cada modo de audição (~1 s cada, um a dois minutos no total) para ver quais a fonte atual aceita e depois volta ao modo atual. O volume não muda, mas o som muda durante a detecção.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "O servidor recusa qualquer volume acima desse limite (botão, presets, terminal). 0 dB = ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "O volume não vem marcado por padrão; ele é limitado pelo limite de segurança.",
  "Le volume passera de {} à {} (+{} dB).": "O volume passará de {} para {} (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "A enviar…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "O seu volume em relação às outras colunas. 0 dB é neutro; +3 dB nota-se claramente.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "O receiver a que a aplicação está ligada e o seu estado. «Atualizar o estado» volta a ler tudo; «Trocar de receiver» volta à pesquisa.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Os nomes dos modos de audição lidos no visor do teu amplificador. «Esquecer» apaga-os; a aplicação volta a aprendê-los com o uso."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Os nomes dos modos de audição lidos no visor do teu amplificador. «Esquecer» apaga-os; a aplicação volta a aprendê-los com o uso.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Primeira ligação recusada logo após uma pesquisa: a aplicação tenta de novo sozinha durante alguns segundos.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Envio de um relatório: um ecrã confirma que foi recebido, com o seu código.",
+ "Trois aides qui restaient en français sont traduites.": "Três textos de ajuda que continuavam em francês estão agora traduzidos.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Ecrãs táteis: o botão «i» já não fica amarelo depois de fechar a ajuda.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Vídeo: uma resolução que o recetor recusa já não é proposta.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Controle remoto: a tecla «Saída HDMI» fica oculta quando o recetor a recusa.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Vídeo: os ajustes ficam a cinzento quando o recetor está em espera, onde os recusa.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "«Detectar os disponíveis» também testa os modos THX e oculta os que o recetor recusa com esta fonte."
 }

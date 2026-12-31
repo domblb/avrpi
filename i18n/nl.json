@@ -368,7 +368,7 @@
  "Large D": "Wide R",
  "Large G": "Wide L",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Het rapport bevat model en firmware van de versterker, wat hij ondersteunt, de laatst uitgewisselde commando’s en het foutenlogboek. Geen persoonsgegevens: IP- en MAC-adres zijn gemaskeerd.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "De receiver probeert elke luistermodus (~1 s per stuk, ongeveer een minuut) om te zien welke de huidige bron accepteert, en keert dan terug naar de huidige modus. Het volume verandert niet, maar het geluid wel tijdens de detectie.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "De receiver probeert elke luistermodus (~1 s per stuk, in totaal één tot twee minuten) om te zien welke de huidige bron accepteert, en keert dan terug naar de huidige modus. Het volume verandert niet, maar het geluid wel tijdens de detectie.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "De server weigert elk volume boven deze limiet (draaiknop, presets, terminal). 0 dB = ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Het volume is standaard niet aangevinkt; het wordt begrensd door de veiligheidslimiet.",
  "Le volume passera de {} à {} (+{} dB).": "Het volume gaat van {} naar {} (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Bezig met verzenden…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Het volume ten opzichte van de andere luidsprekers. 0 dB is neutraal; +3 dB is duidelijk hoorbaar.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "De receiver waarmee de app verbonden is en de status ervan. „Status vernieuwen” leest alles opnieuw; „Van receiver wisselen” gaat terug naar het zoeken.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "De namen van luistermodi die van het display van je versterker zijn gelezen. „Vergeten” wist ze; de app leert ze opnieuw tijdens het gebruik."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "De namen van luistermodi die van het display van je versterker zijn gelezen. „Vergeten” wist ze; de app leert ze opnieuw tijdens het gebruik.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Eerste verbinding geweigerd vlak na het zoeken: de app probeert het enkele seconden vanzelf opnieuw.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Een rapport verzenden: een scherm bevestigt dat het is ontvangen, met de code.",
+ "Trois aides qui restaient en français sont traduites.": "Drie helpteksten die in het Frans waren gebleven, zijn nu vertaald.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Aanraakschermen: de knop „i” blijft niet meer geel nadat de hulp is gesloten.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Video: een resolutie die de receiver weigert, wordt niet meer aangeboden.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Afstandsbediening: de toets „HDMI-uitgang” is verborgen wanneer de receiver hem weigert.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Video: de instellingen zijn grijs wanneer de receiver in stand-by staat, waar hij ze weigert.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "„Beschikbare detecteren” probeert ook de THX-modi en verbergt de modi die de receiver met deze bron weigert."
 }

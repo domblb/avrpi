@@ -368,7 +368,7 @@
  "Large D": "와이드 우",
  "Large G": "와이드 좌",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "보고서에는 앰프의 모델과 펌웨어, 지원 기능, 최근 주고받은 명령, 오류 기록이 들어 있습니다. 개인 정보는 없으며 IP와 MAC 주소는 가려집니다.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "리시버가 모든 청취 모드를 하나씩 시도하여(각 약 1초, 총 약 1분) 현재 입력 소스에서 사용 가능한 모드를 확인한 뒤 원래 모드로 돌아갑니다. 볼륨은 바뀌지 않지만 감지하는 동안 소리가 바뀝니다.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "리시버가 모든 청취 모드를 하나씩 시도하여(각 약 1초, 총 1~2분) 현재 입력 소스에서 사용 가능한 모드를 확인한 뒤 원래 모드로 돌아갑니다. 볼륨은 바뀌지 않지만 감지하는 동안 소리가 바뀝니다.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "서버는 이 한도를 넘는 볼륨을 모두 거부합니다 (다이얼, 프리셋, 터미널). 0 dB = 기준 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "볼륨은 기본적으로 선택되어 있지 않으며, 안전 한도로 제한됩니다.",
  "Le volume passera de {} à {} (+{} dB).": "볼륨이 {}에서 {}(으)로 바뀝니다 (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "보내는 중…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "다른 스피커와 비교한 음량입니다. 0 dB가 기준이며 +3 dB는 뚜렷하게 들립니다.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "앱이 연결된 리시버와 그 상태입니다. “상태 새로고침”은 모든 내용을 다시 읽고, “리시버 변경”은 검색으로 돌아갑니다.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "앰프 표시창에서 읽은 청취 모드 이름입니다. “삭제”를 누르면 지워지며, 사용하는 동안 앱이 다시 학습합니다."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "앰프 표시창에서 읽은 청취 모드 이름입니다. “삭제”를 누르면 지워지며, 사용하는 동안 앱이 다시 학습합니다.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "검색 직후 첫 연결이 거부된 경우: 앱이 몇 초 동안 자동으로 다시 시도합니다.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "보고서 보내기: 보고서를 받았다는 확인 화면이 코드와 함께 표시됩니다.",
+ "Trois aides qui restaient en français sont traduites.": "프랑스어로 남아 있던 도움말 세 개를 번역했습니다.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "터치 화면: 도움말을 닫은 뒤 \"i\" 버튼이 더 이상 노란색으로 남지 않습니다.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "비디오: 리시버가 거부하는 해상도는 더 이상 표시되지 않습니다.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "리모컨: 리시버가 거부하면 \"HDMI 출력\" 키가 숨겨집니다.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "비디오: 리시버가 설정을 거부하는 대기 상태에서는 설정이 회색으로 표시됩니다.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "\"사용 가능한 모드 감지\"가 THX 모드도 시도하고, 이 입력 소스에서 리시버가 거부하는 모드를 숨깁니다."
 }

@@ -21,18 +21,27 @@
   // Rang d'un mode dans les familles : « Extended Stereo » va avec la stéréo, même sur les modèles 2015 où son code est 0041
   const familyOf = (id) => (App.modeName(id) === 'EXTENDED STEREO' ? 112 : +id);
   const sigKey = () => App.signalKey();
-  const canDetect = () => { const known = new Set(App.modeIds()); return DETECT_IDS.filter((id) => known.has(id)); };   // sans les modes absents de ce modèle
+  // Sans les modes absents de ce modèle ; avec ses modes THX, sauf ceux prévus pour un autre type de signal (stéréo ou
+  // multicanal). Ils n'étaient pas essayés : un SC-LX87 les refusait et ils restaient proposés.
+  const isThx = (id) => (+id >= 51 && +id <= 97) || (+id >= 201 && +id <= 206);
+  const canDetect = () => { const ids = App.modeIds(), known = new Set(ids); return [...DETECT_IDS.filter((id) => known.has(id)), ...ids.filter((id) => isThx(id) && App.modeFitsSignal(id) !== false)]; };
+  // Dernier mode refusé : la détection passe tout de suite au suivant
+  let refused = null;
+  App.on('rejected', (r) => { const id = /^(\d{4})SR$/.exec(r.cmd)?.[1]; if (id && r.sure) refused = id; });
   // Proposé après un mode refusé (voir core.js) ; en eISCP, les modes viennent de l'ampli
   App.canDetectModes = () => App.state?.protocol !== 'eiscp' && !App.state?.limited && canDetect().length > 1;
   const detectBtn = h('button', { class: 'btn small', text: 'Détecter les disponibles', onclick: () => detectModes() });
   const availFor = () => (store.get('avail', {}) || {})[sigKey()];
+  // Mode essayé par la détection dont voici le résultat. « thx » dans la liste : les modes THX l'ont été aussi, ce que ne
+  // faisait pas une version précédente (son résultat, gardé ou importé, ne doit pas les masquer)
+  const wasTried = (id, avail) => DETECT_IDS.includes(id) || (isThx(id) && avail.includes('thx'));
 
   function buildModes(s) {
     const q = search.value.trim().toLowerCase(), cur = s.mode, avail = availFor();
     const all = App.modeIds(s), used = new Set();
     // Grisé : essayé par « Détecter » et refusé avec cette source, ou à défaut réservé à l'autre type de signal (stéréo /
-    // multicanal). Un mode que la détection n'essaie pas (THX, ECO…) n'est pas jugé sur son résultat : il était masqué.
-    const na = (id) => id !== cur && (avail && DETECT_IDS.includes(id) ? !avail.includes(id) : App.modeFitsSignal(id, s) === false);
+    // multicanal). Un mode que la détection n'a pas essayé n'est pas jugé sur son résultat : il était masqué.
+    const na = (id) => id !== cur && (avail && wasTried(id, avail) ? !avail.includes(id) : App.modeFitsSignal(id, s) === false);
     // Les modes que la source actuelle n'accepte pas sont masqués (sauf pendant une recherche, ou sur demande)
     const showNa = !!store.get('showNaModes', false);
     let hiddenNa = 0;
@@ -68,7 +77,7 @@
   async function detectModes() {
     // Ampli en veille : il ne répond à aucun mode (VSX-922, cinquante essais pour rien)
     if (App.state?.power === false) { App.toast("L'ampli est en veille. Allume-le pour commencer.", true); return; }
-    if (!(await confirmDialog('Détecter les modes disponibles ?', "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection."))) return;
+    if (!(await confirmDialog('Détecter les modes disponibles ?', "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection."))) return;
     const orig = App.state.mode, key = sigKey(), found = [];
     const DETECT = canDetect();
     App.detectingModes = true;   // les refus de la détection ne sont pas des erreurs
@@ -83,8 +92,8 @@
     for (let i = 0; i < DETECT.length && !abort && !lost; i++) {
       const id = DETECT[i];
       label.textContent = `Mode ${i + 1}/${DETECT.length} : ${App.modeName(id)}`; bar.firstChild.style.width = `${Math.round(((i + 1) / DETECT.length) * 100)}%`;
-      tried = id;
-      if (App.state.mode !== id) { await App.cmd('modeSet', id); for (let t = 0; t < 14 && here() && App.state.mode !== id; t++) await sleep(100); }
+      tried = id; refused = null;
+      if (App.state.mode !== id) { await App.cmd('modeSet', id); for (let t = 0; t < 14 && here() && App.state.mode !== id && refused !== id; t++) await sleep(100); }
       if (!here()) lost = true;
       else if (App.state.mode === id) { found.push(id); last = id; }
     }
@@ -101,7 +110,7 @@
         return;
       }
     }
-    if (!abort && !lost) { const all = store.get('avail', {}) || {}; all[key] = found; store.set('avail', all); }
+    if (!abort && !lost) { const all = store.get('avail', {}) || {}; all[key] = [...found, 'thx']; store.set('avail', all); }
     App.toast(abort || lost ? 'Détection interrompue' : `${found.length} mode(s) disponibles avec cette source`);
     modeKey = ''; App.render();
   }

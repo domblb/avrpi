@@ -368,7 +368,7 @@
  "Large D": "Широкий П",
  "Large G": "Широкий Л",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Отчёт содержит модель и прошивку ресивера, его возможности, последние команды и журнал ошибок. Никаких личных данных: IP- и MAC-адреса скрыты.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Ресивер попробует каждый режим прослушивания (около 1 с на режим, примерно минуту), чтобы выяснить, какие из них поддерживает текущий источник, затем вернётся к текущему режиму. Громкость не меняется, но во время определения звук будет меняться.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Ресивер попробует каждый режим прослушивания (около 1 с на режим, всего одну-две минуты), чтобы выяснить, какие из них поддерживает текущий источник, затем вернётся к текущему режиму. Громкость не меняется, но во время определения звук будет меняться.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "Сервер отклоняет любую громкость выше этого предела (регулятор, пресеты, терминал). 0 дБ = реф. 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Громкость по умолчанию не отмечена; она ограничена защитным пределом.",
  "Le volume passera de {} à {} (+{} dB).": "Громкость изменится с {} до {} (+{} дБ).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Отправка…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Её громкость относительно других колонок. 0 дБ — нейтрально; +3 дБ хорошо слышны.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "Ресивер, к которому подключено приложение, и его состояние. «Обновить состояние» перечитывает всё; «Сменить ресивер» возвращает к поиску.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Названия режимов прослушивания, прочитанные с дисплея вашего ресивера. «Забыть» стирает их; приложение заново узнаёт их в ходе использования."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Названия режимов прослушивания, прочитанные с дисплея вашего ресивера. «Забыть» стирает их; приложение заново узнаёт их в ходе использования.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Первое подключение отклонено сразу после поиска: приложение само повторяет попытку в течение нескольких секунд.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Отправка отчёта: экран подтверждает, что отчёт получен, и показывает его код.",
+ "Trois aides qui restaient en français sont traduites.": "Три справки, остававшиеся на французском, теперь переведены.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Сенсорные экраны: кнопка «i» больше не остаётся жёлтой после закрытия справки.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Видео: разрешение, которое ресивер отклоняет, больше не предлагается.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Пульт: кнопка «Выход HDMI» скрыта, если ресивер её отклоняет.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Видео: настройки показаны серым, пока ресивер в режиме ожидания, где он их отклоняет.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "«Определить доступные» теперь пробует и режимы THX и скрывает те, которые ресивер отклоняет с этим источником."
 }

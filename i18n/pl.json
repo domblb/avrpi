@@ -368,7 +368,7 @@
  "Large D": "Szeroki P",
  "Large G": "Szeroki L",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Raport zawiera model i firmware amplitunera, obsługiwane funkcje, ostatnie polecenia i dziennik błędów. Żadnych danych osobowych: adresy IP i MAC są zamaskowane.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Amplituner wypróbuje każdy tryb odsłuchu (ok. 1 s każdy, łącznie około minuty), aby sprawdzić, które akceptuje bieżące źródło, a następnie wróci do bieżącego trybu. Głośność się nie zmienia, ale dźwięk zmienia się podczas wykrywania.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Amplituner wypróbuje każdy tryb odsłuchu (ok. 1 s każdy, łącznie od jednej do dwóch minut), aby sprawdzić, które akceptuje bieżące źródło, a następnie wróci do bieżącego trybu. Głośność się nie zmienia, ale dźwięk zmienia się podczas wykrywania.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "Serwer odrzuca każdą głośność powyżej tego limitu (pokrętło, presety, terminal). 0 dB = ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Głośność nie jest domyślnie zaznaczona; jest ograniczona limitem bezpieczeństwa.",
  "Le volume passera de {} à {} (+{} dB).": "Głośność zmieni się z {} na {} (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Wysyłanie…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Jego głośność względem pozostałych głośników. 0 dB to poziom neutralny; +3 dB wyraźnie słychać.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "Amplituner, z którym połączona jest aplikacja, i jego stan. „Odśwież stan” odczytuje wszystko ponownie; „Zmień amplituner” wraca do wyszukiwania.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Nazwy trybów odsłuchu odczytane z wyświetlacza twojego amplitunera. „Zapomnij” je usuwa; aplikacja uczy się ich ponownie w trakcie używania."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Nazwy trybów odsłuchu odczytane z wyświetlacza twojego amplitunera. „Zapomnij” je usuwa; aplikacja uczy się ich ponownie w trakcie używania.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Pierwsze połączenie odrzucone tuż po wyszukiwaniu: aplikacja sama ponawia próbę przez kilka sekund.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Wysyłanie raportu: ekran potwierdza jego odebranie i podaje kod.",
+ "Trois aides qui restaient en français sont traduites.": "Trzy teksty pomocy, które pozostawały po francusku, są już przetłumaczone.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Ekrany dotykowe: przycisk „i” nie pozostaje już żółty po zamknięciu pomocy.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Wideo: rozdzielczość odrzucana przez amplituner nie jest już proponowana.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Pilot: przycisk „Wyjście HDMI” jest ukryty, gdy amplituner go odrzuca.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Wideo: ustawienia są wyszarzone, gdy amplituner jest w trybie czuwania, w którym je odrzuca.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "„Wykryj dostępne” sprawdza też tryby THX i ukrywa te, które amplituner odrzuca z tym źródłem."
 }

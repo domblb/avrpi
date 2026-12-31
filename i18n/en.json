@@ -368,7 +368,7 @@
  "Large D": "Wide R",
  "Large G": "Wide L",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "The report contains the amp's model and firmware, what it supports, the latest commands exchanged and the error log. No personal data: the IP and MAC addresses are masked.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "The receiver will try each listening mode (~1 s each, about a minute) to see which ones the current source accepts, then return to the current mode. The volume does not change, but the sound does during detection.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "The receiver will try each listening mode (~1 s each, one to two minutes in all) to see which ones the current source accepts, then return to the current mode. The volume does not change, but the sound does during detection.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "The server rejects any volume above this limit (dial, presets, terminal). 0 dB = ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Volume is not checked by default; it is capped by the safety limit.",
  "Le volume passera de {} à {} (+{} dB).": "The volume will go from {} to {} (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Sending…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Its volume compared with the other speakers. 0 dB is neutral; +3 dB is clearly audible.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "The receiver the app is connected to, and its status. “Refresh status” reads everything again; “Change receiver” goes back to the search.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "The listening mode names read from your receiver's front display. “Forget” clears them; the app learns them again as you use it."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "The listening mode names read from your receiver's front display. “Forget” clears them; the app learns them again as you use it.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "First connection refused right after a search: the app tries again by itself for a few seconds.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Sending a report: a screen confirms that it was received, with its code.",
+ "Trois aides qui restaient en français sont traduites.": "Three help texts that stayed in French are now translated.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Touch screens: the \"i\" button no longer stays yellow once the help is closed.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Video: a resolution the receiver refuses is no longer offered.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Remote control: the \"HDMI output\" key is hidden when the receiver refuses it.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Video: settings are greyed out while the receiver is on standby, where it refuses them.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "\"Detect available\" also tries the THX modes, and hides those the receiver refuses with this source."
 }

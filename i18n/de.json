@@ -368,7 +368,7 @@
  "Large D": "Wide R",
  "Large G": "Wide L",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Der Bericht enthält Modell und Firmware des Verstärkers, seine Funktionen, die zuletzt ausgetauschten Befehle und das Fehlerprotokoll. Keine persönlichen Daten: IP- und MAC-Adresse sind maskiert.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Der Receiver probiert jeden Hörmodus aus (ca. 1 s pro Modus, insgesamt etwa eine Minute), um zu sehen, welche die aktuelle Quelle akzeptiert, und kehrt dann zum aktuellen Modus zurück. Die Lautstärke ändert sich nicht, aber der Klang ändert sich während der Erkennung.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Der Receiver probiert jeden Hörmodus aus (ca. 1 s pro Modus, insgesamt ein bis zwei Minuten), um zu sehen, welche die aktuelle Quelle akzeptiert, und kehrt dann zum aktuellen Modus zurück. Die Lautstärke ändert sich nicht, aber der Klang ändert sich während der Erkennung.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "Der Server lehnt jede Lautstärke oberhalb dieser Grenze ab (Regler, Presets, Terminal). 0 dB = Ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Die Lautstärke ist standardmäßig nicht angehakt; sie wird durch die Sicherheitsgrenze begrenzt.",
  "Le volume passera de {} à {} (+{} dB).": "Die Lautstärke wird von {} auf {} erhöht (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Wird gesendet…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Seine Lautstärke im Vergleich zu den anderen Lautsprechern. 0 dB ist neutral; +3 dB sind deutlich hörbar.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "Der Receiver, mit dem die App verbunden ist, und sein Status. „Status aktualisieren“ liest alles neu ein; „Receiver wechseln“ führt zurück zur Suche.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Die Namen der Hörmodi, die vom Display deines Verstärkers gelesen wurden. „Vergessen“ löscht sie; die App lernt sie bei der Nutzung wieder."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Die Namen der Hörmodi, die vom Display deines Verstärkers gelesen wurden. „Vergessen“ löscht sie; die App lernt sie bei der Nutzung wieder.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Erste Verbindung direkt nach einer Suche abgelehnt: Die App versucht es einige Sekunden lang von selbst erneut.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Bericht senden: Ein Bildschirm bestätigt den Empfang und zeigt den Code.",
+ "Trois aides qui restaient en français sont traduites.": "Drei Hilfetexte, die auf Französisch geblieben waren, sind jetzt übersetzt.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Touchscreens: Die Taste „i“ bleibt nicht mehr gelb, wenn die Hilfe geschlossen ist.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Video: Eine Auflösung, die der Receiver ablehnt, wird nicht mehr angeboten.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Fernbedienung: Die Taste „HDMI-Ausgang“ wird ausgeblendet, wenn der Receiver sie ablehnt.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Video: Die Einstellungen sind ausgegraut, solange der Receiver im Standby ist, weil er sie dort ablehnt.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "„Verfügbare erkennen“ probiert auch die THX-Modi aus und blendet die aus, die der Receiver mit dieser Quelle ablehnt."
 }

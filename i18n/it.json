@@ -368,7 +368,7 @@
  "Large D": "Wide D",
  "Large G": "Wide S",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Il rapporto contiene modello e firmware dell'ampli, ciò che supporta, gli ultimi comandi scambiati e il registro errori. Nessun dato personale: indirizzi IP e MAC sono mascherati.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Il ricevitore proverà ogni modalità di ascolto (~1 s ciascuna, circa un minuto) per vedere quali la sorgente attuale accetta, poi torna alla modalità attuale. Il volume non cambia, ma il suono cambia durante il rilevamento.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Il ricevitore proverà ogni modalità di ascolto (~1 s ciascuna, da uno a due minuti in tutto) per vedere quali la sorgente attuale accetta, poi torna alla modalità attuale. Il volume non cambia, ma il suono cambia durante il rilevamento.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "Il server rifiuta qualsiasi volume superiore a questo limite (manopola, preset, terminale). 0 dB = rif 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Il volume non è spuntato per impostazione predefinita; è limitato dal limite di sicurezza.",
  "Le volume passera de {} à {} (+{} dB).": "Il volume passerà da {} a {} (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Invio in corso…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Il suo volume rispetto agli altri diffusori. 0 dB è neutro; +3 dB si sente chiaramente.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "Il ricevitore a cui è collegata l'app e il suo stato. «Aggiorna lo stato» rilegge tutto; «Cambia ricevitore» torna alla ricerca.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "I nomi delle modalità di ascolto letti sul display del tuo ampli. «Dimentica» li cancella; l'app li impara di nuovo con l'uso."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "I nomi delle modalità di ascolto letti sul display del tuo ampli. «Dimentica» li cancella; l'app li impara di nuovo con l'uso.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "Prima connessione rifiutata subito dopo una ricerca: l'app riprova da sola per qualche secondo.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Invio di un rapporto: una schermata conferma che è stato ricevuto, con il suo codice.",
+ "Trois aides qui restaient en français sont traduites.": "Tre testi di aiuto rimasti in francese sono ora tradotti.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Schermi touch: il pulsante «i» non resta più giallo quando l'aiuto è chiuso.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Video: una risoluzione che il ricevitore rifiuta non viene più proposta.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Telecomando: il tasto «Uscita HDMI» è nascosto quando il ricevitore lo rifiuta.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Video: le impostazioni sono in grigio quando il ricevitore è in standby, dove le rifiuta.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "«Rileva i disponibili» prova anche le modalità THX e nasconde quelle che il ricevitore rifiuta con questa sorgente."
 }

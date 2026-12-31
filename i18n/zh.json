@@ -368,7 +368,7 @@
  "Large D": "宽右",
  "Large G": "宽左",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "报告包含功放的型号和固件、支持的功能、最近的指令以及错误日志。不含个人数据：IP 和 MAC 地址已隐藏。",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "接收机会逐一尝试每种聆听模式（每种约 1 秒，总计约一分钟），查看当前输入源支持哪些，然后回到当前模式。音量不会改变，但检测期间声音会变化。",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "接收机会逐一尝试每种聆听模式（每种约 1 秒，总计一到两分钟），查看当前输入源支持哪些，然后回到当前模式。音量不会改变，但检测期间声音会变化。",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "服务器会拒绝任何超过此限制的音量（旋钮、预设、终端）。0 dB = 参考值 161。",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "音量默认不勾选；并受安全上限限制。",
  "Le volume passera de {} à {} (+{} dB).": "音量将从 {} 升至 {}（+{} dB）。",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "正在发送…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "它相对于其他扬声器的音量。0 dB 为中性；+3 dB 可以明显听出。",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "应用所连接的接收机及其状态。“刷新状态”会重新读取全部内容；“更换接收机”会返回搜索。",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "从功放显示屏读取到的聆听模式名称。“忘记”会将其清除；应用会在使用中重新学习。"
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "从功放显示屏读取到的聆听模式名称。“忘记”会将其清除；应用会在使用中重新学习。",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "搜索后首次连接被拒绝时：应用会在几秒内自动重试。",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "发送报告：会有一个界面确认报告已收到，并显示其代码。",
+ "Trois aides qui restaient en français sont traduites.": "三处仍为法语的帮助文字现已翻译。",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "触摸屏：关闭帮助后，“i”按钮不再保持黄色。",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "视频：不再提供接收机拒绝的分辨率。",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "遥控器：接收机拒绝“HDMI 输出”键时，该键会隐藏。",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "视频：接收机待机时会拒绝这些设置，因此它们会变灰。",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "“检测可用项”现在也会尝试 THX 模式，并隐藏接收机在此输入源下拒绝的模式。"
 }

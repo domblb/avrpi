@@ -368,7 +368,7 @@
  "Large D": "Geniş Sağ",
  "Large G": "Geniş Sol",
  "Le rapport contient le modèle et le firmware de l'ampli, ce qu'il sait faire, les dernières commandes échangées et le journal des erreurs. Aucune donnée personnelle : l'adresse IP et l'adresse MAC sont masquées.": "Rapor amfinin modelini ve yazılımını, desteklediklerini, son gönderilen komutları ve hata günlüğünü içerir. Kişisel veri yok: IP ve MAC adresleri gizlenir.",
- "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, environ une minute) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Alıcı, mevcut kaynağın hangilerini kabul ettiğini görmek için her dinleme modunu deneyecek (her biri yaklaşık 1 sn, toplamda yaklaşık bir dakika), sonra mevcut moda döner. Ses seviyesi değişmez ama algılama sırasında ses değişir.",
+ "Le récepteur va essayer chaque mode d'écoute (~1 s chacun, une à deux minutes en tout) pour voir lesquels la source actuelle accepte, puis revient au mode actuel. Le volume ne change pas, mais le son change pendant la détection.": "Alıcı, mevcut kaynağın hangilerini kabul ettiğini görmek için her dinleme modunu deneyecek (her biri yaklaşık 1 sn, toplamda bir iki dakika), sonra mevcut moda döner. Ses seviyesi değişmez ama algılama sırasında ses değişir.",
  "Le serveur refuse tout volume au-dessus de cette limite (cadran, presets, terminal). 0 dB = réf 161.": "Sunucu bu sınırın üzerindeki her ses seviyesini reddeder (kadran, presetler, terminal). 0 dB = ref 161.",
  "Le volume n'est pas coché par défaut ; il est plafonné par la limite de sécurité.": "Ses seviyesi varsayılan olarak işaretli değildir; güvenlik sınırıyla kısıtlanır.",
  "Le volume passera de {} à {} (+{} dB).": "Ses seviyesi {} değerinden {} değerine çıkacak (+{} dB).",
@@ -1372,5 +1372,13 @@
  "Envoi en cours…": "Gönderiliyor…",
  "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Diğer hoparlörlere göre ses düzeyi. 0 dB nötrdür; +3 dB açıkça duyulur.",
  "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "Uygulamanın bağlı olduğu alıcı ve durumu. “Durumu yenile” her şeyi yeniden okur; “Alıcıyı değiştir” aramaya geri döner.",
- "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Amfinin ekranından okunan dinleme modu adları. “Unut” onları siler; uygulama kullandıkça yeniden öğrenir."
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Amfinin ekranından okunan dinleme modu adları. “Unut” onları siler; uygulama kullandıkça yeniden öğrenir.",
+ "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.": "İlk bağlantı aramadan hemen sonra reddedilirse uygulama birkaç saniye boyunca kendisi yeniden dener.",
+ "Envoi d'un rapport : un écran confirme qu'il est bien reçu, avec son code.": "Rapor gönderme: bir ekran raporun alındığını koduyla birlikte onaylar.",
+ "Trois aides qui restaient en français sont traduites.": "Fransızca kalan üç yardım metni artık çevrildi.",
+ "Écran tactile : le bouton « i » ne reste plus jaune une fois l'aide refermée.": "Dokunmatik ekranlar: “i” düğmesi yardım kapatıldıktan sonra artık sarı kalmıyor.",
+ "Vidéo : une résolution que l'ampli refuse n'est plus proposée.": "Video: alıcının reddettiği bir çözünürlük artık sunulmuyor.",
+ "Télécommande : la touche « Sortie HDMI » est masquée quand l'ampli la refuse.": "Uzaktan kumanda: “HDMI çıkışı” tuşu, alıcı reddettiğinde gizlenir.",
+ "Vidéo : les réglages sont grisés quand l'ampli est en veille, où il les refuse.": "Video: ayarlar, alıcının onları reddettiği bekleme modunda gri gösterilir.",
+ "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.": "“Kullanılabilenleri algıla” THX modlarını da dener ve alıcının bu kaynakla reddettiklerini gizler."
 }
