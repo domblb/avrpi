@@ -786,7 +786,6 @@
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "",
  "Test des autres accès réseau de l'ampli…": "",
  "Envoyer à l'auteur": "",
- "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "",
  "Copier le code": "",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "",
  "Mon ampli fonctionne": "",
@@ -1014,7 +1013,6 @@
  "ne répond pas encore : il sort peut-être de veille": "",
  "« {} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.": "",
  "Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.": "",
- "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.": "",
  "Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.": "",
  "Pas de réponse pour l'instant. Réessaie plus tard.": "",
  "Envoyer automatiquement les vérifications de compatibilité": "",
@@ -1364,5 +1362,15 @@
  "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "",
  "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "",
  "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "",
- "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": ""
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "",
+ "Rapport bien reçu": "",
+ "Rapport gardé, pas encore envoyé": "",
+ "Merci ! Tu n'as rien d'autre à faire.": "",
+ "Le site ne répond pas pour l'instant. L'appli enverra ce rapport toute seule plus tard : inutile de recommencer.": "",
+ "Code du rapport": "",
+ "Pour recevoir une réponse, ouvre aussi un ticket GitHub : le code du rapport y est déjà.": "",
+ "Envoi en cours…": "",
+ "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "",
+ "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "",
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": ""
 }

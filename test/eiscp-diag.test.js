@@ -179,8 +179,9 @@ test('question eISCP du site (« ?E_DIM ») : seulement « DIMQSTN » part, la r
   assert.ok(sent.every((f) => f.endsWith('QSTN')), `rien d'autre qu'une question : ${sent.join(' ')}`);
   assert.deepEqual(r.avr.state.eiscp.unknown.DIM, { n: 1, v: '01' });
   assert.equal(r.avr.state.eiscp.na.ACE.sent, 'ACEQSTN');
-  await until(() => r.log.some((l) => l.dir === 'rx' && l.text === 'E_DIM01'), 3000);
-  assert.ok(r.log.some((l) => l.dir === 'rx' && l.text === 'E_ACEN/A'), r.log.map((l) => l.text).join(' | '));
+  const got = (text) => r.log.some((l) => l.dir === 'rx' && l.text === text);
+  await until(() => got('E_DIM01') && got('E_ACEN/A'), 3000).catch(() => {});
+  assert.ok(got('E_DIM01') && got('E_ACEN/A'), r.log.map((l) => l.text).join(' | '));
   stop(r);
 });
 

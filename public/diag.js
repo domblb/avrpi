@@ -125,6 +125,23 @@ async function openTicket(report, id) {
   openExternal(Diag.ticketUrl(report, { repo: APP_INFO.repo, id }));
 }
 
+// Envoi abouti, ou rapport gardé en attendant le site : cet écran remplace le formulaire. La confirmation tenait dans une
+// petite ligne grise et le bouton d'envoi redevenait actif : le même rapport arrivait trois fois en 22 secondes (SC-LX87).
+function sentScreen(d, { id, onTicket }) {
+  const close = h('button', { class: 'btn primary', type: 'button', text: 'Fermer', onclick: () => d.close() });
+  d.innerHTML = '';
+  d.append(h('div', { class: 'sent', role: 'status' },
+    h('span', { class: `sent-mark ${id ? '' : 'wait'}`, 'aria-hidden': 'true', html: icon(id ? 'check' : 'clock') }),
+    h('h3', { text: id ? 'Rapport bien reçu' : 'Rapport gardé, pas encore envoyé' }),
+    h('p', { text: id ? "Merci ! Tu n'as rien d'autre à faire." : "Le site ne répond pas pour l'instant. L'appli enverra ce rapport toute seule plus tard : inutile de recommencer." }),
+    id ? h('div', { class: 'sent-code' }, h('span', { class: 'muted', text: 'Code du rapport' }), h('strong', { text: id }),
+      h('button', { class: 'btn small', type: 'button', text: 'Copier le code', onclick: () => copyText(id, 'Code copié') })) : null,
+    id ? h('p', { class: 'muted', style: 'font-size:13px', text: 'Pour recevoir une réponse, ouvre aussi un ticket GitHub : le code du rapport y est déjà.' }) : null),
+  h('div', { class: 'actions', style: 'flex-wrap:wrap' },
+    h('button', { class: 'btn', type: 'button', text: 'Ouvrir un ticket GitHub', onclick: () => onTicket() }), close));
+  d.scrollTop = 0; close.focus();
+}
+
 function reportDialog() {
   const d = $('#dlg'); d.innerHTML = '';
   const note = h('textarea', { class: 'note', placeholder: "Qu'est-ce qui ne marche pas ? (ex. « le réglage Dialogue ne fait rien »)", 'aria-label': 'Description du problème' });
@@ -162,8 +179,16 @@ function reportDialog() {
   // Le diagnostic n'est fait qu'une fois : un second envoi (ticket après un envoi direct raté…) reprend le même contenu,
   // et un rapport déjà parti n'est pas renvoyé (sentId : son code)
   let scanned = false, network = null, sentId = null;
+  const sendBtn = h('button', { class: 'btn primary', type: 'button', hidden: !!App.demo, text: "Envoyer à l'auteur", onclick: () => go('upload') });
+  // Fenêtre fermée ou reprise par une autre pendant l'envoi : elle n'est pas remplacée, un message bref suffit
+  const finish = (report, id) => {
+    if (d.open && note.isConnected) return sentScreen(d, { id, onTicket: () => openTicket(report, id).catch(() => {}) });
+    App.toast(id ? 'Rapport bien reçu' : 'Rapport gardé, pas encore envoyé');
+  };
   const go = async (how) => {
+    if (how === 'upload' && sentId && prepared) return finish(prepared, sentId);   // déjà reçu (ticket ouvert avant)
     busy(true); status.classList.remove('err');
+    if (how === 'upload') sendBtn.textContent = 'Envoi en cours…';
     try {
       if (probe.checked && !scanned && App.status === 'connected') {
         status.textContent = 'Lecture de tous les réglages de l\'ampli…';
@@ -183,14 +208,13 @@ function reportDialog() {
       if (how === 'upload') {
         const r = await outbox.submit(report);
         id = r.id || null; queued = !!r.queued;
-        if (id) { sentId = id; showCode(id); }
+        if (id) sentId = id;
       } else if (how === 'ticket' && !sentId && !App.demo) {
         try { id = await uploadReport(report); } catch { /* hors ligne ou site indisponible : le fichier est à joindre au ticket */ }
         if (id) { sentId = id; showCode(id); }
       }
       if (how === 'upload') {
-        if (id) status.textContent = 'Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.';
-        else if (queued) status.textContent = "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.";
+        if (id || queued) finish(report, id);
         else { status.textContent = 'Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.'; status.classList.add('err'); }
       } else if (how === 'ticket') {
         const sent = sentId;
@@ -206,6 +230,7 @@ function reportDialog() {
     } catch (e) {
       status.textContent = `Envoi impossible : ${e.message || e}`; status.classList.add('err');
     }
+    sendBtn.textContent = "Envoyer à l'auteur";
     busy(false);
   };
   d.append(h('h3', { text: 'Envoyer un rapport à l\'auteur' }),
@@ -220,7 +245,7 @@ function reportDialog() {
       h('button', { class: 'btn', type: 'button', text: NATIVE() ? 'Partager autrement' : 'Télécharger le fichier', onclick: () => go('share') }),
       h('button', { class: `btn ${App.demo ? 'primary' : ''}`, type: 'button', text: 'Ouvrir un ticket GitHub', onclick: () => go('ticket') }),
       // Rapport d'un ampli simulé : sans intérêt pour l'auteur, pas d'envoi direct en démo
-      h('button', { class: 'btn primary', type: 'button', hidden: !!App.demo, text: "Envoyer à l'auteur", onclick: () => go('upload') })));
+      sendBtn));
   d.onclose = null;
   if (!d.open) d.showModal();
 }
@@ -355,7 +380,7 @@ function worksDialog() {
   const send = h('button', { class: 'btn primary', type: 'button', text: 'Envoyer', disabled: !ok, onclick: async () => {
     send.disabled = true; status.classList.remove('err');
     const r = await outbox.submit(Diag.buildProfile({ ...reportInput(), works: true }));
-    if (r.id) status.textContent = 'Merci ! La fiche de ton ampli a été envoyée.';
+    if (r.id) { status.textContent = 'Merci ! La fiche de ton ampli a été envoyée.'; status.classList.add('ok'); send.hidden = true; }
     else if (r.queued) status.textContent = "Merci ! Le site ne répond pas pour l'instant : la fiche sera envoyée automatiquement plus tard.";
     else { status.textContent = 'Le site a refusé cette fiche.'; status.classList.add('err'); }
   } });

@@ -143,6 +143,7 @@ function guidedDialog() {
         code.innerHTML = ''; code.hidden = false;
         code.append(h('strong', { style: 'font-size:20px;letter-spacing:2px;margin-right:10px', text: id }), btn('Copier le code', () => copyText(id, 'Code copié'), 'small'));
         status.textContent = 'Merci ! Résultat envoyé. Indique ce code si tu écris à l\'auteur.';
+        status.classList.add('ok'); send.hidden = true;
         store.set('lastReport', Date.now());
       } else if (r.queued) status.textContent = "Merci ! Le site ne répond pas pour l'instant : le résultat sera envoyé automatiquement plus tard.";
       else { status.textContent = 'Le site a refusé ce résultat. Ouvre plutôt un ticket GitHub.'; status.classList.add('err'); send.disabled = false; ticket.hidden = false; }

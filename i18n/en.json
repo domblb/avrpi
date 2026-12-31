@@ -786,7 +786,6 @@
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Each press moves to the next mode, like the button on the remote.",
  "Test des autres accès réseau de l'ampli…": "Testing the amp's other network access…",
  "Envoyer à l'auteur": "Send to the author",
- "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Report sent. Quote this code in your message or GitHub issue.",
  "Copier le code": "Copy the code",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "The amp is in standby. Switch it on before the full diagnostic, otherwise it refuses most questions.",
  "Mon ampli fonctionne": "My amp works",
@@ -1014,7 +1013,6 @@
  "ne répond pas encore : il sort peut-être de veille": "not answering yet: it may be waking from standby",
  "« {} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.": "“{}” only partly applied: connection lost. Apply it again once reconnected.",
  "Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.": "Wi-Fi dropped during the search. Check it, then search again.",
- "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.": "The website isn't answering right now: the report will be sent automatically later.",
  "Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.": "The website refused this report. Open a GitHub issue instead.",
  "Pas de réponse pour l'instant. Réessaie plus tard.": "No answer right now. Try again later.",
  "Envoyer automatiquement les vérifications de compatibilité": "Send compatibility checks automatically",
@@ -1364,5 +1362,15 @@
  "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Remote control: the \"Audio parameters\" key sends the code from Pioneer's official list.",
  "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "\"Dialog Enhancement\": levels Up 1 to 4 are only offered when more than five speakers are playing.",
  "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "\"Dynamic Range\" is greyed out in Direct mode, where the receiver refuses it.",
- "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out."
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out.",
+ "Rapport bien reçu": "Report received",
+ "Rapport gardé, pas encore envoyé": "Report saved, not sent yet",
+ "Merci ! Tu n'as rien d'autre à faire.": "Thank you! There is nothing else to do.",
+ "Le site ne répond pas pour l'instant. L'appli enverra ce rapport toute seule plus tard : inutile de recommencer.": "The website isn't answering right now. The app will send this report by itself later: no need to try again.",
+ "Code du rapport": "Report code",
+ "Pour recevoir une réponse, ouvre aussi un ticket GitHub : le code du rapport y est déjà.": "To get an answer, open a GitHub issue as well: the report code is already in it.",
+ "Envoi en cours…": "Sending…",
+ "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Its volume compared with the other speakers. 0 dB is neutral; +3 dB is clearly audible.",
+ "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "The receiver the app is connected to, and its status. “Refresh status” reads everything again; “Change receiver” goes back to the search.",
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "The listening mode names read from your receiver's front display. “Forget” clears them; the app learns them again as you use it."
 }

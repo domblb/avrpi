@@ -786,7 +786,6 @@
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Cada pulsación pasa al modo siguiente, como el botón del mando.",
  "Test des autres accès réseau de l'ampli…": "Probando los otros accesos de red del amplificador…",
  "Envoyer à l'auteur": "Enviar al autor",
- "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Informe enviado. Indica este código en tu mensaje o en tu issue de GitHub.",
  "Copier le code": "Copiar el código",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "El amplificador está en espera. Enciéndelo antes del diagnóstico completo; si no, rechaza la mayoría de las consultas.",
  "Mon ampli fonctionne": "Mi amplificador funciona",
@@ -1014,7 +1013,6 @@
  "ne répond pas encore : il sort peut-être de veille": "aún no responde: puede que esté saliendo del modo de espera",
  "« {} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.": "«{}» aplicado solo en parte: conexión perdida. Vuelve a aplicarlo cuando se haya reconectado.",
  "Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.": "El Wi-Fi se cortó durante la búsqueda. Compruébalo y vuelve a buscar.",
- "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.": "El sitio no responde por ahora: el informe se enviará automáticamente más tarde.",
  "Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.": "El sitio ha rechazado este informe. Abre mejor una incidencia en GitHub.",
  "Pas de réponse pour l'instant. Réessaie plus tard.": "Sin respuesta por ahora. Vuelve a intentarlo más tarde.",
  "Envoyer automatiquement les vérifications de compatibilité": "Enviar automáticamente las comprobaciones de compatibilidad",
@@ -1364,5 +1362,15 @@
  "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Mando a distancia: la tecla «Parámetros de audio» envía el código de la lista oficial de Pioneer.",
  "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "«Dialog Enhancement»: los niveles Up 1 a 4 solo se ofrecen si suenan más de cinco altavoces.",
  "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "«Dynamic Range» aparece en gris en modo Direct, donde el receptor lo rechaza.",
- "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voz y graves: el control Voz se bloquea, y dice por qué, cuando el modo de escucha no puede resaltar las voces."
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Voz y graves: el control Voz se bloquea, y dice por qué, cuando el modo de escucha no puede resaltar las voces.",
+ "Rapport bien reçu": "Informe recibido",
+ "Rapport gardé, pas encore envoyé": "Informe guardado, aún sin enviar",
+ "Merci ! Tu n'as rien d'autre à faire.": "¡Gracias! No tienes que hacer nada más.",
+ "Le site ne répond pas pour l'instant. L'appli enverra ce rapport toute seule plus tard : inutile de recommencer.": "El sitio no responde por ahora. La aplicación enviará este informe sola más tarde: no hace falta volver a intentarlo.",
+ "Code du rapport": "Código del informe",
+ "Pour recevoir une réponse, ouvre aussi un ticket GitHub : le code du rapport y est déjà.": "Para recibir una respuesta, abre también una incidencia en GitHub: el código del informe ya está incluido.",
+ "Envoi en cours…": "Enviando…",
+ "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Su volumen respecto a los demás altavoces. 0 dB es neutro; +3 dB se nota claramente.",
+ "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "El receptor al que está conectada la aplicación y su estado. «Actualizar el estado» vuelve a leerlo todo; «Cambiar de receptor» vuelve a la búsqueda.",
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "Los nombres de los modos de escucha leídos en la pantalla de tu amplificador. «Olvidar» los borra; la aplicación los vuelve a aprender con el uso."
 }

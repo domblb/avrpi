@@ -786,7 +786,6 @@
  "Chaque appui passe au mode suivant, comme la touche de la télécommande.": "Elke druk gaat naar de volgende modus, zoals de knop op de afstandsbediening.",
  "Test des autres accès réseau de l'ampli…": "Andere netwerktoegang van de versterker testen…",
  "Envoyer à l'auteur": "Naar de auteur sturen",
- "Rapport envoyé. Indique ce code dans ton message ou ton issue GitHub.": "Rapport verzonden. Vermeld deze code in je bericht of GitHub-issue.",
  "Copier le code": "Code kopiëren",
  "L'ampli est en veille. Allume-le avant le diagnostic complet, sinon il refuse la plupart des questions.": "De versterker staat in stand-by. Zet hem aan vóór de volledige diagnose, anders weigert hij de meeste vragen.",
  "Mon ampli fonctionne": "Mijn versterker werkt",
@@ -1014,7 +1013,6 @@
  "ne répond pas encore : il sort peut-être de veille": "antwoordt nog niet: ontwaakt misschien uit stand-by",
  "« {} » appliqué en partie : connexion perdue. Applique-le de nouveau une fois reconnecté.": "„{}” slechts gedeeltelijk toegepast: verbinding verloren. Pas het opnieuw toe zodra de verbinding terug is.",
  "Le Wi-Fi a décroché pendant la recherche. Vérifie-le, puis relance la recherche.": "De wifi viel weg tijdens het zoeken. Controleer de wifi en zoek opnieuw.",
- "Le site ne répond pas pour l'instant : le rapport sera envoyé automatiquement plus tard.": "De website reageert nu niet: het rapport wordt later automatisch verzonden.",
  "Le site a refusé ce rapport. Ouvre plutôt un ticket GitHub.": "De website heeft dit rapport geweigerd. Open liever een GitHub-issue.",
  "Pas de réponse pour l'instant. Réessaie plus tard.": "Nu geen antwoord. Probeer het later opnieuw.",
  "Envoyer automatiquement les vérifications de compatibilité": "Compatibiliteitscontroles automatisch verzenden",
@@ -1364,5 +1362,15 @@
  "Télécommande : la touche « Paramètres audio » envoie le code de la liste officielle de Pioneer.": "Afstandsbediening: de toets „Audio-instellingen” stuurt de code uit de officiële lijst van Pioneer.",
  "« Dialog Enhancement » : les niveaux Up 1 à 4 ne sont proposés que si plus de cinq enceintes jouent.": "„Dialog Enhancement”: de niveaus Up 1 tot 4 worden alleen aangeboden als er meer dan vijf luidsprekers spelen.",
  "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse.": "„Dynamic Range” is grijs in de modus Direct, waar de receiver het weigert.",
- "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Stem en bas: de schuifregelaar Stem wordt vergrendeld, met de reden erbij, als de luistermodus stemmen niet naar voren kan halen."
+ "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix.": "Stem en bas: de schuifregelaar Stem wordt vergrendeld, met de reden erbij, als de luistermodus stemmen niet naar voren kan halen.",
+ "Rapport bien reçu": "Rapport ontvangen",
+ "Rapport gardé, pas encore envoyé": "Rapport bewaard, nog niet verzonden",
+ "Merci ! Tu n'as rien d'autre à faire.": "Bedankt! Je hoeft verder niets te doen.",
+ "Le site ne répond pas pour l'instant. L'appli enverra ce rapport toute seule plus tard : inutile de recommencer.": "De website reageert nu niet. De app verzendt dit rapport later vanzelf: opnieuw proberen is niet nodig.",
+ "Code du rapport": "Rapportcode",
+ "Pour recevoir une réponse, ouvre aussi un ticket GitHub : le code du rapport y est déjà.": "Wil je een antwoord, open dan ook een GitHub-issue: de rapportcode staat er al in.",
+ "Envoi en cours…": "Bezig met verzenden…",
+ "Son volume par rapport aux autres enceintes. 0 dB est neutre ; +3 dB s'entend nettement.": "Het volume ten opzichte van de andere luidsprekers. 0 dB is neutraal; +3 dB is duidelijk hoorbaar.",
+ "L'ampli auquel l'appli est reliée et son état. « Rafraîchir l'état » relit tout ; « Changer de récepteur » revient à la recherche.": "De receiver waarmee de app verbonden is en de status ervan. „Status vernieuwen” leest alles opnieuw; „Van receiver wisselen” gaat terug naar het zoeken.",
+ "Les noms de modes d'écoute lus sur la façade de ton ampli. « Oublier » les efface ; l'appli les réapprend à l'usage.": "De namen van luistermodi die van het display van je versterker zijn gelezen. „Vergeten” wist ze; de app leert ze opnieuw tijdens het gebruik."
 }

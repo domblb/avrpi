@@ -77,7 +77,9 @@ input[type=range]::-moz-range-thumb { width:16px; height:16px; border-radius:50%
 input[type=range]:disabled { opacity:.4; cursor:not-allowed; } input[type=range]:disabled::-webkit-slider-thumb { cursor:not-allowed; }
 .info-btn::after { content:''; position:absolute; top:-11px; right:-11px; bottom:-11px; left:-11px; }   /* cible tactile de 40 px autour du petit bouton */
 .info-btn { position:relative; display:inline-grid; place-items:center; width:18px; height:18px; margin-left:8px; border-radius:50%; border:1px solid var(--line2); background:var(--panel2); color:var(--muted); font:600 11px/1 system-ui,sans-serif; cursor:pointer; vertical-align:middle; padding:0; }
-.info-btn:hover, .info-btn.on { background:var(--accent); color:#1a1000; border-color:var(--accent); }
+.info-btn.on { background:var(--accent); color:#1a1000; border-color:var(--accent); }
+/* Écran tactile : « :hover » reste après l'appui, le bouton refermé restait jaune */
+@media (hover:hover) { .info-btn:hover { background:var(--accent); color:#1a1000; border-color:var(--accent); } }
 .param > .info-box { order:99; flex:1 0 100%; max-width:none; margin-top:0; }
 .info-box { margin-top:6px; padding:8px 10px; border-radius:8px; background:var(--panel2); font-size:12px; line-height:1.45; color:var(--fg); max-width:60ch; }
 .gloss dt { font-weight:650; margin-top:10px; } .gloss dd { margin:2px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
@@ -142,7 +144,10 @@ input[type=range]:disabled { opacity:.4; cursor:not-allowed; } input[type=range]
 #progressLog { list-style:none; margin:8px 0 0; padding:0; font:12.5px ui-monospace,monospace; color:var(--muted); display:flex; flex-direction:column; gap:3px; max-height:130px; overflow:auto; } #progressLog li.ok { color:var(--ok-ink); }
 .found { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; } .found button { width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; }
 .or { text-align:center; color:var(--muted); font-size:12px; position:relative; } .or span { background:var(--panel); padding:0 10px; position:relative; z-index:1; } .or::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px solid var(--line); }
-.msg { min-height:20px; margin:0; font-size:13px; } .msg.err { color:var(--bad); }
+.msg { min-height:20px; margin:0; font-size:13px; } .msg.err { color:var(--bad); } .msg.ok { color:var(--ok-ink); font-size:15px; font-weight:600; }
+.sent { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; } .sent h3, .sent p { margin:0; }
+.sent-mark { display:grid; place-items:center; width:64px; height:64px; border-radius:50%; border:2px solid currentColor; color:var(--ok-ink); } .sent-mark.wait { color:var(--warn); } .sent-mark svg { width:34px; height:34px; }
+.sent-code { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; } .sent-code strong { font-size:20px; letter-spacing:2px; }
 
 dialog { background:var(--panel); color:var(--fg); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(480px,92vw); box-shadow:var(--shadow); } dialog::backdrop { background:rgba(0,0,0,.6); backdrop-filter:blur(3px); }
 dialog h3 { margin-bottom:12px; } .news { display:flex; flex-direction:column; gap:10px; max-height:min(62vh,560px); overflow:auto; } .news h4 { margin:8px 0 0; font-size:14px; } .news-list { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.4; } dialog .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }

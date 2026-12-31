@@ -40,7 +40,7 @@ const IGNORE = new Set([
 ]);
 const skip = (s) => IGNORE.has(s) || /^[a-z0-9]+:\S/.test(s)      // « vue:Titre de carte » (aide des sections)
   || !/[a-zà-ÿ]/.test(s)                                           // tout en capitales : nom affiché par l'ampli
-  || /^application\//.test(s) || /=>|;\s|^\s*[.#\[]|^\^|\\d|^https?:|^\/|function\s*\(/.test(s);
+  || /^application\//.test(s) || /=>|^[a-z-]+:[^;]*;|^\s*[.#\[]|^\^|\\d|^https?:|^\/|function\s*\(/.test(s);
 
 // Chaînes littérales d'un source JavaScript ou Java, commentaires exclus ; ${…} devient {}
 function literals(src) {

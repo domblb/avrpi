@@ -288,24 +288,25 @@
   const raw = (s, k) => s.video[k];
   const width = (s, k) => String(raw(s, k)).length;
   const setVT = (s, k, n) => App.set(`VT${k}`, String(n).padStart(width(s, k), '0'));
-  let dragging = false;
+  let dragging = false, controls = [];
   const sliderEls = {};
 
   function build(s) {
-    enumBox.innerHTML = '';
+    enumBox.innerHTML = ''; controls = [];
+    const ctl = (e) => { controls.push(e); return e; };
     for (const [k, def] of Object.entries(ENUMS)) {
       const v = raw(s, k); if (v === undefined) continue;
       enumBox.append(h('div', { class: 'param' }, (() => { const it = App.meta.videoHelp?.[k] ? InfoToggle(App.meta.videoHelp[k]) : {}; return h('div', {}, def.label, it.btn, h('small', { text: `VT${k}` }), it.box); })(),
         h('div', { class: 'seg wrap' }, Object.entries(def.options)
           .filter(([c]) => k !== 'C' || c < 8 || s.levelsMode === 'CLV' || +v >= 8)   // 4K : générations récentes
           .filter(([c]) => +v === +c || !App.unsupported(`VT${k}`).includes(+c))   // refusé par ce modèle
-          .map(([c, o]) => h('button', { class: +v === +c ? 'active' : '', text: o, onclick: () => setVT(s, k, +c) })))));
+          .map(([c, o]) => ctl(h('button', { class: +v === +c ? 'active' : '', text: o, onclick: () => setVT(s, k, +c) }))))));
     }
     if (!enumBox.children.length) enumBox.append(h('p', { class: 'muted', text: 'Aucun paramètre vidéo reçu du récepteur.' }));
     sliderBox.innerHTML = '';
     for (const [k, [name, min, max]] of Object.entries(SLIDERS)) {
       if (raw(s, k) === undefined) continue;
-      const r = h('input', { type: 'range', min, max, value: +raw(s, k), 'aria-label': name });
+      const r = ctl(h('input', { type: 'range', min, max, value: +raw(s, k), 'aria-label': name }));
       const val = h('b', { class: 'mono', text: rel(+raw(s, k)) });
       const send = throttle((n) => setVT(App.state, k, n), 150);
       r.addEventListener('input', () => { dragging = true; rangeFill(r); val.textContent = rel(+r.value); send(+r.value); });
@@ -336,6 +337,10 @@
     const k = JSON.stringify(Object.keys(s.video)) + Object.keys(ENUMS).map((x) => s.video[x]).join() + s.levelsMode + App.unsupported('VTC').join();
     if (k !== key && !dragging) { key = k; build(s); }
     for (const [kk, e] of Object.entries(sliderEls)) if (!dragging && s.video[kk] !== undefined) { e.r.value = +s.video[kk]; e.val.textContent = rel(+s.video[kk]); rangeFill(e.r); }
+    // Zone principale en veille (zone 2 en marche) : l'ampli refuse tous ces réglages (SC-LX87)
+    const off = s.power === false;
+    for (const b of controls) b.disabled = off;
+    enumBox.classList.toggle('na-now', off); sliderBox.classList.toggle('na-now', off);
   }
   App.register('video', { el, update, title: 'Vidéo', icon: 'tv', available: (s) => App.caps(s).video });
 })();
