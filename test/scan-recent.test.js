@@ -20,7 +20,7 @@ function engineWith({ ports, answers = [], port = null }) {
   let config = {};
   const waited = [], calls = [];
   const avr = new Avr({ createSocket: () => new EventEmitter() });
-  avr.connect = (...a) => calls.push(a);
+  avr.connect = (...a) => calls.push(a.slice(0, 3));
   const engine = createEngine({ avr, identifyFn: async () => null, discoverFn: async () => [],
     diagnoseFn: async (host) => ({ host, verdict: 'eiscp', port, eiscpVerified: false, ports }),
     wakeFn: async (h, p) => { waited.push(p); return answers.includes(p); },

@@ -437,6 +437,9 @@ function connectSSE() {
     }
     // Configuration des enceintes que ce modèle n'a pas (« 07SSF » → E06 sur un VSX-921) : retirée de sa liste
     if (code2 === 'SSF' && r.code === 'E06' && r.sure && awake) App.markUnsupported('SSF', parseInt(r.cmd, 10));
+    // Résolution vidéo (« 09VTC » → E06) et touche « Sortie HDMI » (« HPA » → E04) absentes du VSX-922 : même règle
+    if (code2 === 'VTC' && r.code === 'E06' && r.sure && awake) App.markUnsupported('VTC', parseInt(r.cmd, 10));
+    if (r.cmd === 'HPA' && r.code === 'E04' && r.sure && awake) App.markUnsupported('key', 'HPA');
     if (code2 === 'ATH' && r.code === 'E02') App.markUnsupported('ATH', parseInt(r.cmd, 10));
     const what = Diag.rejectedWhat(r, App.meta);
     if (!what.skip) App.problem(Diag.rejectedEntry(r, what.label));

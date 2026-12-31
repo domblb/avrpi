@@ -7,8 +7,9 @@
   const once = (name, label, title) => h('button', { class: 'btn', type: 'button', title: title || label, text: label, onclick: () => App.cmd(name) });
   // Touches sans équivalent eISCP (le pont répond « E04 ») : masquées sur un Pioneer récent, avec leur carte
   const status = once('keyStatus', 'ⓘ Statut');
+  const hdmi = once('keyOutputParam', 'Sortie HDMI');
   const params = h('div', { class: 'card' }, h('header', {}, h('h2', { text: 'Menus de paramètres' })),
-    h('div', { class: 'chips' }, once('keyAudioParam', 'Paramètres audio'), once('keyVideoParam', 'Paramètres vidéo'), once('keyOutputParam', 'Sortie HDMI'), once('keyChannel', 'Sélection du canal')),
+    h('div', { class: 'chips' }, once('keyAudioParam', 'Paramètres audio'), once('keyVideoParam', 'Paramètres vidéo'), hdmi, once('keyChannel', 'Sélection du canal')),
     h('p', { class: 'muted', style: 'margin:0;font-size:12px', text: "Ces touches envoient les mêmes codes que la télécommande de l'ampli : elles ouvrent ses menus sur l'afficheur et la TV. Selon le modèle, certaines n'ont pas d'effet." }),
     h('div', { class: 'row' }, h('button', { class: 'btn danger', type: 'button', text: 'Quitter les menus', onclick: () => App.cmd('keyOff') })));
   const pad = h('div', { class: 'dpad' },
@@ -23,6 +24,7 @@
     lcd.firstChild.textContent = s.display || '—';
     const eiscp = s.protocol === 'eiscp';
     status.hidden = eiscp; params.hidden = eiscp;
+    hdmi.hidden = App.unsupported('key').includes('HPA');
   }
   App.register('remote', { el, update, title: 'Télécommande', icon: 'dpad' });
 })();

@@ -298,6 +298,7 @@
       enumBox.append(h('div', { class: 'param' }, (() => { const it = App.meta.videoHelp?.[k] ? InfoToggle(App.meta.videoHelp[k]) : {}; return h('div', {}, def.label, it.btn, h('small', { text: `VT${k}` }), it.box); })(),
         h('div', { class: 'seg wrap' }, Object.entries(def.options)
           .filter(([c]) => k !== 'C' || c < 8 || s.levelsMode === 'CLV' || +v >= 8)   // 4K : générations récentes
+          .filter(([c]) => +v === +c || !App.unsupported(`VT${k}`).includes(+c))   // refusé par ce modèle
           .map(([c, o]) => h('button', { class: +v === +c ? 'active' : '', text: o, onclick: () => setVT(s, k, +c) })))));
     }
     if (!enumBox.children.length) enumBox.append(h('p', { class: 'muted', text: 'Aucun paramètre vidéo reçu du récepteur.' }));
@@ -332,7 +333,7 @@
   }
   function update(s) {
     renderSignal(s);
-    const k = JSON.stringify(Object.keys(s.video)) + Object.keys(ENUMS).map((x) => s.video[x]).join() + s.levelsMode;
+    const k = JSON.stringify(Object.keys(s.video)) + Object.keys(ENUMS).map((x) => s.video[x]).join() + s.levelsMode + App.unsupported('VTC').join();
     if (k !== key && !dragging) { key = k; build(s); }
     for (const [kk, e] of Object.entries(sliderEls)) if (!dragging && s.video[kk] !== undefined) { e.r.value = +s.video[kk]; e.val.textContent = rel(+s.video[kk]); rangeFill(e.r); }
   }

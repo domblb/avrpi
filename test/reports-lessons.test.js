@@ -193,7 +193,7 @@ test('rÃ©cepteur endormi : une seule connexion tenue ouverte, la question reposÃ
 function engineWith({ diagnoseFn, wakeFn }) {
   let config = {};
   const avr = new Avr({ createSocket: fakeNet({}) });
-  const calls = [], waited = [], progress = []; avr.connect = (...a) => calls.push(a);
+  const calls = [], waited = [], progress = []; avr.connect = (...a) => calls.push(a.slice(0, 3));
   const engine = createEngine({ avr, identifyFn: async () => null, diagnoseFn, wakeFn: wakeFn && ((h, p) => { waited.push([h, p]); return wakeFn(h, p); }), discoverFn: async () => [],
     store: { getConfig: () => config, saveConfig: (c) => { config = c; }, loadPresets: () => [], savePresets: () => {} } });
   engine.subscribe?.((ev, data) => { if (ev === 'progress') progress.push(data.message); });
