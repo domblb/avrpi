@@ -105,6 +105,8 @@ window.PIONEER_NATIVE = {
   setVolumeKeys: (on) => { if (plugin) plugin.setVolumeKeys({ enabled: !!on }).catch(() => {}); },
   // Robot de test de Google (Firebase Test Lab) : l'appli n'y est ni comptée ni rapportée (voir createSiteFetch)
   testLab: () => (plugin ? plugin.isTestLab().then((r) => r.testLab === true) : Promise.resolve(false)),
+  // Numéro de version Android installé (versionCode), joint aux rapports
+  appBuild: () => (plugin ? plugin.appBuild().then((r) => r.build) : Promise.resolve(null)),
   // Rapport de diagnostic (fichier joint au mail ou partagé) et liens externes
   shareReport: (r) => plugin.shareReport(r),
   openUrl: (url) => { plugin?.openUrl({ url }).catch(() => {}); },

@@ -30,7 +30,7 @@ function meta(r, id, now = new Date()) {
   const n = (v) => (Number.isInteger(v) && v >= 0 && v < 100 ? v : 0);
   const g = r.guided && typeof r.guided === 'object' ? { yes: n(r.guided.yes), no: n(r.guided.no), unknown: n(r.guided.unknown) } : null;
   return {
-    id, at: now.toISOString(), kind: r.kind, version: short(r.version, 12), platform: short(r.platform, 12),
+    id, at: now.toISOString(), kind: r.kind, version: short(r.version, 12), build: Number.isInteger(r.build) && r.build > 0 && r.build < 1e9 ? r.build : null, platform: short(r.platform, 12),
     model: plain(r.receiver?.model, 40), firmware: plain(r.receiver?.firmware, 40), limited: !!r.receiver?.limited,
     works: typeof r.works === 'boolean' ? r.works : null, request: r.request === true, guided: g, note: short(r.note, 120) || '',
     // Settings the receiver refused, each kept with the receiver's state at that moment (app 1.5.5+): how many.
@@ -59,7 +59,7 @@ function parse(body) {
 
 const line = (r) => [
   r.id, r.at.slice(0, 16).replace('T', ' '), r.kind === 'profile' ? (r.request ? 'idea  ' : r.works === false ? 'KO    ' : 'works ') : 'report',
-  r.model || '?', `fw ${r.firmware || '?'}`, `v${r.version || '?'} ${r.platform || ''}`.trim(),
+  r.model || '?', `fw ${r.firmware || '?'}`, `v${r.version || '?'}${r.build ? `+${r.build}` : ''} ${r.platform || ''}`.trim(),
   r.limited ? 'limited' : '', r.guided ? `guided ${r.guided.yes} ok / ${r.guided.no} ko / ${r.guided.unknown} ?` : '',
   r.check ? `check v${r.check.version} ${r.check.mode} ${r.check.failed}/${r.check.asked}${r.check.targeted ? ` model v${r.check.targeted}` : ''}` : '',
   r.refused ? `refused ${r.refused}` : '',

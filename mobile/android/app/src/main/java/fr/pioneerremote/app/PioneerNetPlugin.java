@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -187,6 +189,19 @@ public class PioneerNetPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("testLab", "true".equals(Settings.System.getString(getContext().getContentResolver(), "firebase.test.lab")));
         call.resolve(r);
+    }
+
+    /** Numéro de version installé (versionCode) : le seul qui distingue deux mises à jour de la même version X.Y.Z. */
+    @PluginMethod
+    public void appBuild(PluginCall call) {
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            JSObject r = new JSObject();
+            r.put("build", Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode);
+            call.resolve(r);
+        } catch (PackageManager.NameNotFoundException e) {
+            call.resolve();   // inconnu : le rapport part sans ce numéro
+        }
     }
 
     /** Boutons de volume du téléphone : interceptés par MainActivity et renvoyés à la WebView quand c'est activé. */

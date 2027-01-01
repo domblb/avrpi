@@ -5,6 +5,9 @@ const NATIVE = () => window.PIONEER_NATIVE?.native ? window.PIONEER_NATIVE : nul
 // la boutique. Plateforme annoncée au site et dans les rapports : « play » pour cette version-là.
 const APK = typeof ApkUpdate !== 'undefined' ? ApkUpdate : null;
 const PLATFORM = () => (!NATIVE() ? 'web' : APK ? 'android' : 'play');
+// Numéro de version Android (versionCode) : toutes les mises à jour de la bêta portent le même « X.Y.Z »
+let appBuild = null;
+NATIVE()?.appBuild?.().then((b) => { appBuild = b; }).catch(() => {});
 // Tout ce qui part vers le site passe par ici : rien depuis un robot de Google (voir createSiteFetch)
 const siteFetch = Diag.createSiteFetch({ fetch: (...a) => fetch(...a), testLab: () => NATIVE()?.testLab?.() });
 
@@ -59,7 +62,7 @@ function journalDialog() {
 /* --- rapport de diagnostic --- */
 function reportInput(note = '', probe = false, network = null) {
   return {
-    app: APP_INFO, platform: PLATFORM(), state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
+    app: APP_INFO, build: appBuild, platform: PLATFORM(), state: App.demo ? { ...App.state, model: `${App.state?.model || '?'} (démo)` } : App.state, host: App.demo ? null : App.host,
     config: { commandDelay: App.meta.commandDelay, volumeScale: App.meta.volumeScale, maxVolume: App.meta.maxVolume, lang: I18N.lang, userAgent: navigator.userAgent },
     caps: App.caps(), unsupported: store.get(`unsup:${App.state?.model || ''}`, {}),
     // Réglages refusés par cet ampli, avec son état à ce moment (voir noteRefused)
@@ -404,7 +407,7 @@ window.reportDialog = reportDialog;
 function noteRefused(note, r) {
   const model = App.state?.model;
   if (App.demo || !model) return;
-  store.set(`refusals:${model}`, note(store.get(`refusals:${model}`, []), r, App.state));
+  store.set(`refusals:${model}`, note(store.get(`refusals:${model}`, []), r, App.state, Date.now(), Diag.versionTag(APP_INFO.version, appBuild)));
 }
 App.on('rejected', (r) => noteRefused(Diag.noteRefusal, r));
 App.on('accepted', (r) => noteRefused(Diag.noteAccepted, r));

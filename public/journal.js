@@ -273,6 +273,12 @@ const Diag = (() => {
   // Un refus (E02, E06…) s'explique presque toujours par un réglage de l'ampli : zone éteinte, source, mode d'écoute,
   // configuration d'enceintes. Chaque refus est gardé avec cet état, et avec l'état dans lequel le même réglage a été
   // accepté s'il l'a été : le rapport les donne côte à côte. Des codes et des booléens, rien qui identifie l'ampli.
+  // Version qui a vu chaque refus : « 1.5.6+105069 » (le second nombre est celui d'Android, seul à distinguer deux mises à
+  // jour de la bêta). Un refus noté sous une ancienne version reste joint aux rapports suivants : sans elle, un défaut
+  // corrigé semblait revenir. v0 : première version qui l'a vu ; v : la dernière. Absentes : noté avant que ce soit retenu.
+  const VERSION_TAG = /^\d{1,3}\.\d{1,3}\.\d{1,3}(\+\d{1,9})?$/;
+  const buildOf = (b) => (Number.isInteger(b) && b > 0 && b < 1e9 ? b : null);
+  const versionTag = (version, build = null) => { const t = `${version}${buildOf(build) ? `+${build}` : ''}`; return VERSION_TAG.test(t) ? t : null; };
   const REFUSAL_MAX = 20, STATE_FLAGS = ['power', 'z2', 'z3', 'hdz'], STATE_CODES = ['input', 'z2input', 'mode', 'speakers'];
   const refusalState = (s) => ({
     power: s?.power ?? null, z2: s?.z2?.power ?? null, z3: s?.z3?.power ?? null, hdz: s?.hdz?.power ?? null,
@@ -280,19 +286,19 @@ const Diag = (() => {
   });
   // Réglage visé, sans sa valeur : « 45ZGB » et « 52ZGB » sont le même
   const settingOf = (cmd) => String(cmd || '').replace(/\d+/g, '');
-  function noteRefusal(list = [], r, s, now = Date.now()) {
+  function noteRefusal(list = [], r, s, now = Date.now(), version = null) {
     if (!r || typeof r.cmd !== 'string' || !r.cmd || r.cmd.startsWith('?')) return list;
     const cmd = settingOf(r.cmd), state = refusalState(s), sig = JSON.stringify(state);
     const hit = list.find((e) => e.cmd === cmd && e.code === r.code && JSON.stringify(e.state) === sig);
-    if (hit) return list.map((e) => (e === hit ? { ...e, n: e.n + 1, last: r.cmd, at: now } : e));
-    return [...list, { cmd, code: r.code, n: 1, last: r.cmd, at: now, state, ok: null }].slice(-REFUSAL_MAX);
+    if (hit) return list.map((e) => (e === hit ? { ...e, n: e.n + 1, last: r.cmd, at: now, ...(version ? { v: version } : {}) } : e));
+    return [...list, { cmd, code: r.code, n: 1, last: r.cmd, at: now, state, ok: null, ...(version ? { v0: version, v: version } : {}) }].slice(-REFUSAL_MAX);
   }
   // Le même réglage accepté plus tard : l'état de ce moment se range à côté de chaque refus de ce réglage
-  function noteAccepted(list = [], r, s, now = Date.now()) {
+  function noteAccepted(list = [], r, s, now = Date.now(), version = null) {
     const cmd = settingOf(r?.cmd);
     if (!cmd || !list.some((e) => e.cmd === cmd)) return list;
     const state = refusalState(s);
-    return list.map((e) => (e.cmd === cmd ? { ...e, ok: { n: (e.ok?.n || 0) + 1, last: r.cmd, at: now, state } } : e));
+    return list.map((e) => (e.cmd === cmd ? { ...e, ok: { n: (e.ok?.n || 0) + 1, last: r.cmd, at: now, state, ...(version ? { v: version } : {}) } } : e));
   }
   // Pour le rapport : rien n'y entre sans être relu (la liste vient du stockage du téléphone). differs : ce qui diffère
   // entre l'état du refus et celui de l'acceptation, donc les causes possibles du refus.
@@ -301,11 +307,12 @@ const Diag = (() => {
     const count = (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 9999) : 1);
     const when = (t) => (Number.isFinite(t) && t > 0 && t < 8e15 ? new Date(t).toISOString() : null);
     const sent = (c) => (typeof c === 'string' && /^[A-Z0-9_]{1,24}$/.test(c) ? c : null);
+    const seen = (o, ...keys) => Object.fromEntries(keys.filter((k) => typeof o[k] === 'string' && VERSION_TAG.test(o[k])).map((k) => [k, o[k]]));
     const code = (v) => (Number.isInteger(v) ? v : typeof v === 'string' && /^[A-Za-z0-9_]{1,8}$/.test(v) ? v : null);
     const stateOf = (s) => ({ ...Object.fromEntries(STATE_FLAGS.map((k) => [k, typeof s?.[k] === 'boolean' ? s[k] : null])), ...Object.fromEntries(STATE_CODES.map((k) => [k, code(s?.[k])])) });
     return list.filter((e) => e && typeof e === 'object' && typeof e.cmd === 'string' && /^[A-Z_]{1,12}$/.test(e.cmd) && typeof e.code === 'string' && /^(E\d\d|B00|silent)$/.test(e.code)).slice(-REFUSAL_MAX).map((e) => {
-      const state = stateOf(e.state), ok = e.ok && typeof e.ok === 'object' ? { n: count(e.ok.n), last: sent(e.ok.last), at: when(e.ok.at), state: stateOf(e.ok.state) } : null;
-      return { cmd: e.cmd, code: e.code, n: count(e.n), last: sent(e.last), at: when(e.at), state, ok, differs: ok ? Object.keys(state).filter((k) => state[k] !== ok.state[k]) : [] };
+      const state = stateOf(e.state), ok = e.ok && typeof e.ok === 'object' ? { n: count(e.ok.n), last: sent(e.ok.last), at: when(e.ok.at), state: stateOf(e.ok.state), ...seen(e.ok, 'v') } : null;
+      return { cmd: e.cmd, code: e.code, n: count(e.n), last: sent(e.last), at: when(e.at), ...seen(e, 'v0', 'v'), state, ok, differs: ok ? Object.keys(state).filter((k) => state[k] !== ok.state[k]) : [] };
     });
   }
 
@@ -365,8 +372,9 @@ const Diag = (() => {
     };
   }
 
-  // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite
-  function buildReport({ app = {}, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, discovery = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
+  // guided : résultat de la découverte guidée (public/guided.js), quand l'utilisateur l'a faite. build : numéro de version
+  // Android (versionCode), seul à distinguer deux mises à jour de la même version ; null dans un navigateur.
+  function buildReport({ app = {}, build = null, platform = 'web', state = null, host = null, config = {}, caps = {}, unsupported = {}, journal = [], trace = [], network = null, guided = null, check = null, discovery = null, refused = [], note = '', probe = false, now = Date.now } = {}) {
     const s = state || {}, named = Object.keys(s.names || {}), name = [s.friendlyName || '', host && maskHost(host) === 'nom d\'hôte masqué' && /[^\d.:]/.test(host) ? String(host) : ''];
     // Masquée une fois pour toutes : le résumé se calcule sur ces lignes, pas sur la trace brute. Une réponse « SVB… » ou
     // « SSO… » en retard y était recopiée telle quelle sous la commande suivante, MAC entière et nom réseau compris.
@@ -374,7 +382,7 @@ const Diag = (() => {
     const cleanSteps = (g) => (g && Array.isArray(g.steps)
       ? { ...g, steps: g.steps.map((st) => ({ ...st, sent: (st.sent || []).map((x) => scrubLine(x, name)), answers: (st.answers || []).map((x) => scrubLine(x, name)) })) } : g || null);
     return {
-      app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', platform, date: new Date(now()).toISOString(),
+      app: 'pioneer-remote', kind: 'diagnostic', version: app.version || '?', build: buildOf(build), platform, date: new Date(now()).toISOString(),
       note: String(note || '').slice(0, 2000), probe: !!probe,
       receiver: {
         model: s.model || null, firmware: s.firmware || null, name: null, protocol: s.protocol || 'pioneer',
@@ -399,10 +407,11 @@ const Diag = (() => {
   // est pré-adressé (APP_INFO.email) ; partagé ailleurs, le texte dit aussi où déposer le fichier.
   const reportSubject = (r) => `[AVRpi] Report ${r.receiver?.model || 'unknown model'} fw ${r.receiver?.firmware || '?'} (v${r.version})`;
   const reportFileName = (r) => `avrpi-report-${(r.receiver?.model || 'inconnu').replace(/[^\w-]+/g, '_')}-${r.date.slice(0, 10)}.json`;
+  const appLine = (r) => `App: v${r.version} (${r.platform}${r.build ? `, build ${r.build}` : ''})`;
   const reportBody = (r, { repo = null } = {}) => [
     'AVRpi diagnostic report (attached file).', '',
     `Receiver: ${r.receiver?.model || 'unknown'} · firmware ${r.receiver?.firmware || '?'}`,
-    `App: v${r.version} (${r.platform})`, '',
+    appLine(r), '',
     `Problem: ${r.note || '(describe it here)'}`,
     ...(repo ? ['', `To send it to the author, attach the file to a new issue: https://github.com/${repo}/issues/new`] : []),
   ].join('\n');
@@ -414,7 +423,7 @@ const Diag = (() => {
     const g = r.guided;
     const body = [
       `Receiver: ${r.receiver?.model || 'unknown'} · firmware ${r.receiver?.firmware || '?'}`,
-      `App: v${r.version} (${r.platform})`,
+      appLine(r),
       g ? `Guided discovery: ${g.yes} working, ${g.no} not working, ${g.unknown} unsure` : null,
       id ? `Report code: ${id}` : `Report file: ${reportFileName(r)} (please attach it)`,
       '',
@@ -708,6 +717,6 @@ const Diag = (() => {
   const FOUND_BY = { ssdp: "s'est annoncé sur le réseau", ecn: "s'est annoncé sur le réseau", verified: 'trouvé par balayage du réseau', silent: 'ne répond pas encore : il sort peut-être de veille' };
   const foundBy = (source) => FOUND_BY[source] || String(source || '');
 
-  return { createCheckRunner, checkCategory, buildRequest, refusalState, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createSiteFetch, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, noteFound, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
+  return { createCheckRunner, checkCategory, buildRequest, refusalState, versionTag, noteRefusal, noteAccepted, checkInstruction, checkTarget, checkPlan, checkFailed, checkRecord, checkPrompt, createSiteFetch, createOutbox, launchFlags, launchDone, launchPing, ampQuery, ampDone, ampPing, banners, foundBy, cmpVersion, trustedLink, updateOffer, createJournal, createTrace, rejectedEntry, rejectedWhat, diagText, connectionProblem, createOutage, createOverlayGate, maskMac, maskHost, summarize, noteFound, buildReport, buildProfile, reportSubject, reportFileName, reportBody, ticketUrl, MAX, TRACE_MAX };
 })();
 if (typeof module !== 'undefined') module.exports = Diag;
