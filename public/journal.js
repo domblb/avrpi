@@ -80,6 +80,7 @@ const Diag = (() => {
   const CLV_CHANNEL = { L__: 'FL', C__: 'C', R__: 'FR', SL_: 'SL', SR_: 'SR', SBL: 'SBL', SBR: 'SBR', SW_: 'SW', LH_: 'FHL', RH_: 'FHR', LW_: 'FWL', RW_: 'FWR' };
   function rejectedWhat({ cmd, code }, meta = {}) {
     const c = String(cmd || '');
+    if (/[01]RGB\d\d$/.test(c)) return { label: 'Noms des entrées' };   // le nom tapé vient en tête : il peut commencer par « ? »
     if (c.startsWith('?') || (code === 'E02' && /^P[OF]$/.test(c))) return { skip: true };
     const param = meta.params?.[/^\d+([A-Z]+)$/.exec(c)?.[1]]?.label;
     if (param) return { label: param };
