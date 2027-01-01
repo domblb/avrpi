@@ -2,9 +2,9 @@
 
 | Latest update on Google Play | New features | Fixes | Receivers confirmed | Beta updates |
 |:---:|:---:|:---:|:---:|:---:|
-| **30 December 2026** | **15** | **100+** | **15 models** | **6** |
+| **31 December 2026** | **15** | **100+** | **15 models** | **7** |
 
-<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 31 December 2026; the next update is [on its way](#coming-in-the-next-beta-update).</sub>
+<sub>Counted since version 1.5.5 (15 December 2026). [Details by update](#updates-by-date). Page updated on 1 January 2027.</sub>
 
 **Looking for your model? [See the fixes by receiver](#fixes-by-receiver)**
 
@@ -42,7 +42,7 @@ Find your model to see what was changed for it. After an update, the app shows t
 | **SC-LX59** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub><br>Zones 2 and 3 can be switched on and off from the home screen. <sub>(21 Dec)</sub> |
 | **SC-LX78** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub> |
 | **SC-LX79** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub> |
-| **SC-LX87** | Video: settings are greyed out while the receiver is on standby, where it refuses them. <sub>(next update)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub><br>The app tells you when the receiver's menu was left open, instead of letting settings snap back. <sub>(21 Dec)</sub> |
+| **SC-LX87** | Video: settings are greyed out while the receiver is on standby, where it refuses them. <sub>(31 Dec)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub><br>The app tells you when the receiver's menu was left open, instead of letting settings snap back. <sub>(21 Dec)</sub> |
 | **SC-LX88** | "Dolby Surround" appears under its real name. <sub>(28 Dec)</sub><br>Listening modes the receiver doesn't have are hidden. <sub>(23 Dec)</sub> |
 | **VSX-80** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub> |
 | **VSX-527** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
@@ -50,15 +50,15 @@ Find your model to see what was changed for it. After an update, the app shows t
 | **VSX-824** | Volume set right after connecting should no longer get lost. <sub>(28 Dec)</sub><br>The volume no longer stops halfway when you change your mind while it is moving. <sub>(23 Dec)</sub> |
 | **VSX-828** | Each tap on a listening mode button is sent only once, so modes are no longer skipped. <sub>(28 Dec)</sub> |
 | **VSX-830** | "Extended Stereo" appears under its real name and uses your receiver's own code. <sub>(28 Dec)</sub><br>Qobuz is hidden when the receiver refuses it. <sub>(21 Dec)</sub> |
-| **VSX-921** | Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(next update)</sub><br>"Dialog Enhancement": levels Up 1 to 4 are only offered when more than five speakers are playing. <sub>(30 Dec)</sub><br>Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out. <sub>(30 Dec)</sub><br>Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
-| **VSX-922** | Video: a resolution the receiver refuses is no longer offered. <sub>(next update)</sub><br>Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(next update)</sub><br>Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
+| **VSX-921** | Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(31 Dec)</sub><br>"Dialog Enhancement": levels Up 1 to 4 are only offered when more than five speakers are playing. <sub>(30 Dec)</sub><br>Voice and bass: the Voice slider is locked, and says why, when the listening mode cannot make voices stand out. <sub>(30 Dec)</sub><br>Bass and treble: a setting the receiver reports as unavailable is no longer resent. <sub>(28 Dec)</sub> |
+| **VSX-922** | Video: a resolution the receiver refuses is no longer offered. <sub>(31 Dec)</sub><br>Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(31 Dec)</sub><br>Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Detect available" asks you to turn the receiver on first. <sub>(26 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub> |
 | **VSX-923** | Speakers B: the app explains why nothing changes when the terminals are used for zone 2. <sub>(28 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Basic mode: the app no longer resends settings the receiver refuses in it. <sub>(21 Dec)</sub><br>Presets no longer send speaker levels that are out of range. <sub>(21 Dec)</sub> |
 | **VSX-930** | Guided discovery: the app warns you before a test that cuts the phone's Bluetooth. <sub>(21 Dec)</sub> |
 | **VSX-935** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
 | **VSX-1028** | HDZone: volume settings the receiver doesn't have are hidden. <sub>(22 Dec)</sub><br>Bass, treble and equalizer refused: the app says so and stops resending them. <sub>(22 Dec)</sub> |
 | **VSX-1122** | A refusal while the app is reading the receiver is no longer taken for a missing function. <sub>(26 Dec)</sub><br>A drop right after switching off is no longer taken for a network failure. <sub>(21 Dec)</sub> |
 | **VSX-1123** | Inputs the receiver doesn't have are hidden. <sub>(21 Dec)</sub><br>HDZone: only the sources it accepts are offered. <sub>(21 Dec)</sub> |
-| **VSX-2021** | Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(next update)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub><br>Guided discovery picks better listening modes to compare. <sub>(21 Dec)</sub> |
+| **VSX-2021** | Remote control: the "HDMI output" key is hidden when the receiver refuses it. <sub>(31 Dec)</sub><br>"Center Width" is sent in the format the receiver expects. <sub>(21 Dec)</sub><br>Receiver on standby: the app no longer resends commands it can't use. <sub>(21 Dec)</sub><br>Guided discovery picks better listening modes to compare. <sub>(21 Dec)</sub> |
 | **VSX-LX105** | "X-Curve" only appears if the receiver has it. <sub>(26 Dec)</sub> |
 | **VSX-S520** | A refused listening mode is no longer resent over and over. <sub>(22 Dec)</sub> |
 | **XC-HM72** | This micro system is recognised with its basic commands. <sub>(21 Dec)</sub> |
@@ -71,8 +71,8 @@ Find your model to see what was changed for it. After an update, the app shows t
 
 | Update | New features | Fixes |
 |---|:---:|:---:|
-| Next one: not on Google Play yet | – | 9 |
-| **30 December 2026** (latest) | 4 | 9 |
+| **31 December 2026** (latest) | – | 9 |
+| 30 December 2026 | 4 | 9 |
 | 28 December 2026 | 1 | 9 |
 | 26 December 2026 | 3 | 25 |
 | 23 December 2026 | 1 | 7 |
@@ -91,9 +91,9 @@ Find your model to see what was changed for it. After an update, the app shows t
 
 <sub>Fixes are counted from the [changes made since 1.5.5](https://github.com/domblb/avrpi/compare/v1.5.5...release-1.5.6). Many were found by testing and code reviews, others come from your reports.</sub>
 
-### Coming in the next beta update
+### Latest beta update (31 December 2026)
 
-This update is not on Google Play yet. It comes from the reports you sent on 30 and 31 December.
+It is available now on Google Play and installs by itself for testers. It comes from the reports you sent on 30 and 31 December.
 
 - **First connection after a search.** A receiver accepts one app at a time and can need a moment to free the place the search has just used. AVRpi now tries again quietly for a few seconds instead of announcing a failure. This was seen in reports from more than ten models.
 - **Your report is received, and you can see it.** A clear screen replaces the small grey line, with the report code. If the website does not answer, the app says that it keeps the report and will send it later.
@@ -103,9 +103,9 @@ This update is not on Google Play yet. It comes from the reports you sent on 30 
 
 These changes were checked with automated tests and on simulated receivers, not yet on a real one.
 
-### Latest beta update (30 December 2026)
+### Previous update (30 December 2026)
 
-It is available now on Google Play and installs by itself for testers. It comes from the reports you sent from 27 to 30 December, and from tests on a real VSX-921.
+It comes from the reports you sent from 27 to 30 December, and from tests on a real VSX-921.
 
 - **See what your receiver is doing.** A *Right now* bar above the tabs shows the source, the listening mode, the volume, and a small plan of the room. Tap it to see the level sent to each speaker. These levels follow your settings, not the loudness of the sound: receivers do not report that.
 - **Test your speakers.** The app plays them one at a time, subwoofer included, and gives advice based on what you hear. Your levels are put back at the end.
@@ -120,7 +120,7 @@ It is available now on Google Play and installs by itself for testers. It comes 
 
 The bar, the speaker test, the greyed-out settings and the fixes from the latest reports were checked with automated tests, not yet on a real receiver.
 
-### Previous update (28 December 2026)
+### Update of 28 December 2026
 
 It comes from the reports you sent on 26 and 27 December.
 

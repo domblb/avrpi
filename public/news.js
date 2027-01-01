@@ -92,7 +92,7 @@ const News = (() => {
         [['SC-91'], "« Dynamic Range » est grisé en mode Direct, où l'ampli le refuse."],
         [['VSX-921'], "Voix et basses : le curseur Voix se bloque, et dit pourquoi, quand le mode d'écoute ne peut pas faire ressortir les voix."],
       ] },
-    { id: 105068, date: null, features: [],
+    { id: 105068, date: '2026-12-31', features: [],
       general: [
         "Première connexion refusée juste après une recherche : l'appli réessaie d'elle-même pendant quelques secondes.",
         "« Détecter les disponibles » essaie aussi les modes THX, et masque ceux que l'ampli refuse avec cette source.",
